@@ -1,0 +1,46 @@
+# Node and Vite
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# SQL Server
+*.bak
+*.mdf
+*.ldf
+*.ndf
+*.trn
+
+# Editors
+.vscode/*
+!.vscode/settings.json
+.idea/
+
+# OneDrive, Office and OS temp files
+~$*
+*.tmp
+.~lock.*
+desktop.ini
+Thumbs.db
+.DS_Store
+
+# draw.io backups
+*.bkp
+.$*
+
+# Submission archive is built at the end
+/*.zip
