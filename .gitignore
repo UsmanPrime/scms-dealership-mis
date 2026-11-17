@@ -47,3 +47,6 @@ Thumbs.db
 
 # Actual draw.io previews
 tools/diagrams/preview/
+
+# Local development encryption initialization
+db/security.local.sql

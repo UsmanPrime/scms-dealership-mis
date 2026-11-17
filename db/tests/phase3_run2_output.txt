@@ -1,0 +1,20 @@
+Running 00_create_database.sql
+Changed database context to 'master'.
+ScmsDB already exists. Existing records are preserved.
+name                                                                                                                             snapshot_isolation_state_desc                                is_read_committed_snapshot_on
+-------------------------------------------------------------------------------------------------------------------------------- ------------------------------------------------------------ -----------------------------
+ScmsDB                                                                                                                           ON                                                                                       0
+
+(1 rows affected)
+Running 01_security_setup.sql
+Changed database context to 'ScmsDB'.
+Running 02_tables.sql
+Changed database context to 'ScmsDB'.
+Running 03_lookup_data.sql
+Changed database context to 'ScmsDB'.
+Running 04_functions.sql
+Changed database context to 'ScmsDB'.
+Running 05_db_roles.sql
+Changed database context to 'ScmsDB'.
+
+Done. 6 script(s) ran without errors.

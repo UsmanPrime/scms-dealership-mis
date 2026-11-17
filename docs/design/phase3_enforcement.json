@@ -1,0 +1,2513 @@
+[
+  {
+    "table": "Branch",
+    "column": "branch_code",
+    "declared_rule": "LIKE '[A-Z][A-Z][A-Z]-[0-9][0-9]'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Branch_branch_code"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Branch",
+    "column": "name",
+    "declared_rule": "LEN(name) >= 3",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Branch_name"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Branch",
+    "column": "branch_type",
+    "declared_rule": "IN ('Showroom','Warehouse')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Branch_branch_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Employee",
+    "column": "employee_no",
+    "declared_rule": "LIKE 'EMP-[0-9][0-9][0-9][0-9][0-9]'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Employee_employee_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Employee",
+    "column": "cnic_hash",
+    "declared_rule": "LEN = 64",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Length/hex formatting is a row check; ciphertext/hash agreement and plaintext format require the encrypting procedure.",
+    "phase3_constraints": [
+      "CK_Employee_cnic_hash",
+      "CK_Employee_cnic_hash_hex"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Employee",
+    "column": "email",
+    "declared_rule": "LIKE '%_@_%._%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Employee_email"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Employee",
+    "column": "job_title",
+    "declared_rule": "IN ('SalesConsultant','WorkshopManager','InventoryManager','FinanceOfficer','BranchManager','Administrator','Technician','ServiceAdvisor')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Employee_job_title"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Employee",
+    "column": "hire_date",
+    "declared_rule": "hire_date >= '2000-01-01'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Employee_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Employee",
+    "column": "monthly_salary",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Employee_monthly_salary"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SalesConsultant",
+    "column": "specialization",
+    "declared_rule": "IN ('NewCars','UsedCars','Commercial','Financing')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_SalesConsultant_specialization"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SalesConsultant",
+    "column": "availability_status",
+    "declared_rule": "IN ('Available','Assigned','Busy','Completed')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_SalesConsultant_availability_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SalesConsultant",
+    "column": "discount_limit_pct",
+    "declared_rule": "BETWEEN 0 AND 15",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_SalesConsultant_discount_limit_pct"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SalesConsultant",
+    "column": "commission_rate_pct",
+    "declared_rule": "BETWEEN 0 AND 5",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_SalesConsultant_commission_rate_pct"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SalesConsultant",
+    "column": "max_open_leads",
+    "declared_rule": "BETWEEN 1 AND 50",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_SalesConsultant_max_open_leads"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "AppUser",
+    "column": "username",
+    "declared_rule": "LEN >= 4 AND username NOT LIKE '%[^a-z0-9._]%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_AppUser_username"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "AppUser",
+    "column": "password_hash",
+    "declared_rule": "LIKE '$2[aby]$%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_AppUser_password_hash"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "AppUser",
+    "column": "failed_login_count",
+    "declared_rule": "BETWEEN 0 AND 20",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_AppUser_failed_login_count"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Role",
+    "column": "role_name",
+    "declared_rule": "IN ('Administrator','SalesConsultant','WorkshopManager','InventoryManager','FinanceOfficer')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Role_role_name"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Role",
+    "column": "db_role_name",
+    "declared_rule": "LIKE 'db_role_%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Role_db_role_name"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Permission",
+    "column": "code",
+    "declared_rule": "LIKE '%_._%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Permission_code"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Permission",
+    "column": "crud_type",
+    "declared_rule": "IN ('C','R','U','D')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Permission_crud_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ConsultantStatusHistory",
+    "column": "from_status",
+    "declared_rule": "same list as availability_status",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. Copy the literal allowed status list from the referenced model definition; no lookup subquery in CHECK.",
+    "phase3_constraints": [
+      "CK_ConsultantStatusHistory_from_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ConsultantStatusHistory",
+    "column": "to_status",
+    "declared_rule": "same list as availability_status",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Copy the literal allowed status list from the referenced model definition; no lookup subquery in CHECK.",
+    "phase3_constraints": [
+      "CK_ConsultantStatusHistory_to_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ConsultantStatusHistory",
+    "column": "reason",
+    "declared_rule": "IN ('LeadAssigned','CapacityReached','TestDriveStarted','TestDriveEnded','LeadClosed','ManualReset')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ConsultantStatusHistory_reason"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Customer",
+    "column": "cnic_hash",
+    "declared_rule": "LEN = 64",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. Length/hex formatting is a row check; ciphertext/hash agreement and plaintext format require the encrypting procedure.",
+    "phase3_constraints": [
+      "CK_Customer_cnic_hash",
+      "CK_Customer_conditional",
+      "CK_Customer_cnic_hash_hex"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Customer",
+    "column": "email",
+    "declared_rule": "LIKE '%_@_%._%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Customer_email"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Customer",
+    "column": "date_of_birth",
+    "declared_rule": ">= '1920-01-01'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Customer_date_of_birth"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Customer",
+    "column": "customer_type",
+    "declared_rule": "IN ('Individual','Corporate')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Customer_customer_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "variant_id",
+    "declared_rule": "NOT NULL unless inquiry_type = 'Service'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Inquiry_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "inquiry_type",
+    "declared_rule": "IN ('TestDrive','Purchase','TradeIn','Service')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Inquiry_inquiry_type",
+      "CK_Inquiry_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "channel",
+    "declared_rule": "IN ('Website','MobileApp','CallCentre','WalkIn')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Inquiry_channel"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "payment_preference",
+    "declared_rule": "IN ('Cash','BankLease','Installment','Undecided')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Inquiry_payment_preference",
+      "CK_Inquiry_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "lease_preapproved",
+    "declared_rule": "1 only when payment_preference = 'BankLease'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Inquiry_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "budget_pkr",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Inquiry_budget_pkr"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "status",
+    "declared_rule": "IN ('New','Contacted','TestDrive','Negotiation','Booked','Delivered','Lost')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Inquiry_status",
+      "CK_Inquiry_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "lead_score",
+    "declared_rule": "BETWEEN 0 AND 100",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Inquiry_lead_score"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "priority",
+    "declared_rule": "IN ('Hot','Warm','Cold')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Inquiry_priority"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "first_contact_at",
+    "declared_rule": ">= inquiry_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Inquiry_first_contact_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "closed_at",
+    "declared_rule": ">= inquiry_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. If the event time exists, explicitly require its nullable predecessor before comparing dates. State-dependent event presence is checked by workflow procedures/guards.",
+    "phase3_constraints": [
+      "CK_Inquiry_closed_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Inquiry",
+    "column": "lost_reason",
+    "declared_rule": "IN ('PriceTooHigh','BoughtElsewhere','FinancingRejected','NoResponse','ChangedMind','StockUnavailable','BookingCancelled','Other'); NOT NULL exactly when status = 'Lost'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Inquiry_lost_reason",
+      "CK_Inquiry_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InquiryStatusHistory",
+    "column": "from_status",
+    "declared_rule": "Inquiry status list",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. Copy the literal allowed status list from the referenced model definition; no lookup subquery in CHECK.",
+    "phase3_constraints": [
+      "CK_InquiryStatusHistory_from_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InquiryStatusHistory",
+    "column": "to_status",
+    "declared_rule": "Inquiry status list",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Copy the literal allowed status list from the referenced model definition; no lookup subquery in CHECK.",
+    "phase3_constraints": [
+      "CK_InquiryStatusHistory_to_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ConsultantAssignment",
+    "column": "assignment_method",
+    "declared_rule": "IN ('Auto','Manual')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ConsultantAssignment_assignment_method",
+      "CK_ConsultantAssignment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ConsultantAssignment",
+    "column": "assigned_by_user_id",
+    "declared_rule": "NOT NULL when assignment_method = 'Manual'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ConsultantAssignment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ConsultantAssignment",
+    "column": "ended_at",
+    "declared_rule": ">= assigned_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. If the event time exists, explicitly require its nullable predecessor before comparing dates. State-dependent event presence is checked by workflow procedures/guards.",
+    "phase3_constraints": [
+      "CK_ConsultantAssignment_ended_at",
+      "CK_ConsultantAssignment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ConsultantAssignment",
+    "column": "outcome",
+    "declared_rule": "IN ('Delivered','Lost','Reassigned','Service'); NOT NULL exactly when ended_at is NOT NULL",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ConsultantAssignment_outcome",
+      "CK_ConsultantAssignment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TestDrive",
+    "column": "ended_at",
+    "declared_rule": ">= started_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. If the event time exists, explicitly require its nullable predecessor before comparing dates. State-dependent event presence is checked by workflow procedures/guards.",
+    "phase3_constraints": [
+      "CK_TestDrive_ended_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TestDrive",
+    "column": "status",
+    "declared_rule": "IN ('Scheduled','InProgress','Completed','NoShow','Cancelled')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_TestDrive_status",
+      "CK_TestDrive_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TestDrive",
+    "column": "driving_licence_enc",
+    "declared_rule": "NOT NULL once status is InProgress",
+    "layer": "CHECK plus workflow procedure",
+    "implementation": "Row CHECK requires the value in InProgress. The once-started retention rule needs the workflow guard to compare old/new state. Validate the licence input before encryption.",
+    "phase3_constraints": [
+      "CK_TestDrive_conditional"
+    ],
+    "remaining": "Row CHECK requires the value in InProgress. The once-started retention rule needs the workflow guard to compare old/new state. Validate the licence input before encryption."
+  },
+  {
+    "table": "TestDrive",
+    "column": "odometer_start_km",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_TestDrive_odometer_start_km",
+      "CK_TestDrive_odometer_end_km"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TestDrive",
+    "column": "odometer_end_km",
+    "declared_rule": ">= odometer_start_km",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_TestDrive_odometer_end_km"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TestDrive",
+    "column": "rating",
+    "declared_rule": "BETWEEN 1 AND 5",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_TestDrive_rating"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TradeInValuation",
+    "column": "registration_no",
+    "declared_rule": "LIKE '[A-Z]%-[0-9]%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_TradeInValuation_registration_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TradeInValuation",
+    "column": "chassis_no",
+    "declared_rule": "LEN BETWEEN 11 AND 17",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_TradeInValuation_chassis_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TradeInValuation",
+    "column": "model_year",
+    "declared_rule": "BETWEEN 1990 AND 2027",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_TradeInValuation_model_year"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TradeInValuation",
+    "column": "mileage_km",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_TradeInValuation_mileage_km"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TradeInValuation",
+    "column": "condition_grade",
+    "declared_rule": "IN ('A','B','C','D')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_TradeInValuation_condition_grade"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TradeInValuation",
+    "column": "offered_price",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_TradeInValuation_offered_price"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TradeInValuation",
+    "column": "internal_market_value",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_TradeInValuation_internal_market_value"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TradeInValuation",
+    "column": "status",
+    "declared_rule": "IN ('Offered','Accepted','Rejected','Expired')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_TradeInValuation_status",
+      "CK_TradeInValuation_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TradeInValuation",
+    "column": "resulting_vehicle_id",
+    "declared_rule": "NOT NULL only when status = 'Accepted'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_TradeInValuation_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "booking_no",
+    "declared_rule": "LIKE 'BK-[0-9][0-9][0-9][0-9]-%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Booking_booking_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "list_price_at_booking",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Booking_list_price_at_booking"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "agreed_price",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Booking_agreed_price",
+      "CK_Booking_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "discount_amount",
+    "declared_rule": ">= 0 AND < agreed_price",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Booking_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "trade_in_credit",
+    "declared_rule": ">= 0; 0 when trade_in_valuation_id is NULL",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Booking_trade_in_credit",
+      "CK_Booking_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "payment_mode",
+    "declared_rule": "IN ('Cash','BankLease','Installment')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Booking_payment_mode",
+      "CK_Booking_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "lease_bank",
+    "declared_rule": "IN ('Meezan','HBL','MCB','BankAlfalah','UBL'); NOT NULL when payment_mode = 'BankLease'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Booking_lease_bank",
+      "CK_Booking_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "status",
+    "declared_rule": "IN ('Pending','Confirmed','Delivered','Cancelled')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Booking_status",
+      "CK_Booking_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "confirmed_at",
+    "declared_rule": ">= booked_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Booking_confirmed_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "fully_paid_at",
+    "declared_rule": "NOT NULL only when status IN ('Confirmed','Delivered')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Booking_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "cancelled_at",
+    "declared_rule": "NOT NULL exactly when status = 'Cancelled'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Booking_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Booking",
+    "column": "cancel_reason",
+    "declared_rule": "IN ('CustomerRequest','Expired','FinancingRejected','DiscountRejected','Other'); NOT NULL exactly when status = 'Cancelled'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Booking_cancel_reason",
+      "CK_Booking_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Delivery",
+    "column": "odometer_km",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Delivery_odometer_km"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "VehicleModel",
+    "column": "body_type",
+    "declared_rule": "IN ('Hatchback','Sedan','SUV','Crossover','Pickup','Van','MPV')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_VehicleModel_body_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "VehicleModel",
+    "column": "segment",
+    "declared_rule": "IN ('Passenger','Commercial')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_VehicleModel_segment"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Variant",
+    "column": "engine_cc",
+    "declared_rule": "BETWEEN 600 AND 5000",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Variant_engine_cc"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Variant",
+    "column": "fuel_type",
+    "declared_rule": "IN ('Petrol','Diesel','Hybrid','PHEV','Electric')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Variant_fuel_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Variant",
+    "column": "transmission",
+    "declared_rule": "IN ('Manual','Automatic','CVT','DCT')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Variant_transmission"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Variant",
+    "column": "list_price",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Variant_list_price"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Variant",
+    "column": "min_branch_stock",
+    "declared_rule": "BETWEEN 0 AND 50",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Variant_min_branch_stock"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Vehicle",
+    "column": "chassis_no",
+    "declared_rule": "LEN BETWEEN 11 AND 17 AND chassis_no NOT LIKE '%[^A-Z0-9]%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Vehicle_chassis_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Vehicle",
+    "column": "model_year",
+    "declared_rule": "BETWEEN 1990 AND 2027",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Vehicle_model_year"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Vehicle",
+    "column": "condition",
+    "declared_rule": "IN ('New','Used','TradeIn')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Vehicle_condition",
+      "CK_Vehicle_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Vehicle",
+    "column": "status",
+    "declared_rule": "IN ('Available','Reserved','InTransit','Sold','Delivered')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Vehicle_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Vehicle",
+    "column": "purchase_cost",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Vehicle_purchase_cost"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Vehicle",
+    "column": "asking_price",
+    "declared_rule": "> 0; NOT NULL when condition <> 'New'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Vehicle_asking_price",
+      "CK_Vehicle_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "UsedVehicleDetail",
+    "column": "registration_no",
+    "declared_rule": "LIKE '[A-Z]%-[0-9]%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_UsedVehicleDetail_registration_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "UsedVehicleDetail",
+    "column": "mileage_km",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_UsedVehicleDetail_mileage_km"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "UsedVehicleDetail",
+    "column": "previous_owner_count",
+    "declared_rule": "BETWEEN 1 AND 20",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_UsedVehicleDetail_previous_owner_count"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "UsedVehicleDetail",
+    "column": "inspection_grade",
+    "declared_rule": "IN ('A','B','C','D')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_UsedVehicleDetail_inspection_grade"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "VehicleStatusHistory",
+    "column": "from_status",
+    "declared_rule": "Vehicle status list",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. Copy the literal allowed status list from the referenced model definition; no lookup subquery in CHECK.",
+    "phase3_constraints": [
+      "CK_VehicleStatusHistory_from_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "VehicleStatusHistory",
+    "column": "to_status",
+    "declared_rule": "Vehicle status list",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Copy the literal allowed status list from the referenced model definition; no lookup subquery in CHECK.",
+    "phase3_constraints": [
+      "CK_VehicleStatusHistory_to_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "VehicleTransfer",
+    "column": "to_branch_id",
+    "declared_rule": "<> from_branch_id",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_VehicleTransfer_to_branch_id"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "VehicleTransfer",
+    "column": "status",
+    "declared_rule": "IN ('Requested','Approved','Rejected','Dispatched','Received','Cancelled')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_VehicleTransfer_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "VehicleTransfer",
+    "column": "dispatched_at",
+    "declared_rule": ">= requested_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_VehicleTransfer_dispatched_at",
+      "CK_VehicleTransfer_received_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "VehicleTransfer",
+    "column": "received_at",
+    "declared_rule": ">= dispatched_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. If the event time exists, explicitly require its nullable predecessor before comparing dates. State-dependent event presence is checked by workflow procedures/guards.",
+    "phase3_constraints": [
+      "CK_VehicleTransfer_received_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "VehicleTransfer",
+    "column": "transport_cost",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_VehicleTransfer_transport_cost"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InventoryItem",
+    "column": "item_type",
+    "declared_rule": "IN ('Part','Accessory')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_InventoryItem_item_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InventoryItem",
+    "column": "unit_of_measure",
+    "declared_rule": "IN ('Piece','Set','Pair','Litre')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_InventoryItem_unit_of_measure"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InventoryItem",
+    "column": "unit_cost",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_InventoryItem_unit_cost"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InventoryItem",
+    "column": "unit_price",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_InventoryItem_unit_price"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InventoryItem",
+    "column": "default_reorder_level",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_InventoryItem_default_reorder_level"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Part",
+    "column": "category",
+    "declared_rule": "IN ('Engine','Brakes','Suspension','Electrical','Filters','Body','Lubricants','Tyres')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Part_category"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Part",
+    "column": "warranty_months",
+    "declared_rule": "BETWEEN 0 AND 60",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Part_warranty_months"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Accessory",
+    "column": "accessory_type",
+    "declared_rule": "IN ('FloorMats','AlloyRims','DashCam','SeatCovers','ParkingSensors','Infotainment','BodyKit','Other')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Accessory_accessory_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Accessory",
+    "column": "fitting_minutes",
+    "declared_rule": "BETWEEN 0 AND 600",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Accessory_fitting_minutes"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StockMovement",
+    "column": "movement_type",
+    "declared_rule": "IN ('Purchase','Issue','Return','Sale','TransferOut','TransferIn','Adjustment','Reserve','Release')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_StockMovement_movement_type",
+      "CK_StockMovement_quantity",
+      "CK_StockMovement_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StockMovement",
+    "column": "quantity",
+    "declared_rule": "quantity <> 0 AND (quantity > 0 OR movement_type = 'Adjustment')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_StockMovement_quantity"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StockMovement",
+    "column": "unit_cost",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_StockMovement_unit_cost"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StockMovement",
+    "column": "service_job_id",
+    "declared_rule": "NOT NULL when movement_type IN ('Issue','Return')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_StockMovement_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StockMovement",
+    "column": "procurement_order_id",
+    "declared_rule": "NOT NULL when movement_type = 'Purchase'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_StockMovement_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StockMovement",
+    "column": "invoice_id",
+    "declared_rule": "NOT NULL when movement_type = 'Sale'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_StockMovement_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StockMovement",
+    "column": "counterpart_branch_id",
+    "declared_rule": "NOT NULL when movement_type IN ('TransferOut','TransferIn')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_StockMovement_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StockMovement",
+    "column": "transfer_ref",
+    "declared_rule": "NOT NULL when movement_type IN ('TransferOut','TransferIn')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_StockMovement_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StockMovement",
+    "column": "remarks",
+    "declared_rule": "NOT NULL when movement_type = 'Adjustment'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_StockMovement_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SystemAlert",
+    "column": "alert_type",
+    "declared_rule": "IN ('LowStock','LowVehicleStock','BudgetWarning','BudgetExceeded','JobOverdue','JobEscalated','LeadUnassigned')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_SystemAlert_alert_type",
+      "CK_SystemAlert_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SystemAlert",
+    "column": "severity",
+    "declared_rule": "IN ('Info','Warning','Critical')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_SystemAlert_severity"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SystemAlert",
+    "column": "item_id",
+    "declared_rule": "NOT NULL when alert_type = 'LowStock'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_SystemAlert_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SystemAlert",
+    "column": "variant_id",
+    "declared_rule": "NOT NULL when alert_type = 'LowVehicleStock'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_SystemAlert_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SystemAlert",
+    "column": "service_job_id",
+    "declared_rule": "NOT NULL when alert_type IN ('JobOverdue','JobEscalated')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_SystemAlert_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SystemAlert",
+    "column": "inquiry_id",
+    "declared_rule": "NOT NULL when alert_type = 'LeadUnassigned'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_SystemAlert_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SystemAlert",
+    "column": "acknowledged_at",
+    "declared_rule": ">= raised_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_SystemAlert_acknowledged_at",
+      "CK_SystemAlert_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "SystemAlert",
+    "column": "acknowledged_by_user_id",
+    "declared_rule": "NOT NULL exactly when acknowledged_at is NOT NULL",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_SystemAlert_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Supplier",
+    "column": "supplier_type",
+    "declared_rule": "IN ('Manufacturer','PartsDistributor','AccessoryVendor','Transporter')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Supplier_supplier_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrder",
+    "column": "po_no",
+    "declared_rule": "LIKE 'PO-%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ProcurementOrder_po_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrder",
+    "column": "order_type",
+    "declared_rule": "IN ('Vehicle','Parts')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ProcurementOrder_order_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrder",
+    "column": "status",
+    "declared_rule": "IN ('Draft','PendingApproval','Approved','Rejected','Ordered','Received','Cancelled')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ProcurementOrder_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrder",
+    "column": "ordered_at",
+    "declared_rule": ">= created_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ProcurementOrder_ordered_at",
+      "CK_ProcurementOrder_received_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrder",
+    "column": "received_at",
+    "declared_rule": ">= ordered_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. If the event time exists, explicitly require its nullable predecessor before comparing dates. State-dependent event presence is checked by workflow procedures/guards.",
+    "phase3_constraints": [
+      "CK_ProcurementOrder_received_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrderLine",
+    "column": "line_no",
+    "declared_rule": ">= 1",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ProcurementOrderLine_line_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrderLine",
+    "column": "item_id",
+    "declared_rule": "exactly one of item_id and variant_id is NOT NULL",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ProcurementOrderLine_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrderLine",
+    "column": "variant_id",
+    "declared_rule": "as above",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. Expand the paired rule, never seed this phrase as SQL.",
+    "phase3_constraints": [
+      "CK_ProcurementOrderLine_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrderLine",
+    "column": "quantity",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ProcurementOrderLine_quantity",
+      "CK_ProcurementOrderLine_qty_received"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrderLine",
+    "column": "unit_cost",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ProcurementOrderLine_unit_cost"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ProcurementOrderLine",
+    "column": "qty_received",
+    "declared_rule": "BETWEEN 0 AND quantity",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ProcurementOrderLine_qty_received"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Workshop",
+    "column": "closing_time",
+    "declared_rule": "> opening_time",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Workshop_closing_time"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceBay",
+    "column": "bay_no",
+    "declared_rule": "BETWEEN 1 AND 50",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceBay_bay_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceBay",
+    "column": "bay_type",
+    "declared_rule": "IN ('General','Lift','Paint','Diagnostics','Wash')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceBay_bay_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceBay",
+    "column": "bay_status",
+    "declared_rule": "IN ('Free','Occupied','OutOfService')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceBay_bay_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "CustomerVehicle",
+    "column": "vehicle_id",
+    "declared_rule": "vehicle_id NOT NULL OR variant_id NOT NULL",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_CustomerVehicle_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "CustomerVehicle",
+    "column": "variant_id",
+    "declared_rule": "NULL when vehicle_id is NOT NULL",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_CustomerVehicle_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "CustomerVehicle",
+    "column": "chassis_no",
+    "declared_rule": "NULL when vehicle_id is NOT NULL",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_CustomerVehicle_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "CustomerVehicle",
+    "column": "model_year",
+    "declared_rule": "BETWEEN 1990 AND 2027",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_CustomerVehicle_model_year"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "job_no",
+    "declared_rule": "LIKE 'JC-%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJob_job_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "bay_no",
+    "declared_rule": "NOT NULL when status IN ('InProgress','WaitingParts')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ServiceJob_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "job_type",
+    "declared_rule": "IN ('Periodic','Repair','Warranty','Accident')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJob_job_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "priority",
+    "declared_rule": "IN ('Normal','Urgent')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJob_priority"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "status",
+    "declared_rule": "IN ('Queued','InProgress','WaitingParts','Completed','Closed','Cancelled')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJob_status",
+      "CK_ServiceJob_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "odometer_km",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJob_odometer_km"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "promised_at",
+    "declared_rule": "> opened_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJob_promised_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "started_at",
+    "declared_rule": ">= opened_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ServiceJob_started_at",
+      "CK_ServiceJob_completed_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "completed_at",
+    "declared_rule": ">= started_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. If the event time exists, explicitly require its nullable predecessor before comparing dates. State-dependent event presence is checked by workflow procedures/guards.",
+    "phase3_constraints": [
+      "CK_ServiceJob_completed_at",
+      "CK_ServiceJob_closed_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "closed_at",
+    "declared_rule": ">= completed_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. If the event time exists, explicitly require its nullable predecessor before comparing dates. State-dependent event presence is checked by workflow procedures/guards.",
+    "phase3_constraints": [
+      "CK_ServiceJob_closed_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "escalation_level",
+    "declared_rule": "BETWEEN 0 AND 3",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJob_escalation_level",
+      "CK_ServiceJob_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "escalated_at",
+    "declared_rule": "NOT NULL when escalation_level > 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ServiceJob_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJob",
+    "column": "labour_charge",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJob_labour_charge"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Invoice",
+    "column": "invoice_no",
+    "declared_rule": "LIKE 'INV-%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Invoice_invoice_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Invoice",
+    "column": "booking_id",
+    "declared_rule": "exactly one of booking_id and service_job_id is NOT NULL",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Invoice_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Invoice",
+    "column": "service_job_id",
+    "declared_rule": "as above",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. Expand the paired rule, never seed this phrase as SQL.",
+    "phase3_constraints": [
+      "CK_Invoice_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Invoice",
+    "column": "tax_amount",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Invoice_tax_amount"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Invoice",
+    "column": "total_amount",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Invoice_total_amount"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Invoice",
+    "column": "status",
+    "declared_rule": "IN ('Unpaid','PartPaid','Paid','Void')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Invoice_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InvoiceLine",
+    "column": "line_no",
+    "declared_rule": ">= 1",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_InvoiceLine_line_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InvoiceLine",
+    "column": "line_type",
+    "declared_rule": "IN ('Vehicle','Accessory','Part','Labour','Discount','TradeInCredit')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_InvoiceLine_line_type",
+      "CK_InvoiceLine_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InvoiceLine",
+    "column": "vehicle_id",
+    "declared_rule": "NOT NULL exactly when line_type = 'Vehicle'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_InvoiceLine_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InvoiceLine",
+    "column": "item_id",
+    "declared_rule": "NOT NULL exactly when line_type IN ('Accessory','Part')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_InvoiceLine_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InvoiceLine",
+    "column": "quantity",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_InvoiceLine_quantity"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "InvoiceLine",
+    "column": "unit_price",
+    "declared_rule": "< 0 when line_type IN ('Discount','TradeInCredit'), otherwise >= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_InvoiceLine_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Payment",
+    "column": "receipt_no",
+    "declared_rule": "LIKE 'RCP-%'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Payment_receipt_no"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Payment",
+    "column": "payment_type",
+    "declared_rule": "IN ('Advance','Full','Installment','LeaseDisbursement','ServiceBill','Refund')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Payment_payment_type",
+      "CK_Payment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Payment",
+    "column": "method",
+    "declared_rule": "IN ('Cash','BankTransfer','Card','Cheque','PayOrder','BankLease'); 'BankLease' exactly when payment_type = 'LeaseDisbursement'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Payment_method",
+      "CK_Payment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Payment",
+    "column": "amount",
+    "declared_rule": "> 0 (a refund is a positive amount of type Refund)",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_Payment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Payment",
+    "column": "installment_no",
+    "declared_rule": ">= 1; NOT NULL exactly when payment_type = 'Installment'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Payment_installment_no",
+      "CK_Payment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Payment",
+    "column": "lease_bank",
+    "declared_rule": "IN ('Meezan','HBL','MCB','BankAlfalah','UBL'); NOT NULL when payment_type = 'LeaseDisbursement'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Payment_lease_bank",
+      "CK_Payment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Payment",
+    "column": "lease_reference_enc",
+    "declared_rule": "NOT NULL when payment_type = 'LeaseDisbursement'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Payment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Payment",
+    "column": "lease_reference_hash",
+    "declared_rule": "NOT NULL exactly when lease_reference_enc is NOT NULL",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. Length/hex formatting is a row check; ciphertext/hash agreement and plaintext format require the encrypting procedure.",
+    "phase3_constraints": [
+      "CK_Payment_conditional",
+      "CK_Payment_lease_reference_hash_hex"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "Payment",
+    "column": "instrument_ref",
+    "declared_rule": "cheque, card or transfer reference",
+    "layer": "Descriptive/procedure input",
+    "implementation": "This describes content, not an enforceable CHECK expression. Validate against the trusted operation and do not build dynamic SQL from it.",
+    "phase3_constraints": [],
+    "remaining": "This describes content, not an enforceable CHECK expression. Validate against the trusted operation and do not build dynamic SQL from it."
+  },
+  {
+    "table": "Payment",
+    "column": "approval_request_id",
+    "declared_rule": "NOT NULL exactly when payment_type = 'Refund'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_Payment_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "FinancialTransaction",
+    "column": "category",
+    "declared_rule": "IN ('Sale','Expense','Procurement','Refund')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_FinancialTransaction_category",
+      "CK_FinancialTransaction_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "FinancialTransaction",
+    "column": "sub_category",
+    "declared_rule": "Sale: VehicleSale, BookingAdvance, ServiceBilling, AccessorySale, PartsSale. Expense: Transport, Commission, WorkshopCost, Other. Procurement: ManufacturerProcurement, PartsProcurement, TradeInPurchase. Refund: BookingRefund",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_FinancialTransaction_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "FinancialTransaction",
+    "column": "direction",
+    "declared_rule": "IN ('In','Out'); 'In' exactly when category = 'Sale' (a reversal row flips it)",
+    "layer": "CHECK plus reversal trigger",
+    "implementation": "CHECK allowed directions and base category/direction when reverses_txn_id IS NULL. Reversal direction and amount require reading the original row in a trigger/procedure.",
+    "phase3_constraints": [
+      "CK_FinancialTransaction_direction",
+      "CK_FinancialTransaction_conditional"
+    ],
+    "remaining": "CHECK allowed directions and base category/direction when reverses_txn_id IS NULL. Reversal direction and amount require reading the original row in a trigger/procedure."
+  },
+  {
+    "table": "FinancialTransaction",
+    "column": "amount",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_FinancialTransaction_amount"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "FinancialTransaction",
+    "column": "employee_id",
+    "declared_rule": "NOT NULL when sub_category = 'Commission'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_FinancialTransaction_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "FinancialTransaction",
+    "column": "reverses_txn_id",
+    "declared_rule": "<> txn_id",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_FinancialTransaction_reverses_txn_id",
+      "CK_FinancialTransaction_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "BranchBudget",
+    "column": "budget_month",
+    "declared_rule": "DAY(budget_month) = 1",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_BranchBudget_budget_month"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "BranchBudget",
+    "column": "budget_category",
+    "declared_rule": "IN ('Procurement','Transport','Commission','WorkshopCost','Other')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_BranchBudget_budget_category"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "BranchBudget",
+    "column": "amount",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_BranchBudget_amount"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalRequest",
+    "column": "request_type",
+    "declared_rule": "IN ('Discount','Transfer','Refund','Procurement')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ApprovalRequest_request_type",
+      "CK_ApprovalRequest_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalRequest",
+    "column": "status",
+    "declared_rule": "IN ('Pending','Approved','Rejected','Executed','Cancelled')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ApprovalRequest_status",
+      "CK_ApprovalRequest_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalRequest",
+    "column": "booking_id",
+    "declared_rule": "NOT NULL exactly when request_type IN ('Discount','Refund')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ApprovalRequest_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalRequest",
+    "column": "transfer_id",
+    "declared_rule": "NOT NULL exactly when request_type = 'Transfer'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ApprovalRequest_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalRequest",
+    "column": "procurement_order_id",
+    "declared_rule": "NOT NULL exactly when request_type = 'Procurement'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ApprovalRequest_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalRequest",
+    "column": "requested_amount",
+    "declared_rule": "> 0; NOT NULL when request_type IN ('Discount','Refund','Procurement')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ApprovalRequest_requested_amount",
+      "CK_ApprovalRequest_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalRequest",
+    "column": "requested_discount_pct",
+    "declared_rule": "BETWEEN 0 AND 100; NOT NULL exactly when request_type = 'Discount'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ApprovalRequest_requested_discount_pct",
+      "CK_ApprovalRequest_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalRequest",
+    "column": "reason",
+    "declared_rule": "LEN(reason) >= 10",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ApprovalRequest_reason"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalRequest",
+    "column": "decided_at",
+    "declared_rule": ">= requested_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ApprovalRequest_decided_at",
+      "CK_ApprovalRequest_executed_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalRequest",
+    "column": "executed_at",
+    "declared_rule": ">= decided_at; NOT NULL exactly when status = 'Executed'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. If the event time exists, explicitly require its nullable predecessor before comparing dates. State-dependent event presence is checked by workflow procedures/guards.",
+    "phase3_constraints": [
+      "CK_ApprovalRequest_executed_at",
+      "CK_ApprovalRequest_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalAction",
+    "column": "action",
+    "declared_rule": "IN ('Submitted','Approved','Rejected','Executed','Cancelled','Commented')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ApprovalAction_action",
+      "CK_ApprovalAction_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalAction",
+    "column": "acted_by_user_id",
+    "declared_rule": "NULL only for system actions such as an expired request",
+    "layer": "FK plus trusted procedure",
+    "implementation": "Validate referenced AppUser and authenticated/system provenance. NULL is not proof of a system action.",
+    "phase3_constraints": [],
+    "remaining": "Validate referenced AppUser and authenticated/system provenance. NULL is not proof of a system action."
+  },
+  {
+    "table": "ApprovalAction",
+    "column": "comment",
+    "declared_rule": "NOT NULL when action IN ('Rejected','Commented')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ApprovalAction_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalPolicy",
+    "column": "request_type",
+    "declared_rule": "IN ('Discount','Transfer','Refund','Procurement')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ApprovalPolicy_request_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ApprovalPolicy",
+    "column": "threshold_amount",
+    "declared_rule": ">= 0; NULL means always required (Transfer, Refund) or per consultant limit (Discount)",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_ApprovalPolicy_threshold_amount"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "AuditLog",
+    "column": "operation",
+    "declared_rule": "IN ('INSERT','UPDATE','DELETE','LOGIN','LOGOUT','LOGIN_FAILED','DECISION')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_AuditLog_operation"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "AuditLog",
+    "column": "old_values",
+    "declared_rule": "ISJSON(old_values) = 1",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_AuditLog_old_values"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "AuditLog",
+    "column": "new_values",
+    "declared_rule": "ISJSON(new_values) = 1",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_AuditLog_new_values"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TransactionLog",
+    "column": "outcome",
+    "declared_rule": "IN ('Committed','RolledBack')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_TransactionLog_outcome",
+      "CK_TransactionLog_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TransactionLog",
+    "column": "error_number",
+    "declared_rule": "NOT NULL exactly when outcome = 'RolledBack'",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_TransactionLog_conditional"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "TransactionLog",
+    "column": "parameters",
+    "declared_rule": "ISJSON(parameters) = 1; no sensitive values",
+    "layer": "CHECK plus procedure/trigger",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. ISJSON validates syntax only; the trusted writer must whitelist fields and remove sensitive values.",
+    "phase3_constraints": [
+      "CK_TransactionLog_parameters"
+    ],
+    "remaining": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. ISJSON validates syntax only; the trusted writer must whitelist fields and remove sensitive values."
+  },
+  {
+    "table": "TransactionLog",
+    "column": "ended_at",
+    "declared_rule": ">= started_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. If the event time exists, explicitly require its nullable predecessor before comparing dates. State-dependent event presence is checked by workflow procedures/guards.",
+    "phase3_constraints": [
+      "CK_TransactionLog_ended_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "EventOutbox",
+    "column": "event_type",
+    "declared_rule": "IN ('StockChanged','VehicleStatusChanged','BayStatusChanged','InquiryCreated','InquiryStatusChanged','AlertRaised','ApprovalChanged')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_EventOutbox_event_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "EventOutbox",
+    "column": "payload",
+    "declared_rule": "ISJSON(payload) = 1; no sensitive values",
+    "layer": "CHECK plus procedure/trigger",
+    "implementation": "Use literal domains/ranges or same-row expressions. ISJSON validates syntax only; the trusted writer must whitelist fields and remove sensitive values.",
+    "phase3_constraints": [
+      "CK_EventOutbox_payload"
+    ],
+    "remaining": "Use literal domains/ranges or same-row expressions. ISJSON validates syntax only; the trusted writer must whitelist fields and remove sensitive values."
+  },
+  {
+    "table": "EventOutbox",
+    "column": "published_at",
+    "declared_rule": ">= created_at",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm.",
+    "phase3_constraints": [
+      "CK_EventOutbox_published_at"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StatusTransition",
+    "column": "entity_name",
+    "declared_rule": "IN ('Inquiry','SalesConsultant','Vehicle','Booking','ServiceJob','ApprovalRequest','VehicleTransfer','ProcurementOrder','TestDrive')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_StatusTransition_entity_name"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StatusTransition",
+    "column": "to_status",
+    "declared_rule": "<> from_status",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_StatusTransition_to_status"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "StatusTransition",
+    "column": "performed_by",
+    "declared_rule": "name of the procedure or trigger",
+    "layer": "Descriptive/procedure input",
+    "implementation": "This describes content, not an enforceable CHECK expression. Validate against the trusted operation and do not build dynamic SQL from it.",
+    "phase3_constraints": [],
+    "remaining": "This describes content, not an enforceable CHECK expression. Validate against the trusted operation and do not build dynamic SQL from it."
+  },
+  {
+    "table": "CustomerPhone",
+    "column": "phone_type",
+    "declared_rule": "IN ('Mobile','Home','Office')",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_CustomerPhone_phone_type"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "BranchStock",
+    "column": "qty_on_hand",
+    "declared_rule": "qty_on_hand >= 0 AND qty_reserved >= 0 AND qty_reserved <= qty_on_hand (safety net, see BR05)",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_BranchStock_qty_on_hand",
+      "CK_BranchStock_qty_reserved"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "BranchStock",
+    "column": "qty_reserved",
+    "declared_rule": "as above",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions. Expand the paired rule, never seed this phrase as SQL.",
+    "phase3_constraints": [
+      "CK_BranchStock_qty_on_hand",
+      "CK_BranchStock_qty_reserved"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "BranchStock",
+    "column": "reorder_level",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_BranchStock_reorder_level"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJobPart",
+    "column": "qty_issued",
+    "declared_rule": "> 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJobPart_qty_issued",
+      "CK_ServiceJobPart_qty_consumed"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJobPart",
+    "column": "qty_consumed",
+    "declared_rule": "qty_consumed >= 0 AND qty_consumed + qty_returned <= qty_issued",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJobPart_qty_consumed"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJobPart",
+    "column": "qty_returned",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJobPart_qty_consumed",
+      "CK_ServiceJobPart_qty_returned"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  },
+  {
+    "table": "ServiceJobPart",
+    "column": "unit_price",
+    "declared_rule": ">= 0",
+    "layer": "Same-row CHECK",
+    "implementation": "Use literal domains/ranges or same-row expressions.",
+    "phase3_constraints": [
+      "CK_ServiceJobPart_unit_price"
+    ],
+    "remaining": "None; same-row predicate implemented."
+  }
+]

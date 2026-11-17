@@ -6,14 +6,14 @@ Both of us must explain every object in the viva, so prefer simple solutions we 
 
 ## Where we are
 
-Current phase: 2b implementation complete, including final permission and CHECK corrections, awaiting review before Push 3. Next: 3 (DDL, not started).
+Current phase: 4 implemented and audited on SQL Server 2022 Developer. Push 4 is ready for Alishba. Phase 5 has not started.
 
 - [x] 0 Repository skeleton and AGENTS.md
 - [x] 1 Conceptual model and data dictionary
 - [x] 2a ERD in draw.io
 - [x] 2b Mapping, relational schema, normalization
-- [ ] 3 DDL
-- [ ] 4 Data generation (DML)
+- [x] 3 DDL
+- [x] 4 Data generation (DML)
 - [ ] 5 Queries
 - [ ] 6 Transactions and concurrency
 - [ ] 7 Triggers
@@ -38,7 +38,7 @@ Current phase: 2b implementation complete, including final permission and CHECK 
 ## Database
 
 - SQL Server 2022, database ScmsDB, T-SQL only.
-- db/ holds the numbered scripts we actually run (NN_name.sql). db/run_all.cmd and db/run_all.sh run them in numeric order with sqlcmd and stop at the first error. db/tests/ holds test scripts that run_all does not run.
+- db/ holds the numbered scripts we actually run (NN_name.sql). db/run_all.cmd and db/run_all.sh run schema scripts 00 to 05 in numeric order and stop at the first error. Use db/load_data.cmd for the opt-in demo or bulk data load. db/tests/ holds validation scripts.
 - The SQL files in the submission folders (04_SQL to 08_Indexing) are copies built from db/. Change db/ first, then rebuild the copy.
 - Every script runs top to bottom in SSMS and in sqlcmd without errors, and can be run again safely. Use DROP ... IF EXISTS and CREATE OR ALTER.
 - Every script after 00 starts with `USE ScmsDB;` and `GO`, because run_all connects to master.

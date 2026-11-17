@@ -5,4 +5,4 @@ Group members:
 - Usman Ibrahim, 24i-2038
 - Alishba Inam, 24i-2036
 
-Setup instructions will be added at the end of the project.
+See the [database setup](docs/database_setup.md) for the schema, demo data and validation commands.

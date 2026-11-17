@@ -3,9 +3,10 @@ setlocal EnableExtensions
 
 rem AUTH is windows (uses -E) or sql (uses SQL_USER).
 rem For sql, set the SQLCMDPASSWORD environment variable first; sqlcmd reads it, so the password never sits in this file.
-set "SERVER=localhost"
-set "AUTH=windows"
-set "SQL_USER=scms_dev"
+if not defined SQL_SERVER set "SQL_SERVER=localhost\SCMS2022"
+set "SERVER=%SQL_SERVER%"
+if not defined AUTH set "AUTH=windows"
+if not defined SQL_USER set "SQL_USER=scms_dev"
 
 if /i "%AUTH%"=="windows" (
     set "AUTH_ARGS=-E"
@@ -23,14 +24,12 @@ if errorlevel 1 (
 )
 
 pushd "%~dp0"
-
+set "OPTIONS=-S %SERVER% %AUTH_ARGS% -b -I -C -f 65001"
 set /a COUNT=0
-rem -I turns QUOTED_IDENTIFIER ON like SSMS. -C trusts the local self signed certificate. -f 65001 reads files as UTF-8.
-for /f "delims=" %%F in ('dir /b /a-d /on *.sql ^| findstr /r "^[0-9][0-9]_.*\.sql$"') do (
-    echo Running %%F
-    sqlcmd -S "%SERVER%" %AUTH_ARGS% -d master -b -I -C -f 65001 -i "%%F"
+rem Phase 4 is opt-in through load_data.cmd.
+for /f "delims=" %%F in ('dir /b /a-d /on *.sql ^| findstr /r "^[0][0-5]_.*\.sql$"') do (
+    call :deploy "%%F"
     if errorlevel 1 (
-        echo.
         echo FAILED: %%F
         popd
         exit /b 1
@@ -42,3 +41,19 @@ popd
 echo.
 echo Done. %COUNT% script(s) ran without errors.
 exit /b 0
+
+:deploy
+echo Running %~1
+if /i "%~1"=="01_security_setup.sql" (
+    sqlcmd %OPTIONS% -d ScmsDB -Q "IF NOT EXISTS (SELECT 1 FROM sys.symmetric_keys WHERE name='##MS_DatabaseMasterKey##') THROW 50001, 'Initialize the development key password on this connection.', 1;" >nul 2>nul
+    if errorlevel 1 (
+        if not exist security.local.sql (
+            echo Provision db/security.local.sql first. See docs/database_setup.md.
+            exit /b 1
+        )
+        sqlcmd %OPTIONS% -d master -i security.local.sql,%~1
+        exit /b
+    )
+)
+sqlcmd %OPTIONS% -d master -i %~1
+exit /b

@@ -1,0 +1,74 @@
+[
+  {
+    "table": "TestDrive",
+    "column": "driving_licence_enc",
+    "declared_rule": "NOT NULL once status is InProgress",
+    "layer": "CHECK plus workflow procedure",
+    "implementation": "Row CHECK requires the value in InProgress. The once-started retention rule needs the workflow guard to compare old/new state. Validate the licence input before encryption.",
+    "phase3_constraints": [
+      "CK_TestDrive_conditional"
+    ],
+    "remaining": "Row CHECK requires the value in InProgress. The once-started retention rule needs the workflow guard to compare old/new state. Validate the licence input before encryption."
+  },
+  {
+    "table": "Payment",
+    "column": "instrument_ref",
+    "declared_rule": "cheque, card or transfer reference",
+    "layer": "Descriptive/procedure input",
+    "implementation": "This describes content, not an enforceable CHECK expression. Validate against the trusted operation and do not build dynamic SQL from it.",
+    "phase3_constraints": [],
+    "remaining": "This describes content, not an enforceable CHECK expression. Validate against the trusted operation and do not build dynamic SQL from it."
+  },
+  {
+    "table": "FinancialTransaction",
+    "column": "direction",
+    "declared_rule": "IN ('In','Out'); 'In' exactly when category = 'Sale' (a reversal row flips it)",
+    "layer": "CHECK plus reversal trigger",
+    "implementation": "CHECK allowed directions and base category/direction when reverses_txn_id IS NULL. Reversal direction and amount require reading the original row in a trigger/procedure.",
+    "phase3_constraints": [
+      "CK_FinancialTransaction_direction",
+      "CK_FinancialTransaction_conditional"
+    ],
+    "remaining": "CHECK allowed directions and base category/direction when reverses_txn_id IS NULL. Reversal direction and amount require reading the original row in a trigger/procedure."
+  },
+  {
+    "table": "ApprovalAction",
+    "column": "acted_by_user_id",
+    "declared_rule": "NULL only for system actions such as an expired request",
+    "layer": "FK plus trusted procedure",
+    "implementation": "Validate referenced AppUser and authenticated/system provenance. NULL is not proof of a system action.",
+    "phase3_constraints": [],
+    "remaining": "Validate referenced AppUser and authenticated/system provenance. NULL is not proof of a system action."
+  },
+  {
+    "table": "TransactionLog",
+    "column": "parameters",
+    "declared_rule": "ISJSON(parameters) = 1; no sensitive values",
+    "layer": "CHECK plus procedure/trigger",
+    "implementation": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. ISJSON validates syntax only; the trusted writer must whitelist fields and remove sensitive values.",
+    "phase3_constraints": [
+      "CK_TransactionLog_parameters"
+    ],
+    "remaining": "Use literal domains/ranges or same-row expressions. Optional values use IS NULL OR valid_value; a conditional required value also needs an explicit IS NOT NULL arm. ISJSON validates syntax only; the trusted writer must whitelist fields and remove sensitive values."
+  },
+  {
+    "table": "EventOutbox",
+    "column": "payload",
+    "declared_rule": "ISJSON(payload) = 1; no sensitive values",
+    "layer": "CHECK plus procedure/trigger",
+    "implementation": "Use literal domains/ranges or same-row expressions. ISJSON validates syntax only; the trusted writer must whitelist fields and remove sensitive values.",
+    "phase3_constraints": [
+      "CK_EventOutbox_payload"
+    ],
+    "remaining": "Use literal domains/ranges or same-row expressions. ISJSON validates syntax only; the trusted writer must whitelist fields and remove sensitive values."
+  },
+  {
+    "table": "StatusTransition",
+    "column": "performed_by",
+    "declared_rule": "name of the procedure or trigger",
+    "layer": "Descriptive/procedure input",
+    "implementation": "This describes content, not an enforceable CHECK expression. Validate against the trusted operation and do not build dynamic SQL from it.",
+    "phase3_constraints": [],
+    "remaining": "This describes content, not an enforceable CHECK expression. Validate against the trusted operation and do not build dynamic SQL from it."
+  }
+]

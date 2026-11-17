@@ -214,17 +214,17 @@ R03 maps AppUser.employee_id NOT NULL to Employee.employee_id without uniqueness
 
 GRANTS becomes RolePermission(role_id,permission_id,granted_at). STOCKS becomes BranchStock(branch_id,item_id, quantities and reorder facts). USES becomes ServiceJobPart(service_job_id,item_id, issued/consumed/returned quantities, price, warranty and issue facts). Each pair is the composite PK because its attributes describe that pair.
 
-- RolePermission: PK (role_id, permission_id); transferred columns: role_id, permission_id, granted_at. 
+- RolePermission: PK (role_id, permission_id); transferred columns: role_id, permission_id, granted_at.
 
-- BranchStock: PK (branch_id, item_id); transferred columns: branch_id, item_id, qty_on_hand, qty_reserved, reorder_level, last_movement_at. 
+- BranchStock: PK (branch_id, item_id); transferred columns: branch_id, item_id, qty_on_hand, qty_reserved, reorder_level, last_movement_at.
 
-- ServiceJobPart: PK (service_job_id, item_id); transferred columns: service_job_id, item_id, qty_issued, qty_consumed, qty_returned, unit_price, is_warranty_claim, issued_at, issued_by_user_id. 
+- ServiceJobPart: PK (service_job_id, item_id); transferred columns: service_job_id, item_id, qty_issued, qty_consumed, qty_returned, unit_price, is_warranty_claim, issued_at, issued_by_user_id.
 
 ## Step 6. Multivalued phone
 
 CustomerPhone uses (customer_id,phone_hash) as PK. The hash identifies a number within one customer without putting random ciphertext in the key. phone_enc, phone_type and is_primary belong to this pair. customer_id references Customer. A filtered unique index on customer_id WHERE is_primary = 1 permits at most one primary phone.
 
-- CustomerPhone: PK (customer_id, phone_hash); transferred columns: customer_id, phone_hash, phone_enc, phone_type, is_primary. 
+- CustomerPhone: PK (customer_id, phone_hash); transferred columns: customer_id, phone_hash, phone_enc, phone_type, is_primary.
 
 ## Step 7. N-ary relationships
 
@@ -238,9 +238,9 @@ We choose option 8A for all three specializations: retain a relation for the sup
 
 - UsedVehicleDetail: PK (vehicle_id); transferred columns: vehicle_id, registration_no, registration_city, mileage_km, previous_owner_count, inspection_grade, inspected_on, inspected_by_employee_id, accident_history. Key: vehicle_id, shared with Vehicle.
 
-- Part: PK (item_id); transferred columns: item_id, part_no, category, warranty_months, is_warranty_eligible. 
+- Part: PK (item_id); transferred columns: item_id, part_no, category, warranty_months, is_warranty_eligible.
 
-- Accessory: PK (item_id); transferred columns: item_id, accessory_type, brand, is_genuine, fitting_minutes. 
+- Accessory: PK (item_id); transferred columns: item_id, accessory_type, brand, is_genuine, fitting_minutes.
 
 ## Recursive relationship
 

@@ -1,0 +1,103 @@
+Changed database context to 'ScmsDB'.
+PASS Invalid role domain
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_Role_role_name 547 The UPDATE statement conflicted with the CHECK constraint "CK_Role_role_name". The conflict occurred in database "ScmsDB", table "dbo.Role", column 'role_name'.
+PASS Invalid CRUD letter
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_Permission_crud_type 547 The UPDATE statement conflicted with the CHECK constraint "CK_Permission_crud_type". The conflict occurred in database "ScmsDB", table "dbo.Permission", column 'crud_type'.
+PASS Duplicate permission code
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+2627 UQ_Permission_code 2627 Violation of UNIQUE KEY constraint 'UQ_Permission_code'. Cannot insert duplicate key in object 'dbo.Permission'. The duplicate key value is (alert.read).
+PASS Duplicate branch natural key
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+2627 UQ_Branch_branch_code 2627 Violation of UNIQUE KEY constraint 'UQ_Branch_branch_code'. Cannot insert duplicate key in object 'dbo.Branch'. The duplicate key value is (ISB-01).
+PASS Invalid branch type
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_Branch_branch_type 547 The UPDATE statement conflicted with the CHECK constraint "CK_Branch_branch_type". The conflict occurred in database "ScmsDB", table "dbo.Branch", column 'branch_type'.
+PASS Negative variant price
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_Variant_list_price 547 The UPDATE statement conflicted with the CHECK constraint "CK_Variant_list_price". The conflict occurred in database "ScmsDB", table "dbo.Variant", column 'list_price'.
+PASS Invalid variant fuel
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_Variant_fuel_type 547 The UPDATE statement conflicted with the CHECK constraint "CK_Variant_fuel_type". The conflict occurred in database "ScmsDB", table "dbo.Variant", column 'fuel_type'.
+PASS Invalid model FK
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 FK_Variant_VehicleModel 547 The UPDATE statement conflicted with the FOREIGN KEY constraint "FK_Variant_VehicleModel". The conflict occurred in database "ScmsDB", table "dbo.VehicleModel", column 'model_id'.
+PASS Invalid engine capacity
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_Variant_engine_cc 547 The UPDATE statement conflicted with the CHECK constraint "CK_Variant_engine_cc". The conflict occurred in database "ScmsDB", table "dbo.Variant", column 'engine_cc'.
+PASS Invalid workshop hours
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_Workshop_closing_time 547 The UPDATE statement conflicted with the CHECK constraint "CK_Workshop_closing_time". The conflict occurred in database "ScmsDB", table "dbo.Workshop".
+PASS Invalid bay status
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_ServiceBay_bay_status 547 The UPDATE statement conflicted with the CHECK constraint "CK_ServiceBay_bay_status". The conflict occurred in database "ScmsDB", table "dbo.ServiceBay", column 'bay_status'.
+PASS Negative approval threshold
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_ApprovalPolicy_threshold_amount 547 The UPDATE statement conflicted with the CHECK constraint "CK_ApprovalPolicy_threshold_amount". The conflict occurred in database "ScmsDB", table "dbo.ApprovalPolicy", column 'threshold_amount'.
+PASS Negative on hand stock
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_BranchStock_qty_on_hand 547 The UPDATE statement conflicted with the CHECK constraint "CK_BranchStock_qty_on_hand". The conflict occurred in database "ScmsDB", table "dbo.BranchStock".
+PASS Reserved exceeds on hand
+expected_error expected_constraint actual_error actual_message
+-------------- ------------------- ------------ --------------
+547 CK_BranchStock_qty_on_hand 547 The UPDATE statement conflicted with the CHECK constraint "CK_BranchStock_qty_on_hand". The conflict occurred in database "ScmsDB", table "dbo.BranchStock".
+PASS Duplicate chassis
+expected_constraint actual_error actual_message
+------------------- ------------ --------------
+UQ_Vehicle_chassis_no 2627 Violation of UNIQUE KEY constraint 'UQ_Vehicle_chassis_no'. Cannot insert duplicate key in object 'dbo.Vehicle'. The duplicate key value is (P3TEST12345678901).
+PASS Second active booking
+expected_constraint actual_error actual_message
+------------------- ------------ --------------
+UX_Booking_ActiveVehicle 2601 Cannot insert duplicate key row in object 'dbo.Booking' with unique index 'UX_Booking_ActiveVehicle'. The duplicate key value is (1).
+PASS Duplicate nonnull manager
+expected_constraint actual_error actual_message
+------------------- ------------ --------------
+UX_Branch_manager_employee_id 2601 Cannot insert duplicate key row in object 'dbo.Branch' with unique index 'UX_Branch_manager_employee_id'. The duplicate key value is (1).
+PASS Negative consumed quantity
+expected_constraint actual_error actual_message
+------------------- ------------ --------------
+CK_ServiceJobPart_qty_consumed 547 The UPDATE statement conflicted with the CHECK constraint "CK_ServiceJobPart_qty_consumed". The conflict occurred in database "ScmsDB", table "dbo.ServiceJobPart".
+PASS Consumed exceeds issued
+expected_constraint actual_error actual_message
+------------------- ------------ --------------
+CK_ServiceJobPart_qty_consumed 547 The UPDATE statement conflicted with the CHECK constraint "CK_ServiceJobPart_qty_consumed". The conflict occurred in database "ScmsDB", table "dbo.ServiceJobPart".
+PASS Invalid invoice source
+expected_constraint actual_error actual_message
+------------------- ------------ --------------
+CK_Invoice_conditional 547 The UPDATE statement conflicted with the CHECK constraint "CK_Invoice_conditional". The conflict occurred in database "ScmsDB", table "dbo.Invoice".
+PASS Wrong discount sign
+expected_constraint actual_error actual_message
+------------------- ------------ --------------
+CK_InvoiceLine_conditional 547 The INSERT statement conflicted with the CHECK constraint "CK_InvoiceLine_conditional". The conflict occurred in database "ScmsDB", table "dbo.InvoiceLine".
+PASS Duplicate composite bay key
+expected_constraint actual_error actual_message
+------------------- ------------ --------------
+PK_ServiceBay 2627 Violation of PRIMARY KEY constraint 'PK_ServiceBay'. Cannot insert duplicate key in object 'dbo.ServiceBay'. The duplicate key value is (1, 1).
+PASS Missing composite bay reference
+expected_constraint actual_error actual_message
+------------------- ------------ --------------
+FK_ServiceJob_ServiceBay 547 The UPDATE statement conflicted with the FOREIGN KEY constraint "FK_ServiceJob_ServiceBay". The conflict occurred in database "ScmsDB", table "dbo.ServiceBay".
+PASS Malformed hash
+expected_constraint actual_error actual_message
+------------------- ------------ --------------
+CK_Employee_cnic_hash_hex 547 The UPDATE statement conflicted with the CHECK constraint "CK_Employee_cnic_hash_hex". The conflict occurred in database "ScmsDB", table "dbo.Employee", column 'cnic_hash'.
+attempted passed failed
+--------- ------ ------
+24 24 0
+remaining_test_rows
+-------------------
+0

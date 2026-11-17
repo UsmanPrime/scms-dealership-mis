@@ -2,6 +2,20 @@
 
 This file brings a new assistant (ChatGPT or Codex) up to date on our Database Systems project. Read it fully before doing anything.
 
+## Current handoff, 18 November 2026
+
+Phase 2b Push 3 was completed by Alishba, commit 004d8c2, as reported by the team. Phase 3 is implemented and executed on the separate SQL Server 2022 Developer instance `localhost\SCMS2022`, version 16.0.1000.6. The existing SQL Server 2025 Express lab instance remains intact. We detected SSMS 22.9.1 at `D:\tools\SQL Server Management Studio\Common7\IDE\SSMS.exe`. We use Windows authentication and the existing ODBC sqlcmd.
+
+Two complete deployments exited 0. Live validation confirms 50 tables, 472 physical columns, 50 primary keys, 117 trusted foreign keys, 202 CHECKs, 101 defaults and 24 filtered unique indexes. All 102 permissions and 234 exact grants match the approved manifest. All 24 invalid constraint tests passed. Encryption, normalized hashing, masking, lead scoring and explicit permission tests for all five database roles passed. The execution ledger is `db/tests/phase3_execution.json`. The report is `04_SQL/Phase3_Execution_Report.md`. Setup and secret provisioning are in `docs/database_setup.md`.
+
+No conceptual model change was needed. Phases 6 to 8 still supply procedures, triggers and scoped role views. BR12's account versus employee self-approval issue remains recorded for review. SQL Server Agent is installed for SCMS2022 but stopped. No jobs were created. SSMS screenshot placeholders are explicit in the report. The database scripts and SSMS verification script executed against the actual engine. Screenshots remain a presentation task.
+
+Phase 4 data was loaded on the same SCMS2022 instance. The schema deployment and data load have separate commands. We use `db/load_data.cmd` in demo, 1 percent or full mode. The numbered DML sources are copied into `04_SQL/dml.sql`. The local setup guide has the exact mode names and SSMS commands.
+
+The five demo stories trace a leased Civic sale with first service, a discounted Corolla sale, a lost Swift lead, a pending transfer and an overdue warranty job. The final audit measured 60,000 distinct booked inquiries (20.00 percent) and 39,000 delivered inquiries (13.00 percent) across 300,000 inquiries. No inquiry has repeated bookings. We kept the booking and vehicle links. The workshop extension added parts to 3,144 existing closed repair and warranty jobs and posted their warranty costs. The ledger now has 501,825 rows and 3,146 jobs have parts. The full DML is rerunnable. See `04_SQL/data_load_report.txt` and `db/tests/02_data_validation_output.txt` for the live evidence. Phase 5 has not started.
+
+Push 4 is pending for Alishba Inam (`alishba-1805`). The planned message is `DDL, database roles and sample plus bulk data`. We keep the five pushes per member plan. Both members should be ready to explain the DDL, batch checkpoints and finance reconciliation. Older progress paragraphs below describe the historical Phase 2b handoff.
+
 ## 1. Project and team
 
 * Project: Smart Car Showroom Management Information System (SCMS), Database Systems semester project, FAST NUCES Islamabad.
@@ -32,7 +46,7 @@ Required ZIP folders: `01_ERD/ 02_Schema/ 03_Normalization/ 04_SQL/ 05_Transacti
 | Area | Decision |
 |---|---|
 | DBMS | SQL Server 2022 (same as the course lab), database `ScmsDB`, T-SQL only, SSMS for screenshots |
-| Scripts | Numbered scripts in `db/` run by `db/run_all.cmd` or `db/run_all.sh` with sqlcmd (`-b -I -C -f 65001`). Every script after 00 starts with `USE ScmsDB; GO`. No sqlcmd only syntax so SSMS can run them. Re-runnable (DROP IF EXISTS, CREATE OR ALTER). Submission SQL files are copies built from `db/`. |
+| Scripts | Schema scripts 00 to 05 run by `db/run_all.cmd` or `db/run_all.sh`. Phase 4 is opt-in through `db/load_data.cmd`. Both use sqlcmd (`-b -I -C -f 65001`). Every script after 00 starts with `USE ScmsDB; GO`. No sqlcmd only syntax so SSMS can run them. Re-runnable (DROP IF EXISTS, CREATE OR ALTER). Submission SQL files are copies built from `db/`. |
 | Database options | ALLOW_SNAPSHOT_ISOLATION ON, READ_COMMITTED_SNAPSHOT OFF (discussed in transactions phase) |
 | Naming | PascalCase singular tables, snake_case columns, PK_, FK_Child_Parent, CK_, UQ_, DF_, IX_, UX_, trg_Table_Purpose, usp_Verb_Noun, vw_Audience_Subject, fn_Name |
 | Procedures | SET NOCOUNT ON; SET XACT_ABORT ON; TRY, BEGIN TRAN, COMMIT; CATCH: rollback when XACT_STATE() <> 0, then log to TransactionLog AFTER the rollback, then THROW. Custom errors 50000 to 50999 listed in `db/errors.md`. |
@@ -55,8 +69,9 @@ Required ZIP folders: `01_ERD/ 02_Schema/ 03_Normalization/ 04_SQL/ 05_Transacti
 | 0 Skeleton | Done | Folders, `CLAUDE.md`, `db/00_create_database.sql`, `db/run_all.*`, `db/errors.md`, `.gitignore`, `README.md` placeholder |
 | 1 Conceptual model | Done, pushed (Push 1 by Usman) | `conceptual_model.md`: 46 entity types (24 core, 22 supporting), 50 tables after mapping (adds CustomerPhone, RolePermission, BranchStock, ServiceJobPart), 111 relationships (3 identifying: HAS_BAY, CONTAINS, ITEMISES; 1 unary REVERSES), 9 status machines, BR01 to BR43, 20 open questions with assumptions |
 | 2a ERD | Complete and pushed by Usman, commit 2471d2e (reported by the team). | `01_ERD/ERD.drawio` and `01_ERD/ERD.pdf`, 11 validated pages. Actual PNGs in ignored previews. Generation, coverage and export validators in `tools/diagrams/`. |
-| 2b Mapping and normalization | Implementation complete, awaiting review before Push 3 by Alishba. NOT pushed. | Mapping, five schema pages, full dictionary and normalization report. See docs/design/phase2b_validation.md. |
-| 3 to 16 | Not started | Prompts in `docs/REMAINING_PROMPTS.md` |
+| 2b Mapping and normalization | Complete, Push 3 by Alishba, commit 004d8c2 (team reported). | Mapping, five schema pages, full dictionary and normalization report. See docs/design/phase2b_validation.md. |
+| 3 DDL | Complete, executed twice and validated on SQL Server 2022. | `04_SQL/Phase3_Execution_Report.md` |
+| 4 to 16 | Not started | Prompts in `docs/REMAINING_PROMPTS.md` |
 
 Key modelling decisions already made: weak entities ServiceBay (owner Workshop, partial key bay_no), InvoiceLine, ProcurementOrderLine; specializations Employee to SalesConsultant (disjoint, partial), Vehicle to UsedVehicleDetail (partial), InventoryItem to Part and Accessory (disjoint, total); ApprovalPolicy table for thresholds; SystemAlert as one alert inbox; StatusTransition lookup used by status guard triggers; self approval blocked by trg_ApprovalAction_NoSelfApproval (not a CHECK); negative stock blocked in trg_StockMovement_Apply and trg_ServiceJobPart_IssueStock with a CHECK on BranchStock as safety net; Reserved to Sold done in usp_RecordPayment when payments reach net payable or a lease disbursement is recorded; Delivered only via usp_DeliverVehicle.
 

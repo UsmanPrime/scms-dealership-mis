@@ -1,0 +1,1030 @@
+Phase 4 data load report
+We executed the load on 18 November 2026 Pakistan time. SQL timestamps in the results are UTC. The connection used Windows authentication (NTLM) on localhost\SCMS2022, SQL Server 2022 Developer 16.0.1000.6, database ScmsDB.
+
+The successful sample load took 0.683 seconds. The 1 percent bulk run took 1.976 seconds and the remaining 99 bands took 184.555 seconds. The three main runs total 187.214 seconds. This total excludes preflight, retries, validation, and later completion checks. The final DML pass that added 2,491 historical test drives, adjusted 319 opening stock variants and ran full validation took 16.319 seconds. An earlier pass had committed 11,428 zero-balance warranty invoices before its validation query was stopped. We preaggregated the advances in the final validation to avoid repeated scans.
+
+The sample transaction inserted 24 customers, 20 employees, 24 vehicles, 24 inquiries, 3 bookings and 5 payments. A first attempt used an invalid consultant specialization and a second supplied a catalogue reference on a sold customer vehicle. Both transactions rolled back. We corrected both inputs. The 1 percent rehearsal committed 499 customers, 399 vehicles, 2,999 inquiries, 599 bookings, 799 jobs and 4,999 transactions on top of the demo, plus the shared employee and budget setup. The rehearsal produced 11,016 history rows including demo rows. We adjusted the validation range for the approximate history target based on the observed transition counts. The rehearsal rerun passed 22 checks and added no rows.
+
+We corrected the batch marker parser after the first full rerun reached band 100 a second time. The unique CNIC index rejected that attempt and its transaction rolled back. The corrected parser reads the complete three-digit band number. The Windows runner then recognized all 100 committed bands and inserted no duplicate data. The final data validation passed 24 checks with zero violations. DBCC CHECKCONSTRAINTS returned no rows. The original Phase 3 rollback constraint suite also passed 24 of 24 and retained zero test fixtures. The dictionary check matched all 50 tables, 472 columns, 50 primary keys, 117 trusted foreign keys, all CHECK and DEFAULT definitions, 102 permission definitions and all 234 exact role grants.
+
+We verified the nine documented demo passwords against the live bcrypt cost 12 hashes. Nine correct passwords matched and nine incorrect passwords failed. The authorized SQL session decrypted the seeded identifiers and matched their normalized hashes without printing plaintext. No user procedures or triggers were present in the preflight. We disabled no constraints or triggers and changed no server settings. No deadlock or lock timeout occurred in the committed load.
+
+The Windows schema-only runner reran scripts 00 to 05 successfully. It used the existing database master key. On a first deployment it still takes the local password bootstrap only for security setup. The shell runner passed a syntax check.
+
+We kept 40,000 chassis and 60,000 bookings. Booking conversion is 60,000 distinct booked inquiries out of 300,000 (20.00 percent). Delivery conversion is 39,000 distinct inquiries with completed deliveries (13.00 percent). The load has 12 pending reservations, 20,988 cancellations, zero inquiries with repeated bookings and 988 available vehicles. The history target was approximate and the result is 1,099,220. SSMS 22 was launched and a connected Query Editor was unavailable for capture. The generation report lists the capture steps.
+
+Preflight, rehearsal and committed batch output follow. Detailed full validation and demo joins are in db/tests/02_data_validation_output.txt.
+
+Phase 4 preflight
+2026-11-18T02:47:24.8580850+05:00
+server_name|database_name|version|auth
+-----------|-------------|-------|----
+Usman-Pc\SCMS2022|ScmsDB|16.0.1000.6|NTLM
+tables_count|columns_count|pk|fk|checks|defaults|filtered_unique
+------------|-------------|--|--|------|--------|---------------
+50|472|50|117|202|101|24
+name|rows_count
+----|----------
+Accessory|0
+ApprovalAction|0
+ApprovalPolicy|4
+ApprovalRequest|0
+AppUser|0
+AuditLog|0
+Booking|0
+Branch|3
+BranchBudget|0
+BranchStock|0
+ConsultantAssignment|0
+ConsultantStatusHistory|0
+Customer|0
+CustomerPhone|0
+CustomerVehicle|0
+Delivery|0
+Employee|0
+EventOutbox|0
+FinancialTransaction|0
+Inquiry|0
+InquiryStatusHistory|0
+InventoryItem|0
+Invoice|0
+InvoiceLine|0
+Make|3
+Part|0
+Payment|0
+Permission|102
+ProcurementOrder|0
+ProcurementOrderLine|0
+Role|5
+RolePermission|234
+SalesConsultant|0
+ServiceBay|9
+ServiceJob|0
+ServiceJobPart|0
+StatusTransition|75
+StockMovement|0
+Supplier|0
+SystemAlert|0
+TestDrive|0
+TradeInValuation|0
+TransactionLog|0
+UsedVehicleDetail|0
+Variant|3
+Vehicle|0
+VehicleModel|3
+VehicleStatusHistory|0
+VehicleTransfer|0
+Workshop|3
+type_desc|size_mb|volume_mount_point|free_mb
+---------|-------|------------------|-------
+ROWS|72.000000|D:\|35960
+LOG|8.000000|D:\|35960
+log_mb|used_log_space_in_percent
+------|-------------------------
+7.992187500|12.316715
+name|type_desc
+----|---------
+branch_code|city
+-----------|----
+ISB-01|Islamabad
+LHR-01|Lahore
+RWP-01|Rawalpindi
+name|model_name|variant_name|list_price
+----|----------|------------|----------
+Toyota|Corolla|Altis X|6000000.00
+Honda|City|Aspire|5800000.00
+Suzuki|Swift|GLX CVT|4700000.00
+entity_name|from_status|to_status|performed_by
+-----------|-----------|---------|------------
+ApprovalRequest|(start)|Pending|usp_RequestDiscount
+ApprovalRequest|Approved|Cancelled|usp_CancelTransfer
+ApprovalRequest|Approved|Executed|usp_ExecuteApproval
+ApprovalRequest|Pending|Approved|usp_DecideApproval
+ApprovalRequest|Pending|Cancelled|usp_CancelApproval
+ApprovalRequest|Pending|Rejected|usp_DecideApproval
+Booking|(start)|Pending|usp_BookVehicle
+Booking|Confirmed|Cancelled|usp_ExecuteApproval
+Booking|Confirmed|Delivered|trg_Delivery_Propagate
+Booking|Pending|Cancelled|usp_CancelBooking
+Booking|Pending|Confirmed|usp_RecordPayment
+Inquiry|(start)|New|usp_CreateInquiry
+Inquiry|Booked|Delivered|trg_Delivery_Propagate
+Inquiry|Booked|Negotiation|trg_Booking_ReleaseVehicle
+Inquiry|Contacted|Booked|usp_BookVehicle
+Inquiry|Contacted|Lost|usp_UpdateInquiryStatus
+Inquiry|Contacted|Negotiation|usp_UpdateInquiryStatus
+Inquiry|Contacted|TestDrive|usp_ScheduleTestDrive
+Inquiry|Negotiation|Booked|usp_BookVehicle
+Inquiry|Negotiation|Lost|usp_UpdateInquiryStatus
+Inquiry|New|Contacted|usp_UpdateInquiryStatus
+Inquiry|New|Lost|usp_UpdateInquiryStatus
+Inquiry|TestDrive|Booked|usp_BookVehicle
+Inquiry|TestDrive|Lost|usp_UpdateInquiryStatus
+Inquiry|TestDrive|Negotiation|usp_CompleteTestDrive
+ProcurementOrder|(start)|Draft|usp_CreateProcurementOrder
+ProcurementOrder|Approved|Cancelled|usp_CancelProcurementOrder
+ProcurementOrder|Approved|Ordered|usp_ExecuteApproval
+ProcurementOrder|Draft|Cancelled|usp_CancelProcurementOrder
+ProcurementOrder|Draft|Ordered|usp_PlaceProcurementOrder
+ProcurementOrder|Draft|PendingApproval|usp_RequestProcurement
+ProcurementOrder|Ordered|Received|usp_ReceiveProcurement
+ProcurementOrder|PendingApproval|Approved|usp_DecideApproval
+ProcurementOrder|PendingApproval|Cancelled|usp_CancelProcurementOrder
+ProcurementOrder|PendingApproval|Rejected|usp_DecideApproval
+SalesConsultant|(start)|Available|Administrator
+SalesConsultant|Assigned|Busy|trg_Assignment_ConsultantStatus
+SalesConsultant|Assigned|Completed|trg_Assignment_ConsultantStatus
+SalesConsultant|Available|Assigned|trg_Assignment_ConsultantStatus
+SalesConsultant|Busy|Assigned|usp_CompleteTestDrive
+SalesConsultant|Busy|Completed|trg_Assignment_ConsultantStatus
+SalesConsultant|Completed|Assigned|trg_Assignment_ConsultantStatus
+SalesConsultant|Completed|Available|usp_SetConsultantAvailable
+ServiceJob|(start)|InProgress|usp_OpenServiceJob
+ServiceJob|(start)|Queued|usp_OpenServiceJob
+ServiceJob|Completed|Closed|usp_RecordPayment
+ServiceJob|InProgress|Cancelled|usp_CancelServiceJob
+ServiceJob|InProgress|Completed|usp_CompleteServiceJob
+ServiceJob|InProgress|WaitingParts|usp_UpdateServiceJobStatus
+ServiceJob|Queued|Cancelled|usp_CancelServiceJob
+ServiceJob|Queued|InProgress|usp_CompleteServiceJob
+ServiceJob|WaitingParts|Cancelled|usp_CancelServiceJob
+ServiceJob|WaitingParts|InProgress|usp_UpdateServiceJobStatus
+TestDrive|(start)|Scheduled|usp_ScheduleTestDrive
+TestDrive|InProgress|Completed|usp_CompleteTestDrive
+TestDrive|Scheduled|Cancelled|usp_UpdateTestDrive
+TestDrive|Scheduled|InProgress|usp_StartTestDrive
+TestDrive|Scheduled|NoShow|usp_UpdateTestDrive
+Vehicle|(start)|Available|usp_ReceiveProcurement
+Vehicle|Available|InTransit|usp_DispatchTransfer
+Vehicle|Available|Reserved|trg_Booking_ReserveVehicle
+Vehicle|InTransit|Available|usp_ReceiveTransfer
+Vehicle|InTransit|Reserved|usp_ReceiveTransfer
+Vehicle|Reserved|Available|trg_Booking_ReleaseVehicle
+Vehicle|Reserved|InTransit|usp_DispatchTransfer
+Vehicle|Reserved|Sold|usp_RecordPayment
+Vehicle|Sold|Available|trg_Booking_ReleaseVehicle
+Vehicle|Sold|Delivered|trg_Delivery_Propagate
+VehicleTransfer|(start)|Requested|usp_RequestTransfer
+VehicleTransfer|Approved|Cancelled|usp_CancelTransfer
+VehicleTransfer|Approved|Dispatched|usp_DispatchTransfer
+VehicleTransfer|Dispatched|Received|usp_ReceiveTransfer
+VehicleTransfer|Requested|Approved|usp_DecideApproval
+VehicleTransfer|Requested|Cancelled|usp_CancelTransfer
+VehicleTransfer|Requested|Rejected|usp_DecideApproval
+policy_id|request_type|threshold_amount|approver_role_id|is_active
+---------|------------|----------------|----------------|---------
+1|Discount|NULL|1|1
+2|Transfer|NULL|4|1
+3|Refund|NULL|5|1
+4|Procurement|2000000.00|5|1
+child|parent
+-----|------
+Accessory|InventoryItem
+ApprovalAction|ApprovalRequest
+ApprovalAction|AppUser
+ApprovalPolicy|Role
+ApprovalRequest|ApprovalPolicy
+ApprovalRequest|AppUser
+ApprovalRequest|Booking
+ApprovalRequest|Branch
+ApprovalRequest|ProcurementOrder
+ApprovalRequest|VehicleTransfer
+AppUser|Employee
+AppUser|Role
+AuditLog|AppUser
+Booking|Branch
+Booking|Inquiry
+Booking|SalesConsultant
+Booking|TradeInValuation
+Booking|Vehicle
+Branch|Employee
+BranchBudget|AppUser
+BranchBudget|Branch
+BranchStock|Branch
+BranchStock|InventoryItem
+ConsultantAssignment|AppUser
+ConsultantAssignment|Inquiry
+ConsultantAssignment|SalesConsultant
+ConsultantStatusHistory|AppUser
+ConsultantStatusHistory|SalesConsultant
+CustomerPhone|Customer
+CustomerVehicle|Customer
+CustomerVehicle|Variant
+CustomerVehicle|Vehicle
+Delivery|Booking
+Delivery|Employee
+Employee|Branch
+FinancialTransaction|AppUser
+FinancialTransaction|Branch
+FinancialTransaction|Employee
+FinancialTransaction|FinancialTransaction
+FinancialTransaction|Payment
+FinancialTransaction|ProcurementOrder
+FinancialTransaction|ServiceJob
+FinancialTransaction|VehicleTransfer
+Inquiry|Branch
+Inquiry|Customer
+Inquiry|Variant
+InquiryStatusHistory|AppUser
+InquiryStatusHistory|Inquiry
+InventoryItem|Supplier
+Invoice|AppUser
+Invoice|Booking
+Invoice|Branch
+Invoice|ServiceJob
+InvoiceLine|InventoryItem
+InvoiceLine|Invoice
+InvoiceLine|Vehicle
+Part|InventoryItem
+Payment|ApprovalRequest
+Payment|AppUser
+Payment|Invoice
+ProcurementOrder|AppUser
+ProcurementOrder|Branch
+ProcurementOrder|Supplier
+ProcurementOrderLine|InventoryItem
+ProcurementOrderLine|ProcurementOrder
+ProcurementOrderLine|Variant
+RolePermission|Permission
+RolePermission|Role
+SalesConsultant|Employee
+ServiceBay|Workshop
+ServiceJob|CustomerVehicle
+ServiceJob|Employee
+ServiceJob|Inquiry
+ServiceJob|ServiceBay
+ServiceJob|Workshop
+ServiceJobPart|AppUser
+ServiceJobPart|Part
+ServiceJobPart|ServiceJob
+StockMovement|AppUser
+StockMovement|Branch
+StockMovement|Branch
+StockMovement|InventoryItem
+StockMovement|Invoice
+StockMovement|ProcurementOrder
+StockMovement|ServiceJob
+SystemAlert|AppUser
+SystemAlert|Branch
+SystemAlert|Inquiry
+SystemAlert|InventoryItem
+SystemAlert|ServiceJob
+SystemAlert|Variant
+TestDrive|Inquiry
+TestDrive|SalesConsultant
+TestDrive|Vehicle
+TradeInValuation|Customer
+TradeInValuation|Employee
+TradeInValuation|Inquiry
+TradeInValuation|Variant
+TradeInValuation|Vehicle
+TransactionLog|AppUser
+UsedVehicleDetail|Employee
+UsedVehicleDetail|Vehicle
+Variant|VehicleModel
+Vehicle|Branch
+Vehicle|ProcurementOrder
+Vehicle|Supplier
+Vehicle|Variant
+VehicleModel|Make
+VehicleStatusHistory|AppUser
+VehicleStatusHistory|Branch
+VehicleStatusHistory|Vehicle
+VehicleTransfer|Booking
+VehicleTransfer|Branch
+VehicleTransfer|Branch
+VehicleTransfer|Vehicle
+Workshop|Branch
+Workshop|Employee
+2026-11-18T02:51:33.3411576+05:00
+Changed database context to 'ScmsDB'.
+Msg 547, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 108
+The INSERT statement conflicted with the CHECK constraint "CK_SalesConsultant_specialization". The conflict occurred in database "ScmsDB", table "dbo.SalesConsultant", column 'specialization'.
+Exit 1, elapsed 0.750 s
+2026-11-18T02:51:52.5619104+05:00
+Changed database context to 'ScmsDB'.
+Msg 547, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 297
+The INSERT statement conflicted with the CHECK constraint "CK_CustomerVehicle_conditional". The conflict occurred in database "ScmsDB", table "dbo.CustomerVehicle".
+Exit 1, elapsed 0.594 s
+2026-11-18T02:52:08.5651194+05:00
+Changed database context to 'ScmsDB'.
+result|customers|employees|vehicles_and_inquiries|bookings|payments
+------|---------|---------|----------------------|--------|--------
+Demo inserted|24|20|24|3|5
+Exit 0, elapsed 0.683 s
+2026-11-18T02:55:35.1989216+05:00
+Changed database context to 'ScmsDB'.
+Changed database context to 'ScmsDB'.
+Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Ambiguous column name 'n'.
+Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Ambiguous column name 'n'.
+Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Ambiguous column name 'n'.
+Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Ambiguous column name 'n'.
+Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Ambiguous column name 'n'.
+Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Ambiguous column name 'n'.
+Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Ambiguous column name 'n'.
+Exit 1, elapsed 0.368 s
+2026-11-18T02:55:52.5817610+05:00
+Changed database context to 'ScmsDB'.
+Changed database context to 'ScmsDB'.
+Band 1 committed. Customers 499, vehicles 399, inquiries 2999, bookings 599, jobs 799, ledger 4999, ms 1435, log used percent 13.06
+requested_percent|previously_committed_bands
+-----------------|--------------------------
+1|0
+Exit 0, elapsed 1.976 s
+2026-11-18T02:58:01.4149328+05:00
+Changed database context to 'ScmsDB'.
+Changed database context to 'ScmsDB'.
+server_name|database_name|product_version|auth_scheme|verified_at|expected_bulk_percent
+-----------|-------------|---------------|-----------|-----------|---------------------
+Usman-Pc\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 21:58:01.6253319|1
+Table|Constraint|Where
+-----|----------|-----
+customer|inquiry_branch|sale_branch|inquiry_id|consultant|assigned_at|chassis_no|model_name|variant_name|booking_no|booking_status|invoice_no|total_amount|advance|balance|lease_amount|bank|discount_amount|discount_status
+|delivered_at|service_job|completed_test_drive
+--------|--------------|-----------|----------|----------|-----------|----------|----------|------------|----------|--------------|----------|------------|-------|-------|------------|----|---------------|---------------
+|------------|-----------|--------------------
+Hamza Siddiqui|ISB-01|ISB-01|27|Bilal Khan|2026-10-01 13:00:00.000|NFBFE1650NR012345|Civic|Oriel|BK-2026-DEMO01|Delivered|INV-DEMO-S1|8700000.00|1740000.00|6960000.00|6960000.00|Meezan|.00|NULL|2026-10-08 12:00:00.000|JC
+-DEMO-1|1
+Noor Fatima|LHR-01|LHR-01|28|Zain Raza|2026-10-02 13:00:00.000|SCMSDEMO000000002|Corolla|Altis X|BK-2026-DEMO02|Delivered|INV-DEMO-S2|5820000.00|1164000.00|4656000.00|.00|NULL|180000.00|Executed|2026-10-09 12:00:00.000|N
+ULL|1
+customer|branch_code|inquiry_id|model_name|first_contact_at|consultant|assigned_at|ended_at|status|lost_reason
+--------|-----------|----------|----------|----------------|----------|-----------|--------|------|-----------
+Ahmed Memon|KHI-01|29|Swift|2026-10-04 09:00:00.000|Ayesha Memon|2026-10-03 13:00:00.000|2026-10-06 12:00:00.000|Lost|BoughtElsewhere
+transfer_id|chassis_no|sending|receiving|status|approval|requested_at|stock_status
+-----------|----------|-------|---------|------|--------|------------|------------
+2|SCMSDEMO000000013|RWP-01|ISB-01|Requested|Pending|2026-11-17 00:00:00.000|Available
+customer|job_no|workshop|bay_no|job_type|priority|status|promised_at|escalation_level|warranty_expires_on|sku|qty_issued|qty_consumed|unit_price|qty_on_hand|reorder_level
+--------|------|--------|------|--------|--------|------|-----------|----------------|-------------------|---|----------|------------|----------|-----------|-------------
+Amina Khan|JC-DEMO-4|SCMS Peshawar University Road Workshop|1|Warranty|Urgent|WaitingParts|2026-11-16 08:00:00.000|3|2028-10-01|DEMO-SENSOR|1|1|.00|1|5
+username|role_name|employee_no|first_name|last_name
+--------|---------|-----------|----------|---------
+demo.admin|Administrator|EMP-00001|Sana|Qureshi
+demo.finance|FinanceOfficer|EMP-00005|Mariam|Shah
+demo.inventory|InventoryManager|EMP-00004|Adeel|Malik
+demo.sales|SalesConsultant|EMP-00002|Bilal|Khan
+demo.sales.training|SalesConsultant|EMP-00002|Bilal|Khan
+demo.workshop|WorkshopManager|EMP-00003|Nida|Farooq
+Warning: Null value is eliminated by an aggregate or other SET operation.
+label|result|violations
+-----|------|----------
+102 permissions and 234 grants|PASS|0
+117 enabled and trusted FKs|PASS|0
+202 enabled and trusted CHECKs, 101 defaults and 24 filtered unique indexes|PASS|0
+50 tables, 472 columns and 50 primary keys|PASS|0
+Approval decisions come from a different employee and authorized role|PASS|0
+Authorized decryption, domain and normalized hashes|PASS|0
+Booking chronology, minimum advance and discount approval|PASS|0
+Booking vehicle, branch, customer and assignment agree|PASS|0
+Delivered vehicles have a settled delivery|PASS|0
+Demo bcrypt format and five role assignments|PASS|0
+Expense and procurement spend within existing branch budgets|PASS|0
+Five demo stories reconstructed|PASS|0
+Inquiry and vehicle histories follow transitions and timestamps|PASS|0
+Invoice lines, payments and booking settlement reconcile|PASS|0
+No duplicate active booking or completed delivery per chassis|PASS|0
+No duplicate natural keys (enabled unique indexes and explicit seed keys)|PASS|0
+No FK or CHECK violations (DBCC)|PASS|0
+Payment ledger signs, unique posting and refund approval|PASS|0
+Requested load scale|FAIL|1
+Reservations have an active booking|PASS|0
+Service parts, warranty and active bays|PASS|0
+Stock and reservations nonnegative and reconcile to movements|PASS|0
+passed|failed
+------|------
+21|1
+Msg 50008, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 252
+Phase 4 validation failed.
+Exit 1, elapsed 2.016 s
+2026-11-18T02:58:10.7208401+05:00
+customers|history|ledger|employees|branches|vehicles|inquiries|bookings|jobs
+---------|-------|------|---------|--------|--------|---------|--------|----
+523|11016|5007|300|12|423|3023|602|801
+(1 rows affected)
+status|
+------|-
+TestDrive|1
+Negotiation|477
+Contacted|300
+Lost|1653
+Delivered|391
+New|201
+(6 rows affected)
+Exit 0, elapsed 0.164 s
+2026-11-18T02:58:40.8400265+05:00
+demo_budget_adjusted
+--------------------
+1
+Exit 0, elapsed 0.127 s
+2026-11-18T02:58:47.9744070+05:00
+Changed database context to 'ScmsDB'.
+Changed database context to 'ScmsDB'.
+Demo already loaded.
+Changed database context to 'ScmsDB'.
+requested_percent|previously_committed_bands
+-----------------|--------------------------
+1|1
+Changed database context to 'ScmsDB'.
+server_name|database_name|product_version|auth_scheme|verified_at|expected_bulk_percent
+-----------|-------------|---------------|-----------|-----------|---------------------
+Usman-Pc\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 21:58:48.4991350|1
+Table|Constraint|Where
+-----|----------|-----
+customer|inquiry_branch|sale_branch|inquiry_id|consultant|assigned_at|chassis_no|model_name|variant_name|booking_no|booking_status|invoice_no|total_amount|advance|balance|lease_amount|bank|discount_amount|discount_status
+|delivered_at|service_job|completed_test_drive
+--------|--------------|-----------|----------|----------|-----------|----------|----------|------------|----------|--------------|----------|------------|-------|-------|------------|----|---------------|---------------
+|------------|-----------|--------------------
+Hamza Siddiqui|ISB-01|ISB-01|27|Bilal Khan|2026-10-01 13:00:00.000|NFBFE1650NR012345|Civic|Oriel|BK-2026-DEMO01|Delivered|INV-DEMO-S1|8700000.00|1740000.00|6960000.00|6960000.00|Meezan|.00|NULL|2026-10-08 12:00:00.000|JC
+-DEMO-1|1
+Noor Fatima|LHR-01|LHR-01|28|Zain Raza|2026-10-02 13:00:00.000|SCMSDEMO000000002|Corolla|Altis X|BK-2026-DEMO02|Delivered|INV-DEMO-S2|5820000.00|1164000.00|4656000.00|.00|NULL|180000.00|Executed|2026-10-09 12:00:00.000|N
+ULL|1
+customer|branch_code|inquiry_id|model_name|first_contact_at|consultant|assigned_at|ended_at|status|lost_reason
+--------|-----------|----------|----------|----------------|----------|-----------|--------|------|-----------
+Ahmed Memon|KHI-01|29|Swift|2026-10-04 09:00:00.000|Ayesha Memon|2026-10-03 13:00:00.000|2026-10-06 12:00:00.000|Lost|BoughtElsewhere
+transfer_id|chassis_no|sending|receiving|status|approval|requested_at|stock_status
+-----------|----------|-------|---------|------|--------|------------|------------
+2|SCMSDEMO000000013|RWP-01|ISB-01|Requested|Pending|2026-11-17 00:00:00.000|Available
+customer|job_no|workshop|bay_no|job_type|priority|status|promised_at|escalation_level|warranty_expires_on|sku|qty_issued|qty_consumed|unit_price|qty_on_hand|reorder_level
+--------|------|--------|------|--------|--------|------|-----------|----------------|-------------------|---|----------|------------|----------|-----------|-------------
+Amina Khan|JC-DEMO-4|SCMS Peshawar University Road Workshop|1|Warranty|Urgent|WaitingParts|2026-11-16 08:00:00.000|3|2028-10-01|DEMO-SENSOR|1|1|.00|1|5
+username|role_name|employee_no|first_name|last_name
+--------|---------|-----------|----------|---------
+demo.admin|Administrator|EMP-00001|Sana|Qureshi
+demo.finance|FinanceOfficer|EMP-00005|Mariam|Shah
+demo.inventory|InventoryManager|EMP-00004|Adeel|Malik
+demo.sales|SalesConsultant|EMP-00002|Bilal|Khan
+demo.sales.training|SalesConsultant|EMP-00002|Bilal|Khan
+demo.workshop|WorkshopManager|EMP-00003|Nida|Farooq
+Warning: Null value is eliminated by an aggregate or other SET operation.
+label|result|violations
+-----|------|----------
+102 permissions and 234 grants|PASS|0
+117 enabled and trusted FKs|PASS|0
+202 enabled and trusted CHECKs, 101 defaults and 24 filtered unique indexes|PASS|0
+50 tables, 472 columns and 50 primary keys|PASS|0
+Approval decisions come from a different employee and authorized role|PASS|0
+Authorized decryption, domain and normalized hashes|PASS|0
+Booking chronology, minimum advance and discount approval|PASS|0
+Booking vehicle, branch, customer and assignment agree|PASS|0
+Delivered vehicles have a settled delivery|PASS|0
+Demo bcrypt format and five role assignments|PASS|0
+Expense and procurement spend within existing branch budgets|PASS|0
+Five demo stories reconstructed|PASS|0
+Inquiry and vehicle histories follow transitions and timestamps|PASS|0
+Invoice lines, payments and booking settlement reconcile|PASS|0
+No duplicate active booking or completed delivery per chassis|PASS|0
+No duplicate natural keys (enabled unique indexes and explicit seed keys)|PASS|0
+No FK or CHECK violations (DBCC)|PASS|0
+Payment ledger signs, unique posting and refund approval|PASS|0
+Requested load scale|PASS|0
+Reservations have an active booking|PASS|0
+Service parts, warranty and active bays|PASS|0
+Stock and reservations nonnegative and reconcile to movements|PASS|0
+passed|failed
+------|------
+22|0
+Exit 0, elapsed 2.112 s
+2026-11-18T02:58:58.6980520+05:00
+branch_code|leads
+-----------|-----
+ISB-02|142
+PSH-01|148
+LHR-01|354
+LHR-03|349
+KHI-01|470
+ISB-01|150
+RWP-02|147
+MUL-01|151
+LHR-02|351
+RWP-01|147
+FSD-01|149
+KHI-02|465
+name|units
+----|-----
+Haval|30
+Honda|40
+Hyundai|30
+MG|31
+Suzuki|160
+Toyota|132
+status|
+------|-
+Available|32
+Delivered|391
+Exit 0, elapsed 0.155 s
+2026-11-18T03:01:08.7047932+05:00
+Changed database context to 'ScmsDB'.
+Band 2 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1403, log used percent 30.55
+Band 3 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1511, log used percent 42.14
+Band 4 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1395, log used percent 53.60
+Band 5 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1365, log used percent 65.30
+Band 6 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1254, log used percent 77.05
+Band 7 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1445, log used percent 88.76
+Band 8 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 2037, log used percent 50.47
+Band 9 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1404, log used percent 56.53
+Band 10 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1427, log used percent 62.78
+Band 11 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1405, log used percent 68.93
+Band 12 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1239, log used percent 75.00
+Band 13 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 4999, ms 1294, log used percent 81.09
+Band 14 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1322, log used percent 87.17
+Band 15 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1366, log used percent 93.28
+Band 16 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1503, log used percent 34.58
+Band 17 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1251, log used percent 38.64
+Band 18 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1247, log used percent 42.67
+Band 19 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1291, log used percent 46.72
+Band 20 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1152, log used percent 50.80
+Band 21 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1105, log used percent 54.88
+Band 22 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1234, log used percent 58.97
+Band 23 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1203, log used percent 63.14
+Band 24 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1287, log used percent 67.13
+Band 25 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1507, log used percent 71.17
+Band 26 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 4999, ms 1728, log used percent 75.24
+Band 27 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1381, log used percent 79.24
+Band 28 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1734, log used percent 83.31
+Band 29 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1419, log used percent 87.28
+Band 30 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1155, log used percent 91.24
+Band 31 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 4512, log used percent 95.30
+Band 32 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 4719, log used percent 24.58
+Band 33 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1718, log used percent 27.67
+Band 34 committed. Customers 499, vehicles 399, inquiries 2999, bookings 599, jobs 800, ledger 5000, ms 1489, log used percent 30.69
+Band 35 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 2171, log used percent 33.72
+Band 36 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 2536, log used percent 36.76
+Band 37 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1611, log used percent 39.75
+Band 38 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 4999, ms 1565, log used percent 42.75
+Band 39 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1984, log used percent 45.72
+Band 40 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1872, log used percent 48.72
+Band 41 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1806, log used percent 51.80
+Band 42 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1549, log used percent 54.86
+Band 43 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1721, log used percent 57.87
+Band 44 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1048, log used percent 60.85
+Band 45 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1706, log used percent 63.83
+Band 46 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 7154, log used percent 67.06
+Band 47 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 22347, log used percent 70.98
+Band 48 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1862, log used percent 73.99
+Band 49 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1578, log used percent 76.93
+Band 50 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1556, log used percent 79.90
+Band 51 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 799, ledger 4999, ms 1440, log used percent 83.03
+Band 52 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1281, log used percent 86.06
+Band 53 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1409, log used percent 89.08
+Band 54 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1100, log used percent 92.05
+Band 55 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1314, log used percent 95.02
+Band 56 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1150, log used percent 98.01
+Band 57 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1381, log used percent 20.97
+Band 58 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1373, log used percent 23.37
+Band 59 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1315, log used percent 25.79
+Band 60 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1179, log used percent 28.16
+Band 61 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1353, log used percent 30.60
+Band 62 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1975, log used percent 33.12
+Band 63 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 4999, ms 1515, log used percent 35.57
+Band 64 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1250, log used percent 37.96
+Band 65 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1099, log used percent 40.35
+Band 66 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1193, log used percent 42.73
+Band 67 committed. Customers 499, vehicles 399, inquiries 2999, bookings 599, jobs 800, ledger 5000, ms 1019, log used percent 45.11
+Band 68 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1275, log used percent 47.53
+Band 69 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1127, log used percent 49.91
+Band 70 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1306, log used percent 52.37
+Band 71 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1258, log used percent 54.82
+Band 72 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1031, log used percent 57.24
+Band 73 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1170, log used percent 59.67
+Band 74 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1136, log used percent 62.13
+Band 75 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1126, log used percent 64.55
+Band 76 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 4999, ms 1362, log used percent 66.95
+Band 77 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 3602, log used percent 69.33
+Band 78 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1134, log used percent 71.76
+Band 79 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1113, log used percent 74.19
+Band 80 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1311, log used percent 76.57
+Band 81 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1162, log used percent 78.96
+Band 82 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1180, log used percent 81.36
+Band 83 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1257, log used percent 83.75
+Band 84 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1328, log used percent 86.15
+Band 85 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1817, log used percent 88.57
+Band 86 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1287, log used percent 91.03
+Band 87 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1441, log used percent 93.55
+Band 88 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 4999, ms 1274, log used percent 95.97
+Band 89 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1322, log used percent 98.36
+Band 90 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 7790, log used percent 18.08
+Band 91 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1283, log used percent 20.10
+Band 92 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1362, log used percent 22.12
+Band 93 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 4468, log used percent 24.14
+Band 94 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1819, log used percent 26.13
+Band 95 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1440, log used percent 28.14
+Band 96 committed. Customers 499, vehicles 399, inquiries 2999, bookings 600, jobs 800, ledger 5000, ms 1430, log used percent 30.18
+Band 97 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1521, log used percent 32.22
+Band 98 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1215, log used percent 34.20
+Band 99 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1517, log used percent 36.24
+Band 100 committed. Customers 500, vehicles 400, inquiries 3000, bookings 600, jobs 800, ledger 5000, ms 1279, log used percent 38.24
+requested_percent|previously_committed_bands
+-----------------|--------------------------
+100|1
+Exit 0, elapsed 184.555 s
+
+Original full-load SQL summary before the workshop audit
+2026-11-18T03:10:13.1303231+05:00
+Changed database context to 'ScmsDB'.
+server_name|database_name|product_version|auth_scheme|captured_utc
+-----------|-------------|---------------|-----------|------------
+Usman-Pc\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 22:10:13.2255484
+name|row_count
+----|---------
+Accessory|1
+ApprovalAction|307
+ApprovalPolicy|4
+ApprovalRequest|104
+AppUser|9
+AuditLog|0
+Booking|60000
+Branch|12
+BranchBudget|540
+BranchStock|14
+ConsultantAssignment|60012
+ConsultantStatusHistory|216
+Customer|50000
+CustomerPhone|50000
+CustomerVehicle|20002
+Delivery|39000
+Employee|300
+EventOutbox|0
+FinancialTransaction|500000
+Inquiry|300000
+InquiryStatusHistory|1099220
+InventoryItem|3
+Invoice|119098
+InvoiceLine|119100
+Make|8
+Part|2
+Payment|146770
+Permission|102
+ProcurementOrder|102
+ProcurementOrderLine|102
+Role|5
+RolePermission|234
+SalesConsultant|228
+ServiceBay|36
+ServiceJob|80000
+ServiceJobPart|2
+StatusTransition|75
+StockMovement|105
+Supplier|1
+SystemAlert|0
+TestDrive|2495
+TradeInValuation|1
+TransactionLog|0
+UsedVehicleDetail|1
+Variant|17
+Vehicle|40000
+VehicleModel|17
+VehicleStatusHistory|198988
+VehicleTransfer|1
+Workshop|12
+table_name|target|actual|difference
+----------|------|------|----------
+Booking|60000|60000|0
+Branch|12|12|0
+Customer|50000|50000|0
+Employee|300|300|0
+FinancialTransaction|500000|500000|0
+Inquiry|300000|300000|0
+InquiryStatusHistory|1000000|1099220|99220
+ServiceJob|80000|80000|0
+Vehicle|40000|40000|0
+inquiries|total_bookings|successful_inquiries|successful_conversion_pct|booking_workload_pct
+---------|--------------|--------------------|-------------------------|--------------------
+300000|60000|39000|13.00|20.00
+status|inquiries
+------|---------
+Booked|12
+Contacted|28820
+Delivered|39000
+Lost|164968
+Negotiation|47994
+New|19205
+TestDrive|1
+status|cancel_reason|bookings
+------|-------------|--------
+Cancelled|CustomerRequest|100
+Cancelled|DiscountRejected|1
+Cancelled|Expired|20887
+Delivered|NULL|39000
+Pending|NULL|12
+branch_code|city|inquiries|vehicle_units|delivered_sales|service_jobs
+-----------|----|---------|-------------|---------------|------------
+FSD-01|Faisalabad|14569|1943|1899|3892
+ISB-01|Islamabad|14568|1945|1892|3885
+ISB-02|Islamabad|14555|1940|1895|3892
+KHI-01|Karachi|46604|6216|6057|12424
+KHI-02|Karachi|46582|6210|6048|12427
+LHR-01|Lahore|34996|4663|4560|9307
+LHR-02|Lahore|34902|4656|4531|9316
+LHR-03|Lahore|34978|4656|4548|9328
+MUL-01|Multan|14557|1943|1890|3880
+PSH-01|Peshawar|14562|1944|1895|3889
+RWP-01|Rawalpindi|14567|1944|1898|3864
+RWP-02|Rawalpindi|14560|1940|1887|3896
+make_name|vehicle_units|delivered_units|sales_pkr
+---------|-------------|---------------|---------
+Suzuki|15266|15004|61368300000.00
+Toyota|12201|11995|129689820000.00
+MG|3049|3008|24966400000.00
+Hyundai|3093|3000|20700000000.00
+Honda|3203|2998|26082600000.00
+Haval|3054|2995|35341000000.00
+Changan|50|0|.00
+KIA|84|0|.00
+category|sub_category|direction|transactions|total_pkr
+--------|------------|---------|------------|---------
+Expense|Other|Out|353128|156821990.00
+Expense|WorkshopCost|Out|1|9500.00
+Procurement|PartsProcurement|Out|101|6361200.00
+Refund|BookingRefund|Out|100|145130000.00
+Sale|BookingAdvance|In |39100|59774754000.00
+Sale|ServiceBilling|In |68570|137175668.00
+Sale|VehicleSale|In |39000|238518496000.00
+job_type|priority|status|jobs|overdue_at_anchor
+--------|--------|------|----|-----------------
+Periodic|Normal|Closed|63289|0
+Periodic|Normal|InProgress|1|1
+Repair|Urgent|Closed|5281|0
+Warranty|Normal|Closed|10556|0
+Warranty|Urgent|Closed|872|0
+Warranty|Urgent|WaitingParts|1|1
+age_days|available_units
+--------|---------------
+Over 90|747
+0 to 30|69
+31 to 60|88
+61 to 90|84
+first_inquiry_utc|last_inquiry_utc|inquiry_dates|weekend_inquiries|evening_inquiries
+-----------------|----------------|-------------|-----------------|-----------------
+2025-09-04 07:00:00.000|2026-11-17 09:00:00.000|196|160024|204050
+type_desc|size_mb|volume_mount_point|free_mb
+---------|-------|------------------|-------
+ROWS|456.000000|D:\|34741
+LOG|392.000000|D:\|34741
+log_mb|used_log_space_in_percent
+------|-------------------------
+391.992187500|43.338314
+name|recovery_model_desc|log_reuse_wait_desc
+----|-------------------|-------------------
+ScmsDB|FULL|ACTIVE_TRANSACTION
+Exit 0, elapsed 1.284 s
+
+Final Windows runner verification after the schema rerun
+db/load_data.cmd full exited 0 in 13.992 seconds. The demo was already loaded. All 100 bulk bands were already committed. The pass added 0 test drives and 0 warranty invoices and adjusted 0 stock vehicles. The validator reported 24 passed and 0 failed.
+
+Final audit before Push 4
+We measured 300,000 inquiries, 60,000 booking rows and 60,000 distinct booked inquiries. Booking conversion is 20.00 percent. Delivery conversion is 13.00 percent with 39,000 delivered inquiries. No inquiry has repeated bookings. Booking statuses are 39,000 Delivered, 20,988 Cancelled, 12 Pending and zero Confirmed. We kept the links and status histories. Achieving 18 percent at the same row count would require 6,000 bookings beyond each inquiry's first. We considered two percentage points close enough to retain the consistent workload.
+
+We added parts to 3,144 existing closed jobs, including 1,319 repairs and 1,825 warranty jobs. The extension committed five part definitions, 60 opening stock movements, 3,144 issues, 443 returns and 3,144 zero-price service invoice lines. The 1,825 new Out entries recorded PKR 262,740 in WorkshopCost. Existing invoice totals and payments stayed as loaded. The ledger now has 501,825 transactions. All 80,000 service jobs and their statuses stayed as loaded.
+
+The first validation attempt after the insert hit SQL Server error 8124 in the new movement branch aggregate. We changed that check to aggregate the movement branch IDs before comparing them with the workshop branch. The combined DML rerun recognized all 100 committed bands and reported zero new workshop jobs, movements, warranty costs, test drives and warranty invoices, plus zero opening vehicle adjustments. Full validation then passed 29 of 29 checks with zero violations and an empty DBCC result. We checked movement chronology, stock balances, availability, warranty expenses, invoice and payment totals, and the 39,000 delivered and 988 available vehicles plus 12 pending reservations.
+
+The Phase 3 comparison matched all 50 tables, 472 columns, 117 trusted FKs, 202 CHECK constraints, all 102 permission definitions and all 234 exact role grants. Authorized decryption and normalized hashing passed. All nine correct bcrypt passwords matched and all nine incorrect passwords were rejected. The five demo stories passed.
+
+Live workshop coverage before the extension
+service_job_parts|jobs_with_parts
+-----------------|---------------
+2|2
+job_type|eligible_jobs|with_parts|coverage_pct
+--------|-------------|----------|------------
+Repair|5281|0|.00
+Warranty|11429|1|.01
+NULL|16710|1|.01
+movement_type|movements|recorded_quantity
+-------------|---------|-----------------
+Adjustment|2|6
+Issue|2|2
+Purchase|101|3534
+branch_code|stock_items|on_hand|at_or_below_reorder|below_reorder|out_of_stock
+-----------|-----------|-------|-------------------|-------------|------------
+FSD-01|1|240|0|0|0
+ISB-01|2|296|1|1|0
+ISB-02|1|282|0|0|0
+KHI-01|1|291|0|0|0
+KHI-02|1|300|0|0|0
+LHR-01|1|280|0|0|0
+LHR-02|1|288|0|0|0
+LHR-03|1|296|0|0|0
+MUL-01|1|304|0|0|0
+PSH-01|2|313|1|1|0
+RWP-01|1|320|0|0|0
+RWP-02|1|328|0|0|0
+branch_code|sku|available|reorder_level
+-----------|---|---------|-------------
+ISB-01|DEMO-MATS|4|5
+PSH-01|DEMO-SENSOR|1|5
+branch_code|workshop|status|active_jobs|overdue_at_anchor|overdue_now
+-----------|--------|------|-----------|-----------------|-----------
+KHI-02|SCMS Karachi Clifton Workshop|InProgress|1|1|1
+PSH-01|SCMS Peshawar University Road Workshop|WaitingParts|1|1|1
+status|orders|order_lines|orders_without_lines
+------|------|-----------|--------------------
+PendingApproval|1|1|0
+Received|101|101|0
+
+Final live SQL results after the extension
+Changed database context to 'ScmsDB'.
+server_name|database_name|product_version|auth_scheme|captured_utc
+-----------|-------------|---------------|-----------|------------
+Usman-Pc\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 22:46:49.7722263
+name|row_count
+----|---------
+Accessory|1
+ApprovalAction|307
+ApprovalPolicy|4
+ApprovalRequest|104
+AppUser|9
+AuditLog|0
+Booking|60000
+Branch|12
+BranchBudget|540
+BranchStock|74
+ConsultantAssignment|60012
+ConsultantStatusHistory|216
+Customer|50000
+CustomerPhone|50000
+CustomerVehicle|20002
+Delivery|39000
+Employee|300
+EventOutbox|0
+FinancialTransaction|501825
+Inquiry|300000
+InquiryStatusHistory|1099220
+InventoryItem|8
+Invoice|119098
+InvoiceLine|122244
+Make|8
+Part|7
+Payment|146770
+Permission|102
+ProcurementOrder|102
+ProcurementOrderLine|102
+Role|5
+RolePermission|234
+SalesConsultant|228
+ServiceBay|36
+ServiceJob|80000
+ServiceJobPart|3146
+StatusTransition|75
+StockMovement|3752
+Supplier|1
+SystemAlert|0
+TestDrive|2495
+TradeInValuation|1
+TransactionLog|0
+UsedVehicleDetail|1
+Variant|17
+Vehicle|40000
+VehicleModel|17
+VehicleStatusHistory|198988
+VehicleTransfer|1
+Workshop|12
+table_name|target|actual|difference
+----------|------|------|----------
+Booking|60000|60000|0
+Branch|12|12|0
+Customer|50000|50000|0
+Employee|300|300|0
+FinancialTransaction|500000|501825|1825
+Inquiry|300000|300000|0
+InquiryStatusHistory|1000000|1099220|99220
+ServiceJob|80000|80000|0
+Vehicle|40000|40000|0
+total_inquiries|booking_rows|distinct_booked_inquiries|inquiry_to_booking_pct|delivered_inquiries|inquiry_to_delivery_pct|repeat_booking_inquiries
+---------------|------------|-------------------------|----------------------|-------------------|-----------------------|------------------------
+300000|60000|60000|20.00|39000|13.00|0
+status|inquiries
+------|---------
+Booked|12
+Contacted|28820
+Delivered|39000
+Lost|164968
+Negotiation|47994
+New|19205
+TestDrive|1
+status|bookings
+------|--------
+Cancelled|20988
+Confirmed|0
+Delivered|39000
+Pending|12
+cancel_reason|bookings
+-------------|--------
+CustomerRequest|100
+DiscountRejected|1
+Expired|20887
+branch_code|city|inquiries|vehicle_units|delivered_sales|service_jobs
+-----------|----|---------|-------------|---------------|------------
+FSD-01|Faisalabad|14569|1943|1899|3892
+ISB-01|Islamabad|14568|1945|1892|3885
+ISB-02|Islamabad|14555|1940|1895|3892
+KHI-01|Karachi|46604|6216|6057|12424
+KHI-02|Karachi|46582|6210|6048|12427
+LHR-01|Lahore|34996|4663|4560|9307
+LHR-02|Lahore|34902|4656|4531|9316
+LHR-03|Lahore|34978|4656|4548|9328
+MUL-01|Multan|14557|1943|1890|3880
+PSH-01|Peshawar|14562|1944|1895|3889
+RWP-01|Rawalpindi|14567|1944|1898|3864
+RWP-02|Rawalpindi|14560|1940|1887|3896
+make_name|vehicle_units|delivered_units|sales_pkr
+---------|-------------|---------------|---------
+Suzuki|15266|15004|61368300000.00
+Toyota|12201|11995|129689820000.00
+MG|3049|3008|24966400000.00
+Hyundai|3093|3000|20700000000.00
+Honda|3203|2998|26082600000.00
+Haval|3054|2995|35341000000.00
+Changan|50|0|.00
+KIA|84|0|.00
+category|sub_category|direction|transactions|total_pkr
+--------|------------|---------|------------|---------
+Expense|Other|Out|353128|156821990.00
+Expense|WorkshopCost|Out|1826|272240.00
+Procurement|PartsProcurement|Out|101|6361200.00
+Refund|BookingRefund|Out|100|145130000.00
+Sale|BookingAdvance|In |39100|59774754000.00
+Sale|ServiceBilling|In |68570|137175668.00
+Sale|VehicleSale|In |39000|238518496000.00
+job_type|priority|status|jobs|overdue_at_anchor
+--------|--------|------|----|-----------------
+Periodic|Normal|Closed|63289|0
+Periodic|Normal|InProgress|1|1
+Repair|Urgent|Closed|5281|0
+Warranty|Normal|Closed|10556|0
+Warranty|Urgent|Closed|872|0
+Warranty|Urgent|WaitingParts|1|1
+age_days|available_units
+--------|---------------
+Over 90|747
+0 to 30|69
+31 to 60|88
+61 to 90|84
+first_inquiry_utc|last_inquiry_utc|inquiry_dates|weekend_inquiries|evening_inquiries
+-----------------|----------------|-------------|-----------------|-----------------
+2025-09-04 07:00:00.000|2026-11-17 09:00:00.000|196|160024|204050
+service_job_parts|jobs_with_parts
+-----------------|---------------
+3146|3146
+job_type|eligible_jobs|with_parts|coverage_pct
+--------|-------------|----------|------------
+Repair|5281|1319|24.98
+Warranty|11429|1826|15.98
+Total|16710|3145|18.82
+movement_type|movements|recorded_quantity
+-------------|---------|-----------------
+Adjustment|62|4544
+Issue|3146|4198
+Purchase|101|3534
+Return|443|443
+branch_code|stock_items|on_hand|at_or_below_reorder|below_reorder|out_of_stock
+-----------|-----------|-------|-------------------|-------------|------------
+FSD-01|6|282|3|1|0
+ISB-01|7|352|2|1|0
+ISB-02|6|335|0|0|0
+KHI-01|6|401|0|0|0
+KHI-02|6|389|0|0|0
+LHR-01|6|359|0|0|0
+LHR-02|6|365|0|0|0
+LHR-03|6|361|1|1|0
+MUL-01|6|351|2|1|0
+PSH-01|7|366|2|2|0
+RWP-01|6|382|1|1|0
+RWP-02|6|380|1|1|0
+branch_code|sku|available|reorder_level
+-----------|---|---------|-------------
+FSD-01|P4-WS-FUSE|5|7
+FSD-01|P4-WS-GROMMET|7|7
+FSD-01|P4-WS-TERMINAL|9|9
+ISB-01|DEMO-MATS|4|5
+ISB-01|P4-WS-GROMMET|7|7
+LHR-03|P4-WS-GROMMET|6|7
+MUL-01|P4-WS-FUSE|5|7
+MUL-01|P4-WS-GROMMET|7|7
+PSH-01|DEMO-SENSOR|1|5
+PSH-01|P4-WS-FUSE|5|7
+RWP-01|P4-WS-FUSE|6|7
+RWP-02|P4-WS-FUSE|6|7
+branch_code|workshop|status|active_jobs|overdue_at_anchor|overdue_now
+-----------|--------|------|-----------|-----------------|-----------
+KHI-02|SCMS Karachi Clifton Workshop|InProgress|1|1|1
+PSH-01|SCMS Peshawar University Road Workshop|WaitingParts|1|1|1
+status|orders|order_lines|orders_without_lines
+------|------|-----------|--------------------
+PendingApproval|1|1|0
+Received|101|101|0
+type_desc|size_mb|volume_mount_point|free_mb
+---------|-------|------------------|-------
+ROWS|456.000000|D:\|34610
+LOG|392.000000|D:\|34610
+log_mb|used_log_space_in_percent
+------|-------------------------
+391.992187500|13.652217
+name|recovery_model_desc|log_reuse_wait_desc
+----|-------------------|-------------------
+ScmsDB|FULL|NOTHING

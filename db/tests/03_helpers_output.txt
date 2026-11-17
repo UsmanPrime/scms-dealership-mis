@@ -1,0 +1,7 @@
+Changed database context to 'ScmsDB'.
+encryption_roundtrip ciphertext_bytes masked_cnic masked_phone
+-------------------- ---------------- ----------- ------------
+PASS 84 *****-*******-1 *******4567
+normalized_hash_equality invalid_input_masking null_inputs closed_key_returns_null lead_score_examples_and_time_boundaries
+------------------------ --------------------- ----------- ----------------------- ---------------------------------------
+PASS PASS PASS PASS PASS

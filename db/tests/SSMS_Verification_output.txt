@@ -1,0 +1,1791 @@
+Changed database context to 'ScmsDB'.
+server_name edition product_version major_version login_name current_database
+----------- ------- --------------- ------------- ---------- ----------------
+Usman-Pc\SCMS2022 Developer Edition (64-bit) 16.0.1000.6 16 MicrosoftAccount\uarmy285@gmail.com ScmsDB
+name collation_name snapshot_isolation_state_desc is_read_committed_snapshot_on
+---- -------------- ----------------------------- -----------------------------
+ScmsDB SQL_Latin1_General_CP1_CI_AS ON 0
+name
+----
+Accessory
+ApprovalAction
+ApprovalPolicy
+ApprovalRequest
+AppUser
+AuditLog
+Booking
+Branch
+BranchBudget
+BranchStock
+ConsultantAssignment
+ConsultantStatusHistory
+Customer
+CustomerPhone
+CustomerVehicle
+Delivery
+Employee
+EventOutbox
+FinancialTransaction
+Inquiry
+InquiryStatusHistory
+InventoryItem
+Invoice
+InvoiceLine
+Make
+Part
+Payment
+Permission
+ProcurementOrder
+ProcurementOrderLine
+Role
+RolePermission
+SalesConsultant
+ServiceBay
+ServiceJob
+ServiceJobPart
+StatusTransition
+StockMovement
+Supplier
+SystemAlert
+TestDrive
+TradeInValuation
+TransactionLog
+UsedVehicleDetail
+Variant
+Vehicle
+VehicleModel
+VehicleStatusHistory
+VehicleTransfer
+Workshop
+tables physical_columns primary_keys foreign_keys checks defaults
+------ ---------------- ------------ ------------ ------ --------
+50 472 50 117 202 101
+table_name primary_key column_name key_ordinal
+---------- ----------- ----------- -----------
+Accessory PK_Accessory item_id 1
+ApprovalAction PK_ApprovalAction action_id 1
+ApprovalPolicy PK_ApprovalPolicy policy_id 1
+ApprovalRequest PK_ApprovalRequest approval_request_id 1
+AppUser PK_AppUser app_user_id 1
+AuditLog PK_AuditLog audit_id 1
+Booking PK_Booking booking_id 1
+Branch PK_Branch branch_id 1
+BranchBudget PK_BranchBudget budget_id 1
+BranchStock PK_BranchStock branch_id 1
+BranchStock PK_BranchStock item_id 2
+ConsultantAssignment PK_ConsultantAssignment assignment_id 1
+ConsultantStatusHistory PK_ConsultantStatusHistory history_id 1
+Customer PK_Customer customer_id 1
+CustomerPhone PK_CustomerPhone customer_id 1
+CustomerPhone PK_CustomerPhone phone_hash 2
+CustomerVehicle PK_CustomerVehicle customer_vehicle_id 1
+Delivery PK_Delivery delivery_id 1
+Employee PK_Employee employee_id 1
+EventOutbox PK_EventOutbox event_id 1
+FinancialTransaction PK_FinancialTransaction txn_id 1
+Inquiry PK_Inquiry inquiry_id 1
+InquiryStatusHistory PK_InquiryStatusHistory history_id 1
+InventoryItem PK_InventoryItem item_id 1
+Invoice PK_Invoice invoice_id 1
+InvoiceLine PK_InvoiceLine invoice_id 1
+InvoiceLine PK_InvoiceLine line_no 2
+Make PK_Make make_id 1
+Part PK_Part item_id 1
+Payment PK_Payment payment_id 1
+Permission PK_Permission permission_id 1
+ProcurementOrder PK_ProcurementOrder procurement_order_id 1
+ProcurementOrderLine PK_ProcurementOrderLine procurement_order_id 1
+ProcurementOrderLine PK_ProcurementOrderLine line_no 2
+Role PK_Role role_id 1
+RolePermission PK_RolePermission role_id 1
+RolePermission PK_RolePermission permission_id 2
+SalesConsultant PK_SalesConsultant employee_id 1
+ServiceBay PK_ServiceBay workshop_id 1
+ServiceBay PK_ServiceBay bay_no 2
+ServiceJob PK_ServiceJob service_job_id 1
+ServiceJobPart PK_ServiceJobPart service_job_id 1
+ServiceJobPart PK_ServiceJobPart item_id 2
+StatusTransition PK_StatusTransition entity_name 1
+StatusTransition PK_StatusTransition from_status 2
+StatusTransition PK_StatusTransition to_status 3
+StockMovement PK_StockMovement movement_id 1
+Supplier PK_Supplier supplier_id 1
+SystemAlert PK_SystemAlert alert_id 1
+TestDrive PK_TestDrive test_drive_id 1
+TradeInValuation PK_TradeInValuation valuation_id 1
+TransactionLog PK_TransactionLog log_id 1
+UsedVehicleDetail PK_UsedVehicleDetail vehicle_id 1
+Variant PK_Variant variant_id 1
+Vehicle PK_Vehicle vehicle_id 1
+VehicleModel PK_VehicleModel model_id 1
+VehicleStatusHistory PK_VehicleStatusHistory history_id 1
+VehicleTransfer PK_VehicleTransfer transfer_id 1
+Workshop PK_Workshop workshop_id 1
+name child parent delete_referential_action_desc update_referential_action_desc is_disabled is_not_trusted
+---- ----- ------ ------------------------------ ------------------------------ ----------- --------------
+FK_Accessory_InventoryItem Accessory InventoryItem NO_ACTION NO_ACTION 0 0
+FK_ApprovalAction_ApprovalRequest ApprovalAction ApprovalRequest NO_ACTION NO_ACTION 0 0
+FK_ApprovalAction_AppUser ApprovalAction AppUser NO_ACTION NO_ACTION 0 0
+FK_ApprovalPolicy_Role ApprovalPolicy Role NO_ACTION NO_ACTION 0 0
+FK_ApprovalRequest_ApprovalPolicy ApprovalRequest ApprovalPolicy NO_ACTION NO_ACTION 0 0
+FK_ApprovalRequest_AppUser ApprovalRequest AppUser NO_ACTION NO_ACTION 0 0
+FK_ApprovalRequest_Booking ApprovalRequest Booking NO_ACTION NO_ACTION 0 0
+FK_ApprovalRequest_Branch ApprovalRequest Branch NO_ACTION NO_ACTION 0 0
+FK_ApprovalRequest_ProcurementOrder ApprovalRequest ProcurementOrder NO_ACTION NO_ACTION 0 0
+FK_ApprovalRequest_VehicleTransfer ApprovalRequest VehicleTransfer NO_ACTION NO_ACTION 0 0
+FK_AppUser_Employee AppUser Employee NO_ACTION NO_ACTION 0 0
+FK_AppUser_Role AppUser Role NO_ACTION NO_ACTION 0 0
+FK_AuditLog_AppUser AuditLog AppUser NO_ACTION NO_ACTION 0 0
+FK_Booking_Branch Booking Branch NO_ACTION NO_ACTION 0 0
+FK_Booking_Inquiry Booking Inquiry NO_ACTION NO_ACTION 0 0
+FK_Booking_SalesConsultant Booking SalesConsultant NO_ACTION NO_ACTION 0 0
+FK_Booking_TradeInValuation Booking TradeInValuation NO_ACTION NO_ACTION 0 0
+FK_Booking_Vehicle Booking Vehicle NO_ACTION NO_ACTION 0 0
+FK_Branch_Employee Branch Employee NO_ACTION NO_ACTION 0 0
+FK_BranchBudget_AppUser BranchBudget AppUser NO_ACTION NO_ACTION 0 0
+FK_BranchBudget_Branch BranchBudget Branch NO_ACTION NO_ACTION 0 0
+FK_BranchStock_Branch BranchStock Branch NO_ACTION NO_ACTION 0 0
+FK_BranchStock_InventoryItem BranchStock InventoryItem NO_ACTION NO_ACTION 0 0
+FK_ConsultantAssignment_AppUser ConsultantAssignment AppUser NO_ACTION NO_ACTION 0 0
+FK_ConsultantAssignment_Inquiry ConsultantAssignment Inquiry NO_ACTION NO_ACTION 0 0
+FK_ConsultantAssignment_SalesConsultant ConsultantAssignment SalesConsultant NO_ACTION NO_ACTION 0 0
+FK_ConsultantStatusHistory_AppUser ConsultantStatusHistory AppUser NO_ACTION NO_ACTION 0 0
+FK_ConsultantStatusHistory_SalesConsultant ConsultantStatusHistory SalesConsultant NO_ACTION NO_ACTION 0 0
+FK_CustomerPhone_Customer CustomerPhone Customer NO_ACTION NO_ACTION 0 0
+FK_CustomerVehicle_Customer CustomerVehicle Customer NO_ACTION NO_ACTION 0 0
+FK_CustomerVehicle_Variant CustomerVehicle Variant NO_ACTION NO_ACTION 0 0
+FK_CustomerVehicle_Vehicle CustomerVehicle Vehicle NO_ACTION NO_ACTION 0 0
+FK_Delivery_Booking Delivery Booking NO_ACTION NO_ACTION 0 0
+FK_Delivery_Employee Delivery Employee NO_ACTION NO_ACTION 0 0
+FK_Employee_Branch Employee Branch NO_ACTION NO_ACTION 0 0
+FK_FinancialTransaction_AppUser FinancialTransaction AppUser NO_ACTION NO_ACTION 0 0
+FK_FinancialTransaction_Branch FinancialTransaction Branch NO_ACTION NO_ACTION 0 0
+FK_FinancialTransaction_Employee FinancialTransaction Employee NO_ACTION NO_ACTION 0 0
+FK_FinancialTransaction_FinancialTransaction FinancialTransaction FinancialTransaction NO_ACTION NO_ACTION 0 0
+FK_FinancialTransaction_Payment FinancialTransaction Payment NO_ACTION NO_ACTION 0 0
+FK_FinancialTransaction_ProcurementOrder FinancialTransaction ProcurementOrder NO_ACTION NO_ACTION 0 0
+FK_FinancialTransaction_ServiceJob FinancialTransaction ServiceJob NO_ACTION NO_ACTION 0 0
+FK_FinancialTransaction_VehicleTransfer FinancialTransaction VehicleTransfer NO_ACTION NO_ACTION 0 0
+FK_Inquiry_Branch Inquiry Branch NO_ACTION NO_ACTION 0 0
+FK_Inquiry_Customer Inquiry Customer NO_ACTION NO_ACTION 0 0
+FK_Inquiry_Variant Inquiry Variant NO_ACTION NO_ACTION 0 0
+FK_InquiryStatusHistory_AppUser InquiryStatusHistory AppUser NO_ACTION NO_ACTION 0 0
+FK_InquiryStatusHistory_Inquiry InquiryStatusHistory Inquiry NO_ACTION NO_ACTION 0 0
+FK_InventoryItem_Supplier InventoryItem Supplier NO_ACTION NO_ACTION 0 0
+FK_Invoice_AppUser Invoice AppUser NO_ACTION NO_ACTION 0 0
+FK_Invoice_Booking Invoice Booking NO_ACTION NO_ACTION 0 0
+FK_Invoice_Branch Invoice Branch NO_ACTION NO_ACTION 0 0
+FK_Invoice_ServiceJob Invoice ServiceJob NO_ACTION NO_ACTION 0 0
+FK_InvoiceLine_InventoryItem InvoiceLine InventoryItem NO_ACTION NO_ACTION 0 0
+FK_InvoiceLine_Invoice InvoiceLine Invoice NO_ACTION NO_ACTION 0 0
+FK_InvoiceLine_Vehicle InvoiceLine Vehicle NO_ACTION NO_ACTION 0 0
+FK_Part_InventoryItem Part InventoryItem NO_ACTION NO_ACTION 0 0
+FK_Payment_ApprovalRequest Payment ApprovalRequest NO_ACTION NO_ACTION 0 0
+FK_Payment_AppUser Payment AppUser NO_ACTION NO_ACTION 0 0
+FK_Payment_Invoice Payment Invoice NO_ACTION NO_ACTION 0 0
+FK_ProcurementOrder_AppUser ProcurementOrder AppUser NO_ACTION NO_ACTION 0 0
+FK_ProcurementOrder_Branch ProcurementOrder Branch NO_ACTION NO_ACTION 0 0
+FK_ProcurementOrder_Supplier ProcurementOrder Supplier NO_ACTION NO_ACTION 0 0
+FK_ProcurementOrderLine_InventoryItem ProcurementOrderLine InventoryItem NO_ACTION NO_ACTION 0 0
+FK_ProcurementOrderLine_ProcurementOrder ProcurementOrderLine ProcurementOrder NO_ACTION NO_ACTION 0 0
+FK_ProcurementOrderLine_Variant ProcurementOrderLine Variant NO_ACTION NO_ACTION 0 0
+FK_RolePermission_Permission RolePermission Permission NO_ACTION NO_ACTION 0 0
+FK_RolePermission_Role RolePermission Role NO_ACTION NO_ACTION 0 0
+FK_SalesConsultant_Employee SalesConsultant Employee NO_ACTION NO_ACTION 0 0
+FK_ServiceBay_Workshop ServiceBay Workshop NO_ACTION NO_ACTION 0 0
+FK_ServiceJob_CustomerVehicle ServiceJob CustomerVehicle NO_ACTION NO_ACTION 0 0
+FK_ServiceJob_Employee ServiceJob Employee NO_ACTION NO_ACTION 0 0
+FK_ServiceJob_Inquiry ServiceJob Inquiry NO_ACTION NO_ACTION 0 0
+FK_ServiceJob_ServiceBay ServiceJob ServiceBay NO_ACTION NO_ACTION 0 0
+FK_ServiceJob_Workshop ServiceJob Workshop NO_ACTION NO_ACTION 0 0
+FK_ServiceJobPart_AppUser ServiceJobPart AppUser NO_ACTION NO_ACTION 0 0
+FK_ServiceJobPart_Part ServiceJobPart Part NO_ACTION NO_ACTION 0 0
+FK_ServiceJobPart_ServiceJob ServiceJobPart ServiceJob NO_ACTION NO_ACTION 0 0
+FK_StockMovement_AppUser StockMovement AppUser NO_ACTION NO_ACTION 0 0
+FK_StockMovement_Branch_branch_id StockMovement Branch NO_ACTION NO_ACTION 0 0
+FK_StockMovement_Branch_counterpart_branch_id StockMovement Branch NO_ACTION NO_ACTION 0 0
+FK_StockMovement_InventoryItem StockMovement InventoryItem NO_ACTION NO_ACTION 0 0
+FK_StockMovement_Invoice StockMovement Invoice NO_ACTION NO_ACTION 0 0
+FK_StockMovement_ProcurementOrder StockMovement ProcurementOrder NO_ACTION NO_ACTION 0 0
+FK_StockMovement_ServiceJob StockMovement ServiceJob NO_ACTION NO_ACTION 0 0
+FK_SystemAlert_AppUser SystemAlert AppUser NO_ACTION NO_ACTION 0 0
+FK_SystemAlert_Branch SystemAlert Branch NO_ACTION NO_ACTION 0 0
+FK_SystemAlert_Inquiry SystemAlert Inquiry NO_ACTION NO_ACTION 0 0
+FK_SystemAlert_InventoryItem SystemAlert InventoryItem NO_ACTION NO_ACTION 0 0
+FK_SystemAlert_ServiceJob SystemAlert ServiceJob NO_ACTION NO_ACTION 0 0
+FK_SystemAlert_Variant SystemAlert Variant NO_ACTION NO_ACTION 0 0
+FK_TestDrive_Inquiry TestDrive Inquiry NO_ACTION NO_ACTION 0 0
+FK_TestDrive_SalesConsultant TestDrive SalesConsultant NO_ACTION NO_ACTION 0 0
+FK_TestDrive_Vehicle TestDrive Vehicle NO_ACTION NO_ACTION 0 0
+FK_TradeInValuation_Customer TradeInValuation Customer NO_ACTION NO_ACTION 0 0
+FK_TradeInValuation_Employee TradeInValuation Employee NO_ACTION NO_ACTION 0 0
+FK_TradeInValuation_Inquiry TradeInValuation Inquiry NO_ACTION NO_ACTION 0 0
+FK_TradeInValuation_Variant TradeInValuation Variant NO_ACTION NO_ACTION 0 0
+FK_TradeInValuation_Vehicle TradeInValuation Vehicle NO_ACTION NO_ACTION 0 0
+FK_TransactionLog_AppUser TransactionLog AppUser NO_ACTION NO_ACTION 0 0
+FK_UsedVehicleDetail_Employee UsedVehicleDetail Employee NO_ACTION NO_ACTION 0 0
+FK_UsedVehicleDetail_Vehicle UsedVehicleDetail Vehicle NO_ACTION NO_ACTION 0 0
+FK_Variant_VehicleModel Variant VehicleModel NO_ACTION NO_ACTION 0 0
+FK_Vehicle_Branch Vehicle Branch NO_ACTION NO_ACTION 0 0
+FK_Vehicle_ProcurementOrder Vehicle ProcurementOrder NO_ACTION NO_ACTION 0 0
+FK_Vehicle_Supplier Vehicle Supplier NO_ACTION NO_ACTION 0 0
+FK_Vehicle_Variant Vehicle Variant NO_ACTION NO_ACTION 0 0
+FK_VehicleModel_Make VehicleModel Make NO_ACTION NO_ACTION 0 0
+FK_VehicleStatusHistory_AppUser VehicleStatusHistory AppUser NO_ACTION NO_ACTION 0 0
+FK_VehicleStatusHistory_Branch VehicleStatusHistory Branch NO_ACTION NO_ACTION 0 0
+FK_VehicleStatusHistory_Vehicle VehicleStatusHistory Vehicle NO_ACTION NO_ACTION 0 0
+FK_VehicleTransfer_Booking VehicleTransfer Booking NO_ACTION NO_ACTION 0 0
+FK_VehicleTransfer_Branch_from_branch_id VehicleTransfer Branch NO_ACTION NO_ACTION 0 0
+FK_VehicleTransfer_Branch_to_branch_id VehicleTransfer Branch NO_ACTION NO_ACTION 0 0
+FK_VehicleTransfer_Vehicle VehicleTransfer Vehicle NO_ACTION NO_ACTION 0 0
+FK_Workshop_Branch Workshop Branch NO_ACTION NO_ACTION 0 0
+FK_Workshop_Employee Workshop Employee NO_ACTION NO_ACTION 0 0
+table_name name key_column key_ordinal filter_definition
+---------- ---- ---------- ----------- -----------------
+ApprovalRequest UX_ApprovalRequest_ActiveBooking request_type 1 ([booking_id] IS NOT NULL AND ([status] IN ('Pending', 'Approved')))
+ApprovalRequest UX_ApprovalRequest_ActiveBooking booking_id 2 ([booking_id] IS NOT NULL AND ([status] IN ('Pending', 'Approved')))
+ApprovalRequest UX_ApprovalRequest_procurement_order_id procurement_order_id 1 ([procurement_order_id] IS NOT NULL)
+ApprovalRequest UX_ApprovalRequest_transfer_id transfer_id 1 ([transfer_id] IS NOT NULL)
+Booking UX_Booking_ActiveVehicle vehicle_id 1 ([status] IN ('Pending', 'Confirmed'))
+Booking UX_Booking_trade_in_valuation_id trade_in_valuation_id 1 ([trade_in_valuation_id] IS NOT NULL)
+Branch UX_Branch_manager_employee_id manager_employee_id 1 ([manager_employee_id] IS NOT NULL)
+ConsultantAssignment UX_ConsultantAssignment_OpenInquiry inquiry_id 1 ([ended_at] IS NULL)
+Customer UX_Customer_cnic_hash cnic_hash 1 ([cnic_hash] IS NOT NULL)
+CustomerPhone UX_CustomerPhone_Primary customer_id 1 ([is_primary]=(1))
+CustomerVehicle UX_CustomerVehicle_registration_no registration_no 1 ([registration_no] IS NOT NULL)
+CustomerVehicle UX_CustomerVehicle_vehicle_id vehicle_id 1 ([vehicle_id] IS NOT NULL)
+FinancialTransaction UX_FinancialTransaction_payment_id payment_id 1 ([payment_id] IS NOT NULL)
+FinancialTransaction UX_FinancialTransaction_reverses_txn_id reverses_txn_id 1 ([reverses_txn_id] IS NOT NULL)
+FinancialTransaction UX_FinancialTransaction_transfer_id transfer_id 1 ([transfer_id] IS NOT NULL)
+Invoice UX_Invoice_booking_id booking_id 1 ([booking_id] IS NOT NULL)
+Invoice UX_Invoice_service_job_id service_job_id 1 ([service_job_id] IS NOT NULL)
+Payment UX_Payment_approval_request_id approval_request_id 1 ([approval_request_id] IS NOT NULL)
+ServiceJob UX_ServiceJob_ActiveBay workshop_id 1 ([bay_no] IS NOT NULL AND ([status] IN ('InProgress', 'WaitingParts')))
+ServiceJob UX_ServiceJob_ActiveBay bay_no 2 ([bay_no] IS NOT NULL AND ([status] IN ('InProgress', 'WaitingParts')))
+ServiceJob UX_ServiceJob_inquiry_id inquiry_id 1 ([inquiry_id] IS NOT NULL)
+Supplier UX_Supplier_ntn ntn 1 ([ntn] IS NOT NULL)
+SystemAlert UX_SystemAlert_LowStock branch_id 1 ([alert_type]='LowStock' AND [acknowledged_at] IS NULL)
+SystemAlert UX_SystemAlert_LowStock item_id 2 ([alert_type]='LowStock' AND [acknowledged_at] IS NULL)
+SystemAlert UX_SystemAlert_LowVehicleStock branch_id 1 ([alert_type]='LowVehicleStock' AND [acknowledged_at] IS NULL)
+SystemAlert UX_SystemAlert_LowVehicleStock variant_id 2 ([alert_type]='LowVehicleStock' AND [acknowledged_at] IS NULL)
+TradeInValuation UX_TradeInValuation_resulting_vehicle_id resulting_vehicle_id 1 ([resulting_vehicle_id] IS NOT NULL)
+Workshop UX_Workshop_manager_employee_id manager_employee_id 1 ([manager_employee_id] IS NOT NULL)
+table_name name definition is_disabled is_not_trusted
+---------- ---- ---------- ----------- --------------
+Accessory CK_Accessory_accessory_type ([accessory_type]='Other' OR [accessory_type]='BodyKit' OR [accessory_type]='Infotainment' OR [accessory_type]='ParkingSensors' OR [accessory_type]='SeatCovers' OR [accessory_type]='DashCam' OR [accessory_type]='AlloyRims' OR [accessory_type]='FloorMats') 0 0
+Accessory CK_Accessory_fitting_minutes ([fitting_minutes]>=(0) AND [fitting_minutes]<=(600)) 0 0
+ApprovalAction CK_ApprovalAction_action ([action]='Commented' OR [action]='Cancelled' OR [action]='Executed' OR [action]='Rejected' OR [action]='Approved' OR [action]='Submitted') 0 0
+ApprovalAction CK_ApprovalAction_conditional ((NOT ([action]='Commented' OR [action]='Rejected') OR [comment] IS NOT NULL AND len(ltrim(rtrim([comment])))>(0)) AND (NOT ([action]='Commented' OR [action]='Rejected') OR [comment] IS NOT NULL)) 0 0
+ApprovalPolicy CK_ApprovalPolicy_request_type ([request_type]='Procurement' OR [request_type]='Refund' OR [request_type]='Transfer' OR [request_type]='Discount') 0 0
+ApprovalPolicy CK_ApprovalPolicy_threshold_amount ([threshold_amount] IS NULL OR [threshold_amount]>=(0)) 0 0
+ApprovalRequest CK_ApprovalRequest_conditional ((([request_type]='Refund' OR [request_type]='Discount') AND [booking_id] IS NOT NULL OR NOT ([request_type]='Refund' OR [request_type]='Discount') AND [booking_id] IS NULL) AND ([request_type]='Transfer' AND [transfer_id] IS NOT NULL OR NOT [request_ty
+pe] 0 0
+ApprovalRequest CK_ApprovalRequest_decided_at ([decided_at] IS NULL OR [decided_at]>=[requested_at]) 0 0
+ApprovalRequest CK_ApprovalRequest_executed_at ([executed_at] IS NULL OR [decided_at] IS NOT NULL AND [executed_at]>=[decided_at]) 0 0
+ApprovalRequest CK_ApprovalRequest_reason (len([reason])>=(10)) 0 0
+ApprovalRequest CK_ApprovalRequest_request_type ([request_type]='Procurement' OR [request_type]='Refund' OR [request_type]='Transfer' OR [request_type]='Discount') 0 0
+ApprovalRequest CK_ApprovalRequest_requested_amount ([requested_amount] IS NULL OR [requested_amount]>(0)) 0 0
+ApprovalRequest CK_ApprovalRequest_requested_discount_pct ([requested_discount_pct] IS NULL OR [requested_discount_pct]>=(0) AND [requested_discount_pct]<=(100)) 0 0
+ApprovalRequest CK_ApprovalRequest_status ([status]='Cancelled' OR [status]='Executed' OR [status]='Rejected' OR [status]='Approved' OR [status]='Pending') 0 0
+AppUser CK_AppUser_failed_login_count ([failed_login_count]>=(0) AND [failed_login_count]<=(20)) 0 0
+AppUser CK_AppUser_password_hash ([password_hash] like '$2[aby]$%') 0 0
+AppUser CK_AppUser_username (len([username])>=(4) AND NOT [username] like '%[^a-z0-9._]%') 0 0
+AuditLog CK_AuditLog_new_values ([new_values] IS NULL OR isjson([new_values])=(1)) 0 0
+AuditLog CK_AuditLog_old_values ([old_values] IS NULL OR isjson([old_values])=(1)) 0 0
+AuditLog CK_AuditLog_operation ([operation]='DECISION' OR [operation]='LOGIN_FAILED' OR [operation]='LOGOUT' OR [operation]='LOGIN' OR [operation]='DELETE' OR [operation]='UPDATE' OR [operation]='INSERT') 0 0
+Booking CK_Booking_agreed_price ([agreed_price]>(0)) 0 0
+Booking CK_Booking_booking_no ([booking_no] like 'BK-[0-9][0-9][0-9][0-9]-%') 0 0
+Booking CK_Booking_cancel_reason ([cancel_reason] IS NULL OR ([cancel_reason]='Other' OR [cancel_reason]='DiscountRejected' OR [cancel_reason]='FinancingRejected' OR [cancel_reason]='Expired' OR [cancel_reason]='CustomerRequest')) 0 0
+Booking CK_Booking_conditional ([discount_amount]>=(0) AND [discount_amount]<[agreed_price] AND [trade_in_credit]>=(0) AND ([trade_in_valuation_id] IS NOT NULL OR [trade_in_credit]=(0)) AND (NOT [payment_mode]='BankLease' OR [lease_bank] IS NOT NULL) AND ([fully_paid_at] IS NULL OR ([st 0 0
+Booking CK_Booking_confirmed_at ([confirmed_at] IS NULL OR [confirmed_at]>=[booked_at]) 0 0
+Booking CK_Booking_lease_bank ([lease_bank] IS NULL OR ([lease_bank]='UBL' OR [lease_bank]='BankAlfalah' OR [lease_bank]='MCB' OR [lease_bank]='HBL' OR [lease_bank]='Meezan')) 0 0
+Booking CK_Booking_list_price_at_booking ([list_price_at_booking]>(0)) 0 0
+Booking CK_Booking_payment_mode ([payment_mode]='Installment' OR [payment_mode]='BankLease' OR [payment_mode]='Cash') 0 0
+Booking CK_Booking_status ([status]='Cancelled' OR [status]='Delivered' OR [status]='Confirmed' OR [status]='Pending') 0 0
+Booking CK_Booking_trade_in_credit ([trade_in_credit]>=(0)) 0 0
+Branch CK_Branch_branch_code ([branch_code] like '[A-Z][A-Z][A-Z]-[0-9][0-9]') 0 0
+Branch CK_Branch_branch_type ([branch_type]='Warehouse' OR [branch_type]='Showroom') 0 0
+Branch CK_Branch_name (len([name])>=(3)) 0 0
+BranchBudget CK_BranchBudget_amount ([amount]>=(0)) 0 0
+BranchBudget CK_BranchBudget_budget_category ([budget_category]='Other' OR [budget_category]='WorkshopCost' OR [budget_category]='Commission' OR [budget_category]='Transport' OR [budget_category]='Procurement') 0 0
+BranchBudget CK_BranchBudget_budget_month (datepart(day,[budget_month])=(1)) 0 0
+BranchStock CK_BranchStock_qty_on_hand ([qty_on_hand]>=(0) AND [qty_reserved]>=(0) AND [qty_reserved]<=[qty_on_hand]) 0 0
+BranchStock CK_BranchStock_qty_reserved ([qty_on_hand]>=(0) AND [qty_reserved]>=(0) AND [qty_reserved]<=[qty_on_hand]) 0 0
+BranchStock CK_BranchStock_reorder_level ([reorder_level]>=(0)) 0 0
+ConsultantAssignment CK_ConsultantAssignment_assignment_method ([assignment_method]='Manual' OR [assignment_method]='Auto') 0 0
+ConsultantAssignment CK_ConsultantAssignment_conditional ((NOT [assignment_method]='Manual' OR [assigned_by_user_id] IS NOT NULL) AND ([ended_at] IS NOT NULL AND [outcome] IS NOT NULL OR NOT [ended_at] IS NOT NULL AND [outcome] IS NULL)) 0 0
+ConsultantAssignment CK_ConsultantAssignment_ended_at ([ended_at] IS NULL OR [ended_at]>=[assigned_at]) 0 0
+ConsultantAssignment CK_ConsultantAssignment_outcome ([outcome] IS NULL OR ([outcome]='Service' OR [outcome]='Reassigned' OR [outcome]='Lost' OR [outcome]='Delivered')) 0 0
+ConsultantStatusHistory CK_ConsultantStatusHistory_from_status ([from_status] IS NULL OR ([from_status]='Completed' OR [from_status]='Busy' OR [from_status]='Assigned' OR [from_status]='Available')) 0 0
+ConsultantStatusHistory CK_ConsultantStatusHistory_reason ([reason]='ManualReset' OR [reason]='LeadClosed' OR [reason]='TestDriveEnded' OR [reason]='TestDriveStarted' OR [reason]='CapacityReached' OR [reason]='LeadAssigned') 0 0
+ConsultantStatusHistory CK_ConsultantStatusHistory_to_status ([to_status]='Completed' OR [to_status]='Busy' OR [to_status]='Assigned' OR [to_status]='Available') 0 0
+Customer CK_Customer_cnic_hash ([cnic_hash] IS NULL OR len([cnic_hash])=(64)) 0 0
+Customer CK_Customer_cnic_hash_hex ([cnic_hash] IS NULL OR len([cnic_hash])=(64) AND NOT ([cnic_hash]) collate Latin1_General_100_BIN2 like '%[^0-9A-Fa-f]%') 0 0
+Customer CK_Customer_conditional ([cnic_enc] IS NULL AND [cnic_hash] IS NULL OR [cnic_enc] IS NOT NULL AND [cnic_hash] IS NOT NULL) 0 0
+Customer CK_Customer_customer_type ([customer_type]='Corporate' OR [customer_type]='Individual') 0 0
+Customer CK_Customer_date_of_birth ([date_of_birth] IS NULL OR [date_of_birth]>='1920-01-01') 0 0
+Customer CK_Customer_email ([email] IS NULL OR [email] like '%_@_%._%') 0 0
+CustomerPhone CK_CustomerPhone_phone_hash_hex ([phone_hash] IS NULL OR len([phone_hash])=(64) AND NOT ([phone_hash]) collate Latin1_General_100_BIN2 like '%[^0-9A-Fa-f]%') 0 0
+CustomerPhone CK_CustomerPhone_phone_type ([phone_type]='Office' OR [phone_type]='Home' OR [phone_type]='Mobile') 0 0
+CustomerVehicle CK_CustomerVehicle_conditional (([vehicle_id] IS NOT NULL AND [variant_id] IS NULL OR [vehicle_id] IS NULL AND [variant_id] IS NOT NULL) AND ([vehicle_id] IS NULL OR [chassis_no] IS NULL)) 0 0
+CustomerVehicle CK_CustomerVehicle_model_year ([model_year] IS NULL OR [model_year]>=(1990) AND [model_year]<=(2027)) 0 0
+Delivery CK_Delivery_odometer_km ([odometer_km]>=(0)) 0 0
+Employee CK_Employee_cnic_hash (len([cnic_hash])=(64)) 0 0
+Employee CK_Employee_cnic_hash_hex ([cnic_hash] IS NULL OR len([cnic_hash])=(64) AND NOT ([cnic_hash]) collate Latin1_General_100_BIN2 like '%[^0-9A-Fa-f]%') 0 0
+Employee CK_Employee_conditional ([hire_date]>='20000101') 0 0
+Employee CK_Employee_email ([email] like '%_@_%._%') 0 0
+Employee CK_Employee_employee_no ([employee_no] like 'EMP-[0-9][0-9][0-9][0-9][0-9]') 0 0
+Employee CK_Employee_job_title ([job_title]='ServiceAdvisor' OR [job_title]='Technician' OR [job_title]='Administrator' OR [job_title]='BranchManager' OR [job_title]='FinanceOfficer' OR [job_title]='InventoryManager' OR [job_title]='WorkshopManager' OR [job_title]='SalesConsultant') 0 0
+Employee CK_Employee_monthly_salary ([monthly_salary] IS NULL OR [monthly_salary]>=(0)) 0 0
+EventOutbox CK_EventOutbox_event_type ([event_type]='ApprovalChanged' OR [event_type]='AlertRaised' OR [event_type]='InquiryStatusChanged' OR [event_type]='InquiryCreated' OR [event_type]='BayStatusChanged' OR [event_type]='VehicleStatusChanged' OR [event_type]='StockChanged') 0 0
+EventOutbox CK_EventOutbox_payload (isjson([payload])=(1)) 0 0
+EventOutbox CK_EventOutbox_published_at ([published_at] IS NULL OR [published_at]>=[created_at]) 0 0
+FinancialTransaction CK_FinancialTransaction_amount ([amount]>(0)) 0 0
+FinancialTransaction CK_FinancialTransaction_category ([category]='Refund' OR [category]='Procurement' OR [category]='Expense' OR [category]='Sale') 0 0
+FinancialTransaction CK_FinancialTransaction_conditional (([reverses_txn_id] IS NOT NULL OR [category]='Sale' AND [direction]='In' OR [category]<>'Sale' AND [direction]='Out') AND ([category]='Sale' AND ([sub_category]='PartsSale' OR [sub_category]='AccessorySale' OR [sub_category]='ServiceBilling'
+OR [sub_categ 0 0
+FinancialTransaction CK_FinancialTransaction_direction ([direction]='Out' OR [direction]='In') 0 0
+FinancialTransaction CK_FinancialTransaction_reverses_txn_id ([reverses_txn_id] IS NULL OR [reverses_txn_id]<>[txn_id]) 0 0
+Inquiry CK_Inquiry_budget_pkr ([budget_pkr] IS NULL OR [budget_pkr]>(0)) 0 0
+Inquiry CK_Inquiry_channel ([channel]='WalkIn' OR [channel]='CallCentre' OR [channel]='MobileApp' OR [channel]='Website') 0 0
+Inquiry CK_Inquiry_closed_at ([closed_at] IS NULL OR [closed_at]>=[inquiry_at]) 0 0
+Inquiry CK_Inquiry_conditional (([variant_id] IS NOT NULL OR [inquiry_type]='Service') AND ([lease_preapproved]=(0) OR [payment_preference]='BankLease') AND ([status]='Lost' AND [lost_reason] IS NOT NULL OR NOT [status]='Lost' AND [lost_reason] IS NULL)) 0 0
+Inquiry CK_Inquiry_first_contact_at ([first_contact_at] IS NULL OR [first_contact_at]>=[inquiry_at]) 0 0
+Inquiry CK_Inquiry_inquiry_type ([inquiry_type]='Service' OR [inquiry_type]='TradeIn' OR [inquiry_type]='Purchase' OR [inquiry_type]='TestDrive') 0 0
+Inquiry CK_Inquiry_lead_score ([lead_score]>=(0) AND [lead_score]<=(100)) 0 0
+Inquiry CK_Inquiry_lost_reason ([lost_reason] IS NULL OR ([lost_reason]='Other' OR [lost_reason]='BookingCancelled' OR [lost_reason]='StockUnavailable' OR [lost_reason]='ChangedMind' OR [lost_reason]='NoResponse' OR [lost_reason]='FinancingRejected' OR [lost_reason]='BoughtElsewhere' OR 0 0
+Inquiry CK_Inquiry_payment_preference ([payment_preference]='Undecided' OR [payment_preference]='Installment' OR [payment_preference]='BankLease' OR [payment_preference]='Cash') 0 0
+Inquiry CK_Inquiry_priority ([priority]='Cold' OR [priority]='Warm' OR [priority]='Hot') 0 0
+Inquiry CK_Inquiry_status ([status]='Lost' OR [status]='Delivered' OR [status]='Booked' OR [status]='Negotiation' OR [status]='TestDrive' OR [status]='Contacted' OR [status]='New') 0 0
+InquiryStatusHistory CK_InquiryStatusHistory_from_status ([from_status] IS NULL OR ([from_status]='Lost' OR [from_status]='Delivered' OR [from_status]='Booked' OR [from_status]='Negotiation' OR [from_status]='TestDrive' OR [from_status]='Contacted' OR [from_status]='New')) 0 0
+InquiryStatusHistory CK_InquiryStatusHistory_to_status ([to_status]='Lost' OR [to_status]='Delivered' OR [to_status]='Booked' OR [to_status]='Negotiation' OR [to_status]='TestDrive' OR [to_status]='Contacted' OR [to_status]='New') 0 0
+InventoryItem CK_InventoryItem_default_reorder_level ([default_reorder_level]>=(0)) 0 0
+InventoryItem CK_InventoryItem_item_type ([item_type]='Accessory' OR [item_type]='Part') 0 0
+InventoryItem CK_InventoryItem_unit_cost ([unit_cost]>(0)) 0 0
+InventoryItem CK_InventoryItem_unit_of_measure ([unit_of_measure]='Litre' OR [unit_of_measure]='Pair' OR [unit_of_measure]='Set' OR [unit_of_measure]='Piece') 0 0
+InventoryItem CK_InventoryItem_unit_price ([unit_price]>(0)) 0 0
+Invoice CK_Invoice_conditional ([booking_id] IS NOT NULL AND [service_job_id] IS NULL OR [booking_id] IS NULL AND [service_job_id] IS NOT NULL) 0 0
+Invoice CK_Invoice_invoice_no ([invoice_no] like 'INV-%') 0 0
+Invoice CK_Invoice_status ([status]='Void' OR [status]='Paid' OR [status]='PartPaid' OR [status]='Unpaid') 0 0
+Invoice CK_Invoice_tax_amount ([tax_amount]>=(0)) 0 0
+Invoice CK_Invoice_total_amount ([total_amount]>=(0)) 0 0
+InvoiceLine CK_InvoiceLine_conditional ((([line_type]='TradeInCredit' OR [line_type]='Discount') AND [unit_price]<(0) OR NOT ([line_type]='TradeInCredit' OR [line_type]='Discount') AND [unit_price]>=(0)) AND ([line_type]='Vehicle' AND [vehicle_id] IS NOT NULL OR NOT [line_type]='Vehicle' AND [v 0 0
+InvoiceLine CK_InvoiceLine_line_no ([line_no]>=(1)) 0 0
+InvoiceLine CK_InvoiceLine_line_type ([line_type]='TradeInCredit' OR [line_type]='Discount' OR [line_type]='Labour' OR [line_type]='Part' OR [line_type]='Accessory' OR [line_type]='Vehicle') 0 0
+InvoiceLine CK_InvoiceLine_quantity ([quantity]>(0)) 0 0
+Part CK_Part_category ([category]='Tyres' OR [category]='Lubricants' OR [category]='Body' OR [category]='Filters' OR [category]='Electrical' OR [category]='Suspension' OR [category]='Brakes' OR [category]='Engine') 0 0
+Part CK_Part_warranty_months ([warranty_months]>=(0) AND [warranty_months]<=(60)) 0 0
+Payment CK_Payment_conditional ([amount]>(0) AND ([method]='BankLease' AND [payment_type]='LeaseDisbursement' OR [method]<>'BankLease' AND [payment_type]<>'LeaseDisbursement') AND ([lease_reference_enc] IS NULL AND [lease_reference_hash] IS NULL OR [lease_reference_enc] IS NOT NULL AND  0 0
+Payment CK_Payment_installment_no ([installment_no] IS NULL OR [installment_no]>=(1)) 0 0
+Payment CK_Payment_lease_bank ([lease_bank] IS NULL OR ([lease_bank]='UBL' OR [lease_bank]='BankAlfalah' OR [lease_bank]='MCB' OR [lease_bank]='HBL' OR [lease_bank]='Meezan')) 0 0
+Payment CK_Payment_lease_reference_hash_hex ([lease_reference_hash] IS NULL OR len([lease_reference_hash])=(64) AND NOT ([lease_reference_hash]) collate Latin1_General_100_BIN2 like '%[^0-9A-Fa-f]%') 0 0
+Payment CK_Payment_method ([method]='BankLease' OR [method]='PayOrder' OR [method]='Cheque' OR [method]='Card' OR [method]='BankTransfer' OR [method]='Cash') 0 0
+Payment CK_Payment_payment_type ([payment_type]='Refund' OR [payment_type]='ServiceBill' OR [payment_type]='LeaseDisbursement' OR [payment_type]='Installment' OR [payment_type]='Full' OR [payment_type]='Advance') 0 0
+Payment CK_Payment_receipt_no ([receipt_no] like 'RCP-%') 0 0
+Permission CK_Permission_code ([code] like '%_._%') 0 0
+Permission CK_Permission_crud_type ([crud_type]='D' OR [crud_type]='U' OR [crud_type]='R' OR [crud_type]='C') 0 0
+ProcurementOrder CK_ProcurementOrder_order_type ([order_type]='Parts' OR [order_type]='Vehicle') 0 0
+ProcurementOrder CK_ProcurementOrder_ordered_at ([ordered_at] IS NULL OR [ordered_at]>=[created_at]) 0 0
+ProcurementOrder CK_ProcurementOrder_po_no ([po_no] like 'PO-%') 0 0
+ProcurementOrder CK_ProcurementOrder_received_at ([received_at] IS NULL OR [ordered_at] IS NOT NULL AND [received_at]>=[ordered_at]) 0 0
+ProcurementOrder CK_ProcurementOrder_status ([status]='Cancelled' OR [status]='Received' OR [status]='Ordered' OR [status]='Rejected' OR [status]='Approved' OR [status]='PendingApproval' OR [status]='Draft') 0 0
+ProcurementOrderLine CK_ProcurementOrderLine_conditional ([item_id] IS NOT NULL AND [variant_id] IS NULL OR [item_id] IS NULL AND [variant_id] IS NOT NULL) 0 0
+ProcurementOrderLine CK_ProcurementOrderLine_line_no ([line_no]>=(1)) 0 0
+ProcurementOrderLine CK_ProcurementOrderLine_qty_received ([qty_received]>=(0) AND [qty_received]<=[quantity]) 0 0
+ProcurementOrderLine CK_ProcurementOrderLine_quantity ([quantity]>(0)) 0 0
+ProcurementOrderLine CK_ProcurementOrderLine_unit_cost ([unit_cost]>(0)) 0 0
+Role CK_Role_db_role_name ([db_role_name] like 'db_role_%') 0 0
+Role CK_Role_role_name ([role_name]='FinanceOfficer' OR [role_name]='InventoryManager' OR [role_name]='WorkshopManager' OR [role_name]='SalesConsultant' OR [role_name]='Administrator') 0 0
+SalesConsultant CK_SalesConsultant_availability_status ([availability_status]='Completed' OR [availability_status]='Busy' OR [availability_status]='Assigned' OR [availability_status]='Available') 0 0
+SalesConsultant CK_SalesConsultant_commission_rate_pct ([commission_rate_pct]>=(0) AND [commission_rate_pct]<=(5)) 0 0
+SalesConsultant CK_SalesConsultant_discount_limit_pct ([discount_limit_pct]>=(0) AND [discount_limit_pct]<=(15)) 0 0
+SalesConsultant CK_SalesConsultant_max_open_leads ([max_open_leads]>=(1) AND [max_open_leads]<=(50)) 0 0
+SalesConsultant CK_SalesConsultant_specialization ([specialization]='Financing' OR [specialization]='Commercial' OR [specialization]='UsedCars' OR [specialization]='NewCars') 0 0
+ServiceBay CK_ServiceBay_bay_no ([bay_no]>=(1) AND [bay_no]<=(50)) 0 0
+ServiceBay CK_ServiceBay_bay_status ([bay_status]='OutOfService' OR [bay_status]='Occupied' OR [bay_status]='Free') 0 0
+ServiceBay CK_ServiceBay_bay_type ([bay_type]='Wash' OR [bay_type]='Diagnostics' OR [bay_type]='Paint' OR [bay_type]='Lift' OR [bay_type]='General') 0 0
+ServiceJob CK_ServiceJob_closed_at ([closed_at] IS NULL OR [completed_at] IS NOT NULL AND [closed_at]>=[completed_at]) 0 0
+ServiceJob CK_ServiceJob_completed_at ([completed_at] IS NULL OR [started_at] IS NOT NULL AND [completed_at]>=[started_at]) 0 0
+ServiceJob CK_ServiceJob_conditional ((NOT ([status]='WaitingParts' OR [status]='InProgress') OR [bay_no] IS NOT NULL) AND (NOT [escalation_level]>(0) OR [escalated_at] IS NOT NULL)) 0 0
+ServiceJob CK_ServiceJob_escalation_level ([escalation_level]>=(0) AND [escalation_level]<=(3)) 0 0
+ServiceJob CK_ServiceJob_job_no ([job_no] like 'JC-%') 0 0
+ServiceJob CK_ServiceJob_job_type ([job_type]='Accident' OR [job_type]='Warranty' OR [job_type]='Repair' OR [job_type]='Periodic') 0 0
+ServiceJob CK_ServiceJob_labour_charge ([labour_charge]>=(0)) 0 0
+ServiceJob CK_ServiceJob_odometer_km ([odometer_km]>=(0)) 0 0
+ServiceJob CK_ServiceJob_priority ([priority]='Urgent' OR [priority]='Normal') 0 0
+ServiceJob CK_ServiceJob_promised_at ([promised_at]>[opened_at]) 0 0
+ServiceJob CK_ServiceJob_started_at ([started_at] IS NULL OR [started_at]>=[opened_at]) 0 0
+ServiceJob CK_ServiceJob_status ([status]='Cancelled' OR [status]='Closed' OR [status]='Completed' OR [status]='WaitingParts' OR [status]='InProgress' OR [status]='Queued') 0 0
+ServiceJobPart CK_ServiceJobPart_qty_consumed ([qty_consumed]>=(0) AND ([qty_consumed]+[qty_returned])<=[qty_issued]) 0 0
+ServiceJobPart CK_ServiceJobPart_qty_issued ([qty_issued]>(0)) 0 0
+ServiceJobPart CK_ServiceJobPart_qty_returned ([qty_returned]>=(0)) 0 0
+ServiceJobPart CK_ServiceJobPart_unit_price ([unit_price]>=(0)) 0 0
+StatusTransition CK_StatusTransition_entity_name ([entity_name]='TestDrive' OR [entity_name]='ProcurementOrder' OR [entity_name]='VehicleTransfer' OR [entity_name]='ApprovalRequest' OR [entity_name]='ServiceJob' OR [entity_name]='Booking' OR [entity_name]='Vehicle' OR [entity_name]='SalesConsultant'
+ OR [ 0 0
+StatusTransition CK_StatusTransition_to_status ([to_status]<>[from_status]) 0 0
+StockMovement CK_StockMovement_conditional ((NOT ([movement_type]='Return' OR [movement_type]='Issue') OR [service_job_id] IS NOT NULL) AND (NOT [movement_type]='Purchase' OR [procurement_order_id] IS NOT NULL) AND (NOT [movement_type]='Sale' OR [invoice_id] IS NOT NULL) AND (NOT ([movement_type]='
+0 0
+StockMovement CK_StockMovement_movement_type ([movement_type]='Release' OR [movement_type]='Reserve' OR [movement_type]='Adjustment' OR [movement_type]='TransferIn' OR [movement_type]='TransferOut' OR [movement_type]='Sale' OR [movement_type]='Return' OR [movement_type]='Issue' OR [movement_type]='P
+u 0 0
+StockMovement CK_StockMovement_quantity ([quantity]<>(0) AND ([quantity]>(0) OR [movement_type]='Adjustment')) 0 0
+StockMovement CK_StockMovement_unit_cost ([unit_cost] IS NULL OR [unit_cost]>=(0)) 0 0
+Supplier CK_Supplier_supplier_type ([supplier_type]='Transporter' OR [supplier_type]='AccessoryVendor' OR [supplier_type]='PartsDistributor' OR [supplier_type]='Manufacturer') 0 0
+SystemAlert CK_SystemAlert_acknowledged_at ([acknowledged_at] IS NULL OR [acknowledged_at]>=[raised_at]) 0 0
+SystemAlert CK_SystemAlert_alert_type ([alert_type]='LeadUnassigned' OR [alert_type]='JobEscalated' OR [alert_type]='JobOverdue' OR [alert_type]='BudgetExceeded' OR [alert_type]='BudgetWarning' OR [alert_type]='LowVehicleStock' OR [alert_type]='LowStock') 0 0
+SystemAlert CK_SystemAlert_conditional ((NOT [alert_type]='LowStock' OR [item_id] IS NOT NULL) AND (NOT [alert_type]='LowVehicleStock' OR [variant_id] IS NOT NULL) AND (NOT ([alert_type]='JobEscalated' OR [alert_type]='JobOverdue') OR [service_job_id] IS NOT NULL) AND (NOT [alert_type]='LeadUna 0 0
+SystemAlert CK_SystemAlert_severity ([severity]='Critical' OR [severity]='Warning' OR [severity]='Info') 0 0
+TestDrive CK_TestDrive_conditional (NOT ([status]='Completed' OR [status]='InProgress') OR [driving_licence_enc] IS NOT NULL) 0 0
+TestDrive CK_TestDrive_ended_at ([ended_at] IS NULL OR [started_at] IS NOT NULL AND [ended_at]>=[started_at]) 0 0
+TestDrive CK_TestDrive_odometer_end_km ([odometer_end_km] IS NULL OR [odometer_start_km] IS NOT NULL AND [odometer_end_km]>=[odometer_start_km]) 0 0
+TestDrive CK_TestDrive_odometer_start_km ([odometer_start_km] IS NULL OR [odometer_start_km]>=(0)) 0 0
+TestDrive CK_TestDrive_rating ([rating] IS NULL OR [rating]>=(1) AND [rating]<=(5)) 0 0
+TestDrive CK_TestDrive_status ([status]='Cancelled' OR [status]='NoShow' OR [status]='Completed' OR [status]='InProgress' OR [status]='Scheduled') 0 0
+TradeInValuation CK_TradeInValuation_chassis_no (len([chassis_no])>=(11) AND len([chassis_no])<=(17)) 0 0
+TradeInValuation CK_TradeInValuation_condition_grade ([condition_grade]='D' OR [condition_grade]='C' OR [condition_grade]='B' OR [condition_grade]='A') 0 0
+TradeInValuation CK_TradeInValuation_conditional ([resulting_vehicle_id] IS NULL OR [status]='Accepted') 0 0
+TradeInValuation CK_TradeInValuation_internal_market_value ([internal_market_value]>(0)) 0 0
+TradeInValuation CK_TradeInValuation_mileage_km ([mileage_km]>=(0)) 0 0
+TradeInValuation CK_TradeInValuation_model_year ([model_year]>=(1990) AND [model_year]<=(2027)) 0 0
+TradeInValuation CK_TradeInValuation_offered_price ([offered_price]>(0)) 0 0
+TradeInValuation CK_TradeInValuation_registration_no ([registration_no] like '[A-Z]%-[0-9]%') 0 0
+TradeInValuation CK_TradeInValuation_status ([status]='Expired' OR [status]='Rejected' OR [status]='Accepted' OR [status]='Offered') 0 0
+TransactionLog CK_TransactionLog_conditional ([outcome]='RolledBack' AND [error_number] IS NOT NULL OR NOT [outcome]='RolledBack' AND [error_number] IS NULL) 0 0
+TransactionLog CK_TransactionLog_ended_at ([ended_at]>=[started_at]) 0 0
+TransactionLog CK_TransactionLog_outcome ([outcome]='RolledBack' OR [outcome]='Committed') 0 0
+TransactionLog CK_TransactionLog_parameters ([parameters] IS NULL OR isjson([parameters])=(1)) 0 0
+UsedVehicleDetail CK_UsedVehicleDetail_inspection_grade ([inspection_grade]='D' OR [inspection_grade]='C' OR [inspection_grade]='B' OR [inspection_grade]='A') 0 0
+UsedVehicleDetail CK_UsedVehicleDetail_mileage_km ([mileage_km]>=(0)) 0 0
+UsedVehicleDetail CK_UsedVehicleDetail_previous_owner_count ([previous_owner_count]>=(1) AND [previous_owner_count]<=(20)) 0 0
+UsedVehicleDetail CK_UsedVehicleDetail_registration_no ([registration_no] like '[A-Z]%-[0-9]%') 0 0
+Variant CK_Variant_engine_cc ([engine_cc]>=(600) AND [engine_cc]<=(5000)) 0 0
+Variant CK_Variant_fuel_type ([fuel_type]='Electric' OR [fuel_type]='PHEV' OR [fuel_type]='Hybrid' OR [fuel_type]='Diesel' OR [fuel_type]='Petrol') 0 0
+Variant CK_Variant_list_price ([list_price]>(0)) 0 0
+Variant CK_Variant_min_branch_stock ([min_branch_stock]>=(0) AND [min_branch_stock]<=(50)) 0 0
+Variant CK_Variant_transmission ([transmission]='DCT' OR [transmission]='CVT' OR [transmission]='Automatic' OR [transmission]='Manual') 0 0
+Vehicle CK_Vehicle_asking_price ([asking_price] IS NULL OR [asking_price]>(0)) 0 0
+Vehicle CK_Vehicle_chassis_no (len([chassis_no])>=(11) AND len([chassis_no])<=(17) AND NOT [chassis_no] like '%[^A-Z0-9]%') 0 0
+Vehicle CK_Vehicle_condition ([condition]='TradeIn' OR [condition]='Used' OR [condition]='New') 0 0
+Vehicle CK_Vehicle_conditional (([condition]='New' OR [asking_price] IS NOT NULL) AND (NOT [condition]<>'New' OR [asking_price] IS NOT NULL)) 0 0
+Vehicle CK_Vehicle_model_year ([model_year]>=(1990) AND [model_year]<=(2027)) 0 0
+Vehicle CK_Vehicle_purchase_cost ([purchase_cost]>(0)) 0 0
+Vehicle CK_Vehicle_status ([status]='Delivered' OR [status]='Sold' OR [status]='InTransit' OR [status]='Reserved' OR [status]='Available') 0 0
+VehicleModel CK_VehicleModel_body_type ([body_type]='MPV' OR [body_type]='Van' OR [body_type]='Pickup' OR [body_type]='Crossover' OR [body_type]='SUV' OR [body_type]='Sedan' OR [body_type]='Hatchback') 0 0
+VehicleModel CK_VehicleModel_segment ([segment]='Commercial' OR [segment]='Passenger') 0 0
+VehicleStatusHistory CK_VehicleStatusHistory_from_status ([from_status] IS NULL OR ([from_status]='Delivered' OR [from_status]='Sold' OR [from_status]='InTransit' OR [from_status]='Reserved' OR [from_status]='Available')) 0 0
+VehicleStatusHistory CK_VehicleStatusHistory_to_status ([to_status]='Delivered' OR [to_status]='Sold' OR [to_status]='InTransit' OR [to_status]='Reserved' OR [to_status]='Available') 0 0
+VehicleTransfer CK_VehicleTransfer_dispatched_at ([dispatched_at] IS NULL OR [dispatched_at]>=[requested_at]) 0 0
+VehicleTransfer CK_VehicleTransfer_received_at ([received_at] IS NULL OR [dispatched_at] IS NOT NULL AND [received_at]>=[dispatched_at]) 0 0
+VehicleTransfer CK_VehicleTransfer_status ([status]='Cancelled' OR [status]='Received' OR [status]='Dispatched' OR [status]='Rejected' OR [status]='Approved' OR [status]='Requested') 0 0
+VehicleTransfer CK_VehicleTransfer_to_branch_id ([to_branch_id]<>[from_branch_id]) 0 0
+VehicleTransfer CK_VehicleTransfer_transport_cost ([transport_cost]>=(0)) 0 0
+Workshop CK_Workshop_closing_time ([closing_time]>[opening_time]) 0 0
+table_name name definition
+---------- ---- ----------
+Accessory DF_Accessory_fitting_minutes ((0))
+Accessory DF_Accessory_is_genuine ((1))
+ApprovalAction DF_ApprovalAction_acted_at (sysutcdatetime())
+ApprovalPolicy DF_ApprovalPolicy_is_active ((1))
+ApprovalRequest DF_ApprovalRequest_requested_at (sysutcdatetime())
+ApprovalRequest DF_ApprovalRequest_status ('Pending')
+AppUser DF_AppUser_created_at (sysutcdatetime())
+AppUser DF_AppUser_failed_login_count ((0))
+AppUser DF_AppUser_is_active ((1))
+AppUser DF_AppUser_password_changed_at (sysutcdatetime())
+AuditLog DF_AuditLog_db_login (suser_sname())
+AuditLog DF_AuditLog_host_name (host_name())
+AuditLog DF_AuditLog_logged_at (sysutcdatetime())
+Booking DF_Booking_booked_at (sysutcdatetime())
+Booking DF_Booking_discount_amount ((0))
+Booking DF_Booking_status ('Pending')
+Booking DF_Booking_trade_in_credit ((0))
+Branch DF_Branch_branch_type ('Showroom')
+Branch DF_Branch_created_at (sysutcdatetime())
+Branch DF_Branch_is_active ((1))
+BranchBudget DF_BranchBudget_set_at (sysutcdatetime())
+BranchStock DF_BranchStock_qty_on_hand ((0))
+BranchStock DF_BranchStock_qty_reserved ((0))
+ConsultantAssignment DF_ConsultantAssignment_assigned_at (sysutcdatetime())
+ConsultantAssignment DF_ConsultantAssignment_assignment_method ('Auto')
+ConsultantStatusHistory DF_ConsultantStatusHistory_changed_at (sysutcdatetime())
+Customer DF_Customer_created_at (sysutcdatetime())
+Customer DF_Customer_customer_type ('Individual')
+CustomerPhone DF_CustomerPhone_is_primary ((0))
+Delivery DF_Delivery_delivered_at (sysutcdatetime())
+Delivery DF_Delivery_documents_handed ((0))
+Delivery DF_Delivery_odometer_km ((0))
+Employee DF_Employee_is_active ((1))
+EventOutbox DF_EventOutbox_created_at (sysutcdatetime())
+FinancialTransaction DF_FinancialTransaction_txn_at (sysutcdatetime())
+Inquiry DF_Inquiry_inquiry_at (sysutcdatetime())
+Inquiry DF_Inquiry_lead_score ((0))
+Inquiry DF_Inquiry_lease_preapproved ((0))
+Inquiry DF_Inquiry_payment_preference ('Undecided')
+Inquiry DF_Inquiry_priority ('Cold')
+Inquiry DF_Inquiry_score_updated_at (sysutcdatetime())
+Inquiry DF_Inquiry_status ('New')
+Inquiry DF_Inquiry_status_changed_at (sysutcdatetime())
+InquiryStatusHistory DF_InquiryStatusHistory_changed_at (sysutcdatetime())
+InventoryItem DF_InventoryItem_default_reorder_level ((5))
+InventoryItem DF_InventoryItem_is_active ((1))
+InventoryItem DF_InventoryItem_is_popular ((0))
+InventoryItem DF_InventoryItem_unit_of_measure ('Piece')
+Invoice DF_Invoice_issued_at (sysutcdatetime())
+Invoice DF_Invoice_status ('Unpaid')
+Invoice DF_Invoice_tax_amount ((0))
+Invoice DF_Invoice_total_amount ((0))
+InvoiceLine DF_InvoiceLine_quantity ((1))
+Part DF_Part_is_warranty_eligible ((0))
+Part DF_Part_warranty_months ((0))
+Payment DF_Payment_paid_at (sysutcdatetime())
+ProcurementOrder DF_ProcurementOrder_created_at (sysutcdatetime())
+ProcurementOrder DF_ProcurementOrder_status ('Draft')
+ProcurementOrderLine DF_ProcurementOrderLine_qty_received ((0))
+RolePermission DF_RolePermission_granted_at (sysutcdatetime())
+SalesConsultant DF_SalesConsultant_availability_status ('Available')
+SalesConsultant DF_SalesConsultant_commission_rate_pct ((0.50))
+SalesConsultant DF_SalesConsultant_discount_limit_pct ((2.00))
+SalesConsultant DF_SalesConsultant_max_open_leads ((8))
+SalesConsultant DF_SalesConsultant_status_changed_at (sysutcdatetime())
+ServiceBay DF_ServiceBay_bay_status ('Free')
+ServiceBay DF_ServiceBay_bay_type ('General')
+ServiceJob DF_ServiceJob_escalation_level ((0))
+ServiceJob DF_ServiceJob_labour_charge ((0))
+ServiceJob DF_ServiceJob_opened_at (sysutcdatetime())
+ServiceJob DF_ServiceJob_priority ('Normal')
+ServiceJob DF_ServiceJob_status ('Queued')
+ServiceJobPart DF_ServiceJobPart_is_warranty_claim ((0))
+ServiceJobPart DF_ServiceJobPart_issued_at (sysutcdatetime())
+ServiceJobPart DF_ServiceJobPart_qty_consumed ((0))
+ServiceJobPart DF_ServiceJobPart_qty_returned ((0))
+StockMovement DF_StockMovement_moved_at (sysutcdatetime())
+Supplier DF_Supplier_is_active ((1))
+SystemAlert DF_SystemAlert_raised_at (sysutcdatetime())
+SystemAlert DF_SystemAlert_severity ('Warning')
+TestDrive DF_TestDrive_status ('Scheduled')
+TradeInValuation DF_TradeInValuation_status ('Offered')
+TradeInValuation DF_TradeInValuation_valued_at (sysutcdatetime())
+TransactionLog DF_TransactionLog_ended_at (sysutcdatetime())
+UsedVehicleDetail DF_UsedVehicleDetail_accident_history ((0))
+UsedVehicleDetail DF_UsedVehicleDetail_previous_owner_count ((1))
+Variant DF_Variant_is_active ((1))
+Variant DF_Variant_is_popular ((0))
+Variant DF_Variant_min_branch_stock ((2))
+Vehicle DF_Vehicle_condition ('New')
+Vehicle DF_Vehicle_is_demo ((0))
+Vehicle DF_Vehicle_status ('Available')
+Vehicle DF_Vehicle_status_changed_at (sysutcdatetime())
+VehicleModel DF_VehicleModel_segment ('Passenger')
+VehicleStatusHistory DF_VehicleStatusHistory_changed_at (sysutcdatetime())
+VehicleTransfer DF_VehicleTransfer_requested_at (sysutcdatetime())
+VehicleTransfer DF_VehicleTransfer_status ('Requested')
+VehicleTransfer DF_VehicleTransfer_transport_cost ((0))
+Workshop DF_Workshop_closing_time ('19:00')
+Workshop DF_Workshop_is_active ((1))
+Workshop DF_Workshop_opening_time ('09:00')
+role_name permission_count
+--------- ----------------
+Administrator 102
+SalesConsultant 32
+WorkshopManager 25
+InventoryManager 37
+FinanceOfficer 38
+atomic_permissions
+------------------
+102
+total_role_grants
+-----------------
+234
+make_id name country_of_origin local_assembler
+------- ---- ----------------- ---------------
+1 Toyota Japan Indus Motor
+2 Honda Japan Honda Atlas
+3 Suzuki Japan Pak Suzuki
+model_id make_id model_name body_type segment
+-------- ------- ---------- --------- -------
+1 1 Corolla Sedan Passenger
+2 2 City Sedan Passenger
+3 3 Swift Hatchback Passenger
+variant_id model_id variant_name engine_cc fuel_type transmission list_price is_popular min_branch_stock is_active
+---------- -------- ------------ --------- --------- ------------ ---------- ---------- ---------------- ---------
+1 1 Altis X 1598 Petrol CVT 6000000.00 0 2 1
+2 2 Aspire 1497 Petrol CVT 5800000.00 0 2 1
+3 3 GLX CVT 1197 Petrol CVT 4700000.00 0 2 1
+branch_id branch_code name city
+--------- ----------- ---- ----
+1 ISB-01 SCMS Islamabad Islamabad
+2 RWP-01 SCMS Rawalpindi Rawalpindi
+3 LHR-01 SCMS Lahore Lahore
+workshop_id branch_id name manager_employee_id opening_time closing_time is_active
+----------- --------- ---- ------------------- ------------ ------------ ---------
+1 1 Islamabad Workshop NULL 09:00:00 19:00:00 1
+2 2 Rawalpindi Workshop NULL 09:00:00 19:00:00 1
+3 3 Lahore Workshop NULL 09:00:00 19:00:00 1
+workshop_id bay_no bay_type bay_status
+----------- ------ -------- ----------
+1 1 General Free
+1 2 General Free
+1 3 General Free
+2 1 General Free
+2 2 General Free
+2 3 General Free
+3 1 General Free
+3 2 General Free
+3 3 General Free
+entity_name allowed_transitions
+----------- -------------------
+ApprovalRequest 6
+Booking 5
+Inquiry 14
+ProcurementOrder 10
+SalesConsultant 8
+ServiceJob 10
+TestDrive 5
+Vehicle 10
+VehicleTransfer 7
+policy_id request_type threshold_amount approver_role_id is_active
+--------- ------------ ---------------- ---------------- ---------
+1 Discount NULL 1 1
+2 Transfer NULL 4 1
+3 Refund NULL 5 1
+4 Procurement 2000000.00 5 1
+result
+------
+Valid positive price accepted
+result error_number error_message
+------ ------------ -------------
+PASS: negative price rejected 547 The UPDATE statement conflicted with the CHECK constraint "CK_Variant_list_price". The conflict occurred in database "ScmsDB", table "dbo.Variant", column 'list_price'.
+database_role permission_name state_desc object_name column_name
+------------- --------------- ---------- ----------- -----------
+db_role_admin VIEW DEFINITION DENY NULL NULL
+db_role_admin DELETE DENY Accessory NULL
+db_role_admin INSERT DENY Accessory NULL
+db_role_admin SELECT DENY Accessory NULL
+db_role_admin UPDATE DENY Accessory NULL
+db_role_admin DELETE DENY ApprovalAction NULL
+db_role_admin INSERT DENY ApprovalAction NULL
+db_role_admin SELECT DENY ApprovalAction NULL
+db_role_admin UPDATE DENY ApprovalAction NULL
+db_role_admin DELETE DENY ApprovalPolicy NULL
+db_role_admin INSERT DENY ApprovalPolicy NULL
+db_role_admin SELECT DENY ApprovalPolicy NULL
+db_role_admin UPDATE DENY ApprovalPolicy NULL
+db_role_admin DELETE DENY ApprovalRequest NULL
+db_role_admin INSERT DENY ApprovalRequest NULL
+db_role_admin SELECT DENY ApprovalRequest NULL
+db_role_admin UPDATE DENY ApprovalRequest NULL
+db_role_admin DELETE DENY AppUser NULL
+db_role_admin INSERT DENY AppUser NULL
+db_role_admin SELECT DENY AppUser NULL
+db_role_admin UPDATE DENY AppUser NULL
+db_role_admin DELETE DENY AuditLog NULL
+db_role_admin INSERT DENY AuditLog NULL
+db_role_admin SELECT DENY AuditLog NULL
+db_role_admin UPDATE DENY AuditLog NULL
+db_role_admin DELETE DENY Booking NULL
+db_role_admin INSERT DENY Booking NULL
+db_role_admin SELECT DENY Booking NULL
+db_role_admin UPDATE DENY Booking NULL
+db_role_admin DELETE DENY Branch NULL
+db_role_admin INSERT DENY Branch NULL
+db_role_admin SELECT DENY Branch NULL
+db_role_admin UPDATE DENY Branch NULL
+db_role_admin DELETE DENY BranchBudget NULL
+db_role_admin INSERT DENY BranchBudget NULL
+db_role_admin SELECT DENY BranchBudget NULL
+db_role_admin UPDATE DENY BranchBudget NULL
+db_role_admin DELETE DENY BranchStock NULL
+db_role_admin INSERT DENY BranchStock NULL
+db_role_admin SELECT DENY BranchStock NULL
+db_role_admin UPDATE DENY BranchStock NULL
+db_role_admin DELETE DENY ConsultantAssignment NULL
+db_role_admin INSERT DENY ConsultantAssignment NULL
+db_role_admin SELECT DENY ConsultantAssignment NULL
+db_role_admin UPDATE DENY ConsultantAssignment NULL
+db_role_admin DELETE DENY ConsultantStatusHistory NULL
+db_role_admin INSERT DENY ConsultantStatusHistory NULL
+db_role_admin SELECT DENY ConsultantStatusHistory NULL
+db_role_admin UPDATE DENY ConsultantStatusHistory NULL
+db_role_admin DELETE DENY Customer NULL
+db_role_admin INSERT DENY Customer NULL
+db_role_admin SELECT DENY Customer NULL
+db_role_admin UPDATE DENY Customer NULL
+db_role_admin DELETE DENY CustomerPhone NULL
+db_role_admin INSERT DENY CustomerPhone NULL
+db_role_admin SELECT DENY CustomerPhone NULL
+db_role_admin UPDATE DENY CustomerPhone NULL
+db_role_admin DELETE DENY CustomerVehicle NULL
+db_role_admin INSERT DENY CustomerVehicle NULL
+db_role_admin SELECT DENY CustomerVehicle NULL
+db_role_admin UPDATE DENY CustomerVehicle NULL
+db_role_admin DELETE DENY Delivery NULL
+db_role_admin INSERT DENY Delivery NULL
+db_role_admin SELECT DENY Delivery NULL
+db_role_admin UPDATE DENY Delivery NULL
+db_role_admin DELETE DENY Employee NULL
+db_role_admin INSERT DENY Employee NULL
+db_role_admin SELECT DENY Employee NULL
+db_role_admin UPDATE DENY Employee NULL
+db_role_admin DELETE DENY EventOutbox NULL
+db_role_admin INSERT DENY EventOutbox NULL
+db_role_admin SELECT DENY EventOutbox NULL
+db_role_admin UPDATE DENY EventOutbox NULL
+db_role_admin DELETE DENY FinancialTransaction NULL
+db_role_admin INSERT DENY FinancialTransaction NULL
+db_role_admin SELECT DENY FinancialTransaction NULL
+db_role_admin UPDATE DENY FinancialTransaction NULL
+db_role_admin EXECUTE DENY fn_DecryptText NULL
+db_role_admin EXECUTE DENY fn_EncryptText NULL
+db_role_admin EXECUTE GRANT fn_HashText NULL
+db_role_admin EXECUTE GRANT fn_LeadScore NULL
+db_role_admin EXECUTE GRANT fn_MaskCnic NULL
+db_role_admin EXECUTE GRANT fn_MaskPhone NULL
+db_role_admin DELETE DENY Inquiry NULL
+db_role_admin INSERT DENY Inquiry NULL
+db_role_admin SELECT DENY Inquiry NULL
+db_role_admin UPDATE DENY Inquiry NULL
+db_role_admin DELETE DENY InquiryStatusHistory NULL
+db_role_admin INSERT DENY InquiryStatusHistory NULL
+db_role_admin SELECT DENY InquiryStatusHistory NULL
+db_role_admin UPDATE DENY InquiryStatusHistory NULL
+db_role_admin DELETE DENY InventoryItem NULL
+db_role_admin INSERT DENY InventoryItem NULL
+db_role_admin SELECT DENY InventoryItem NULL
+db_role_admin UPDATE DENY InventoryItem NULL
+db_role_admin DELETE DENY Invoice NULL
+db_role_admin INSERT DENY Invoice NULL
+db_role_admin SELECT DENY Invoice NULL
+db_role_admin UPDATE DENY Invoice NULL
+db_role_admin DELETE DENY InvoiceLine NULL
+db_role_admin INSERT DENY InvoiceLine NULL
+db_role_admin SELECT DENY InvoiceLine NULL
+db_role_admin UPDATE DENY InvoiceLine NULL
+db_role_admin DELETE DENY Make NULL
+db_role_admin INSERT DENY Make NULL
+db_role_admin SELECT GRANT Make NULL
+db_role_admin UPDATE DENY Make NULL
+db_role_admin DELETE DENY Part NULL
+db_role_admin INSERT DENY Part NULL
+db_role_admin SELECT DENY Part NULL
+db_role_admin UPDATE DENY Part NULL
+db_role_admin DELETE DENY Payment NULL
+db_role_admin INSERT DENY Payment NULL
+db_role_admin SELECT DENY Payment NULL
+db_role_admin UPDATE DENY Payment NULL
+db_role_admin DELETE DENY Permission NULL
+db_role_admin INSERT DENY Permission NULL
+db_role_admin SELECT GRANT Permission NULL
+db_role_admin UPDATE DENY Permission NULL
+db_role_admin DELETE DENY ProcurementOrder NULL
+db_role_admin INSERT DENY ProcurementOrder NULL
+db_role_admin SELECT DENY ProcurementOrder NULL
+db_role_admin UPDATE DENY ProcurementOrder NULL
+db_role_admin DELETE DENY ProcurementOrderLine NULL
+db_role_admin INSERT DENY ProcurementOrderLine NULL
+db_role_admin SELECT DENY ProcurementOrderLine NULL
+db_role_admin UPDATE DENY ProcurementOrderLine NULL
+db_role_admin DELETE DENY Role NULL
+db_role_admin INSERT DENY Role NULL
+db_role_admin SELECT GRANT Role NULL
+db_role_admin UPDATE DENY Role NULL
+db_role_admin DELETE DENY RolePermission NULL
+db_role_admin INSERT DENY RolePermission NULL
+db_role_admin SELECT DENY RolePermission NULL
+db_role_admin UPDATE DENY RolePermission NULL
+db_role_admin DELETE DENY SalesConsultant NULL
+db_role_admin INSERT DENY SalesConsultant NULL
+db_role_admin SELECT DENY SalesConsultant NULL
+db_role_admin UPDATE DENY SalesConsultant NULL
+db_role_admin DELETE DENY ServiceBay NULL
+db_role_admin INSERT DENY ServiceBay NULL
+db_role_admin SELECT DENY ServiceBay NULL
+db_role_admin UPDATE DENY ServiceBay NULL
+db_role_admin DELETE DENY ServiceJob NULL
+db_role_admin INSERT DENY ServiceJob NULL
+db_role_admin SELECT DENY ServiceJob NULL
+db_role_admin UPDATE DENY ServiceJob NULL
+db_role_admin DELETE DENY ServiceJobPart NULL
+db_role_admin INSERT DENY ServiceJobPart NULL
+db_role_admin SELECT DENY ServiceJobPart NULL
+db_role_admin UPDATE DENY ServiceJobPart NULL
+db_role_admin DELETE DENY StatusTransition NULL
+db_role_admin INSERT DENY StatusTransition NULL
+db_role_admin SELECT GRANT StatusTransition NULL
+db_role_admin UPDATE DENY StatusTransition NULL
+db_role_admin DELETE DENY StockMovement NULL
+db_role_admin INSERT DENY StockMovement NULL
+db_role_admin SELECT DENY StockMovement NULL
+db_role_admin UPDATE DENY StockMovement NULL
+db_role_admin DELETE DENY Supplier NULL
+db_role_admin INSERT DENY Supplier NULL
+db_role_admin SELECT DENY Supplier NULL
+db_role_admin UPDATE DENY Supplier NULL
+db_role_admin DELETE DENY SystemAlert NULL
+db_role_admin INSERT DENY SystemAlert NULL
+db_role_admin SELECT DENY SystemAlert NULL
+db_role_admin UPDATE DENY SystemAlert NULL
+db_role_admin DELETE DENY TestDrive NULL
+db_role_admin INSERT DENY TestDrive NULL
+db_role_admin SELECT DENY TestDrive NULL
+db_role_admin UPDATE DENY TestDrive NULL
+db_role_admin DELETE DENY TradeInValuation NULL
+db_role_admin INSERT DENY TradeInValuation NULL
+db_role_admin SELECT DENY TradeInValuation NULL
+db_role_admin UPDATE DENY TradeInValuation NULL
+db_role_admin DELETE DENY TransactionLog NULL
+db_role_admin INSERT DENY TransactionLog NULL
+db_role_admin SELECT DENY TransactionLog NULL
+db_role_admin UPDATE DENY TransactionLog NULL
+db_role_admin DELETE DENY UsedVehicleDetail NULL
+db_role_admin INSERT DENY UsedVehicleDetail NULL
+db_role_admin SELECT DENY UsedVehicleDetail NULL
+db_role_admin UPDATE DENY UsedVehicleDetail NULL
+db_role_admin DELETE DENY Variant NULL
+db_role_admin INSERT DENY Variant NULL
+db_role_admin SELECT GRANT Variant NULL
+db_role_admin UPDATE DENY Variant NULL
+db_role_admin DELETE DENY Vehicle NULL
+db_role_admin INSERT DENY Vehicle NULL
+db_role_admin SELECT DENY Vehicle NULL
+db_role_admin UPDATE DENY Vehicle NULL
+db_role_admin DELETE DENY VehicleModel NULL
+db_role_admin INSERT DENY VehicleModel NULL
+db_role_admin SELECT GRANT VehicleModel NULL
+db_role_admin UPDATE DENY VehicleModel NULL
+db_role_admin DELETE DENY VehicleStatusHistory NULL
+db_role_admin INSERT DENY VehicleStatusHistory NULL
+db_role_admin SELECT DENY VehicleStatusHistory NULL
+db_role_admin UPDATE DENY VehicleStatusHistory NULL
+db_role_admin DELETE DENY VehicleTransfer NULL
+db_role_admin INSERT DENY VehicleTransfer NULL
+db_role_admin SELECT DENY VehicleTransfer NULL
+db_role_admin UPDATE DENY VehicleTransfer NULL
+db_role_admin DELETE DENY Workshop NULL
+db_role_admin INSERT DENY Workshop NULL
+db_role_admin SELECT DENY Workshop NULL
+db_role_admin UPDATE DENY Workshop NULL
+db_role_consultant VIEW DEFINITION DENY NULL NULL
+db_role_consultant DELETE DENY Accessory NULL
+db_role_consultant INSERT DENY Accessory NULL
+db_role_consultant SELECT DENY Accessory NULL
+db_role_consultant UPDATE DENY Accessory NULL
+db_role_consultant DELETE DENY ApprovalAction NULL
+db_role_consultant INSERT DENY ApprovalAction NULL
+db_role_consultant SELECT DENY ApprovalAction NULL
+db_role_consultant UPDATE DENY ApprovalAction NULL
+db_role_consultant DELETE DENY ApprovalPolicy NULL
+db_role_consultant INSERT DENY ApprovalPolicy NULL
+db_role_consultant SELECT DENY ApprovalPolicy NULL
+db_role_consultant UPDATE DENY ApprovalPolicy NULL
+db_role_consultant DELETE DENY ApprovalRequest NULL
+db_role_consultant INSERT DENY ApprovalRequest NULL
+db_role_consultant SELECT DENY ApprovalRequest NULL
+db_role_consultant UPDATE DENY ApprovalRequest NULL
+db_role_consultant DELETE DENY AppUser NULL
+db_role_consultant INSERT DENY AppUser NULL
+db_role_consultant SELECT DENY AppUser NULL
+db_role_consultant UPDATE DENY AppUser NULL
+db_role_consultant DELETE DENY AuditLog NULL
+db_role_consultant INSERT DENY AuditLog NULL
+db_role_consultant SELECT DENY AuditLog NULL
+db_role_consultant UPDATE DENY AuditLog NULL
+db_role_consultant DELETE DENY Booking NULL
+db_role_consultant INSERT DENY Booking NULL
+db_role_consultant SELECT DENY Booking NULL
+db_role_consultant UPDATE DENY Booking NULL
+db_role_consultant DELETE DENY Branch NULL
+db_role_consultant INSERT DENY Branch NULL
+db_role_consultant SELECT DENY Branch NULL
+db_role_consultant UPDATE DENY Branch NULL
+db_role_consultant DELETE DENY BranchBudget NULL
+db_role_consultant INSERT DENY BranchBudget NULL
+db_role_consultant SELECT DENY BranchBudget NULL
+db_role_consultant UPDATE DENY BranchBudget NULL
+db_role_consultant DELETE DENY BranchStock NULL
+db_role_consultant INSERT DENY BranchStock NULL
+db_role_consultant SELECT DENY BranchStock NULL
+db_role_consultant UPDATE DENY BranchStock NULL
+db_role_consultant DELETE DENY ConsultantAssignment NULL
+db_role_consultant INSERT DENY ConsultantAssignment NULL
+db_role_consultant SELECT DENY ConsultantAssignment NULL
+db_role_consultant UPDATE DENY ConsultantAssignment NULL
+db_role_consultant DELETE DENY ConsultantStatusHistory NULL
+db_role_consultant INSERT DENY ConsultantStatusHistory NULL
+db_role_consultant SELECT DENY ConsultantStatusHistory NULL
+db_role_consultant UPDATE DENY ConsultantStatusHistory NULL
+db_role_consultant DELETE DENY Customer NULL
+db_role_consultant INSERT DENY Customer NULL
+db_role_consultant SELECT DENY Customer NULL
+db_role_consultant UPDATE DENY Customer NULL
+db_role_consultant DELETE DENY CustomerPhone NULL
+db_role_consultant INSERT DENY CustomerPhone NULL
+db_role_consultant SELECT DENY CustomerPhone NULL
+db_role_consultant UPDATE DENY CustomerPhone NULL
+db_role_consultant DELETE DENY CustomerVehicle NULL
+db_role_consultant INSERT DENY CustomerVehicle NULL
+db_role_consultant SELECT DENY CustomerVehicle NULL
+db_role_consultant UPDATE DENY CustomerVehicle NULL
+db_role_consultant DELETE DENY Delivery NULL
+db_role_consultant INSERT DENY Delivery NULL
+db_role_consultant SELECT DENY Delivery NULL
+db_role_consultant UPDATE DENY Delivery NULL
+db_role_consultant DELETE DENY Employee NULL
+db_role_consultant INSERT DENY Employee NULL
+db_role_consultant SELECT DENY Employee NULL
+db_role_consultant UPDATE DENY Employee NULL
+db_role_consultant DELETE DENY EventOutbox NULL
+db_role_consultant INSERT DENY EventOutbox NULL
+db_role_consultant SELECT DENY EventOutbox NULL
+db_role_consultant UPDATE DENY EventOutbox NULL
+db_role_consultant DELETE DENY FinancialTransaction NULL
+db_role_consultant INSERT DENY FinancialTransaction NULL
+db_role_consultant SELECT DENY FinancialTransaction NULL
+db_role_consultant UPDATE DENY FinancialTransaction NULL
+db_role_consultant EXECUTE DENY fn_DecryptText NULL
+db_role_consultant EXECUTE DENY fn_EncryptText NULL
+db_role_consultant EXECUTE GRANT fn_HashText NULL
+db_role_consultant EXECUTE GRANT fn_LeadScore NULL
+db_role_consultant EXECUTE GRANT fn_MaskCnic NULL
+db_role_consultant EXECUTE GRANT fn_MaskPhone NULL
+db_role_consultant DELETE DENY Inquiry NULL
+db_role_consultant INSERT DENY Inquiry NULL
+db_role_consultant SELECT DENY Inquiry NULL
+db_role_consultant UPDATE DENY Inquiry NULL
+db_role_consultant DELETE DENY InquiryStatusHistory NULL
+db_role_consultant INSERT DENY InquiryStatusHistory NULL
+db_role_consultant SELECT DENY InquiryStatusHistory NULL
+db_role_consultant UPDATE DENY InquiryStatusHistory NULL
+db_role_consultant DELETE DENY InventoryItem NULL
+db_role_consultant INSERT DENY InventoryItem NULL
+db_role_consultant SELECT DENY InventoryItem NULL
+db_role_consultant UPDATE DENY InventoryItem NULL
+db_role_consultant DELETE DENY Invoice NULL
+db_role_consultant INSERT DENY Invoice NULL
+db_role_consultant SELECT DENY Invoice NULL
+db_role_consultant UPDATE DENY Invoice NULL
+db_role_consultant DELETE DENY InvoiceLine NULL
+db_role_consultant INSERT DENY InvoiceLine NULL
+db_role_consultant SELECT DENY InvoiceLine NULL
+db_role_consultant UPDATE DENY InvoiceLine NULL
+db_role_consultant DELETE DENY Make NULL
+db_role_consultant INSERT DENY Make NULL
+db_role_consultant SELECT GRANT Make NULL
+db_role_consultant UPDATE DENY Make NULL
+db_role_consultant DELETE DENY Part NULL
+db_role_consultant INSERT DENY Part NULL
+db_role_consultant SELECT DENY Part NULL
+db_role_consultant UPDATE DENY Part NULL
+db_role_consultant DELETE DENY Payment NULL
+db_role_consultant INSERT DENY Payment NULL
+db_role_consultant SELECT DENY Payment NULL
+db_role_consultant UPDATE DENY Payment NULL
+db_role_consultant DELETE DENY Permission NULL
+db_role_consultant INSERT DENY Permission NULL
+db_role_consultant SELECT GRANT Permission NULL
+db_role_consultant UPDATE DENY Permission NULL
+db_role_consultant DELETE DENY ProcurementOrder NULL
+db_role_consultant INSERT DENY ProcurementOrder NULL
+db_role_consultant SELECT DENY ProcurementOrder NULL
+db_role_consultant UPDATE DENY ProcurementOrder NULL
+db_role_consultant DELETE DENY ProcurementOrderLine NULL
+db_role_consultant INSERT DENY ProcurementOrderLine NULL
+db_role_consultant SELECT DENY ProcurementOrderLine NULL
+db_role_consultant UPDATE DENY ProcurementOrderLine NULL
+db_role_consultant DELETE DENY Role NULL
+db_role_consultant INSERT DENY Role NULL
+db_role_consultant SELECT GRANT Role NULL
+db_role_consultant UPDATE DENY Role NULL
+db_role_consultant DELETE DENY RolePermission NULL
+db_role_consultant INSERT DENY RolePermission NULL
+db_role_consultant SELECT DENY RolePermission NULL
+db_role_consultant UPDATE DENY RolePermission NULL
+db_role_consultant DELETE DENY SalesConsultant NULL
+db_role_consultant INSERT DENY SalesConsultant NULL
+db_role_consultant SELECT DENY SalesConsultant NULL
+db_role_consultant UPDATE DENY SalesConsultant NULL
+db_role_consultant DELETE DENY ServiceBay NULL
+db_role_consultant INSERT DENY ServiceBay NULL
+db_role_consultant SELECT DENY ServiceBay NULL
+db_role_consultant UPDATE DENY ServiceBay NULL
+db_role_consultant DELETE DENY ServiceJob NULL
+db_role_consultant INSERT DENY ServiceJob NULL
+db_role_consultant SELECT DENY ServiceJob NULL
+db_role_consultant UPDATE DENY ServiceJob NULL
+db_role_consultant DELETE DENY ServiceJobPart NULL
+db_role_consultant INSERT DENY ServiceJobPart NULL
+db_role_consultant SELECT DENY ServiceJobPart NULL
+db_role_consultant UPDATE DENY ServiceJobPart NULL
+db_role_consultant DELETE DENY StatusTransition NULL
+db_role_consultant INSERT DENY StatusTransition NULL
+db_role_consultant SELECT GRANT StatusTransition NULL
+db_role_consultant UPDATE DENY StatusTransition NULL
+db_role_consultant DELETE DENY StockMovement NULL
+db_role_consultant INSERT DENY StockMovement NULL
+db_role_consultant SELECT DENY StockMovement NULL
+db_role_consultant UPDATE DENY StockMovement NULL
+db_role_consultant DELETE DENY Supplier NULL
+db_role_consultant INSERT DENY Supplier NULL
+db_role_consultant SELECT DENY Supplier NULL
+db_role_consultant UPDATE DENY Supplier NULL
+db_role_consultant DELETE DENY SystemAlert NULL
+db_role_consultant INSERT DENY SystemAlert NULL
+db_role_consultant SELECT DENY SystemAlert NULL
+db_role_consultant UPDATE DENY SystemAlert NULL
+db_role_consultant DELETE DENY TestDrive NULL
+db_role_consultant INSERT DENY TestDrive NULL
+db_role_consultant SELECT DENY TestDrive NULL
+db_role_consultant UPDATE DENY TestDrive NULL
+db_role_consultant DELETE DENY TradeInValuation NULL
+db_role_consultant INSERT DENY TradeInValuation NULL
+db_role_consultant SELECT DENY TradeInValuation NULL
+db_role_consultant UPDATE DENY TradeInValuation NULL
+db_role_consultant DELETE DENY TransactionLog NULL
+db_role_consultant INSERT DENY TransactionLog NULL
+db_role_consultant SELECT DENY TransactionLog NULL
+db_role_consultant UPDATE DENY TransactionLog NULL
+db_role_consultant DELETE DENY UsedVehicleDetail NULL
+db_role_consultant INSERT DENY UsedVehicleDetail NULL
+db_role_consultant SELECT DENY UsedVehicleDetail NULL
+db_role_consultant UPDATE DENY UsedVehicleDetail NULL
+db_role_consultant DELETE DENY Variant NULL
+db_role_consultant INSERT DENY Variant NULL
+db_role_consultant SELECT GRANT Variant NULL
+db_role_consultant UPDATE DENY Variant NULL
+db_role_consultant DELETE DENY Vehicle NULL
+db_role_consultant INSERT DENY Vehicle NULL
+db_role_consultant SELECT DENY Vehicle NULL
+db_role_consultant UPDATE DENY Vehicle NULL
+db_role_consultant DELETE DENY VehicleModel NULL
+db_role_consultant INSERT DENY VehicleModel NULL
+db_role_consultant SELECT GRANT VehicleModel NULL
+db_role_consultant UPDATE DENY VehicleModel NULL
+db_role_consultant DELETE DENY VehicleStatusHistory NULL
+db_role_consultant INSERT DENY VehicleStatusHistory NULL
+db_role_consultant SELECT DENY VehicleStatusHistory NULL
+db_role_consultant UPDATE DENY VehicleStatusHistory NULL
+db_role_consultant DELETE DENY VehicleTransfer NULL
+db_role_consultant INSERT DENY VehicleTransfer NULL
+db_role_consultant SELECT DENY VehicleTransfer NULL
+db_role_consultant UPDATE DENY VehicleTransfer NULL
+db_role_consultant DELETE DENY Workshop NULL
+db_role_consultant INSERT DENY Workshop NULL
+db_role_consultant SELECT DENY Workshop NULL
+db_role_consultant UPDATE DENY Workshop NULL
+db_role_finance VIEW DEFINITION DENY NULL NULL
+db_role_finance DELETE DENY Accessory NULL
+db_role_finance INSERT DENY Accessory NULL
+db_role_finance SELECT DENY Accessory NULL
+db_role_finance UPDATE DENY Accessory NULL
+db_role_finance DELETE DENY ApprovalAction NULL
+db_role_finance INSERT DENY ApprovalAction NULL
+db_role_finance SELECT DENY ApprovalAction NULL
+db_role_finance UPDATE DENY ApprovalAction NULL
+db_role_finance DELETE DENY ApprovalPolicy NULL
+db_role_finance INSERT DENY ApprovalPolicy NULL
+db_role_finance SELECT DENY ApprovalPolicy NULL
+db_role_finance UPDATE DENY ApprovalPolicy NULL
+db_role_finance DELETE DENY ApprovalRequest NULL
+db_role_finance INSERT DENY ApprovalRequest NULL
+db_role_finance SELECT DENY ApprovalRequest NULL
+db_role_finance UPDATE DENY ApprovalRequest NULL
+db_role_finance DELETE DENY AppUser NULL
+db_role_finance INSERT DENY AppUser NULL
+db_role_finance SELECT DENY AppUser NULL
+db_role_finance UPDATE DENY AppUser NULL
+db_role_finance DELETE DENY AuditLog NULL
+db_role_finance INSERT DENY AuditLog NULL
+db_role_finance SELECT DENY AuditLog NULL
+db_role_finance UPDATE DENY AuditLog NULL
+db_role_finance DELETE DENY Booking NULL
+db_role_finance INSERT DENY Booking NULL
+db_role_finance SELECT DENY Booking NULL
+db_role_finance UPDATE DENY Booking NULL
+db_role_finance DELETE DENY Branch NULL
+db_role_finance INSERT DENY Branch NULL
+db_role_finance SELECT DENY Branch NULL
+db_role_finance UPDATE DENY Branch NULL
+db_role_finance DELETE DENY BranchBudget NULL
+db_role_finance INSERT DENY BranchBudget NULL
+db_role_finance SELECT DENY BranchBudget NULL
+db_role_finance UPDATE DENY BranchBudget NULL
+db_role_finance DELETE DENY BranchStock NULL
+db_role_finance INSERT DENY BranchStock NULL
+db_role_finance SELECT DENY BranchStock NULL
+db_role_finance UPDATE DENY BranchStock NULL
+db_role_finance DELETE DENY ConsultantAssignment NULL
+db_role_finance INSERT DENY ConsultantAssignment NULL
+db_role_finance SELECT DENY ConsultantAssignment NULL
+db_role_finance UPDATE DENY ConsultantAssignment NULL
+db_role_finance DELETE DENY ConsultantStatusHistory NULL
+db_role_finance INSERT DENY ConsultantStatusHistory NULL
+db_role_finance SELECT DENY ConsultantStatusHistory NULL
+db_role_finance UPDATE DENY ConsultantStatusHistory NULL
+db_role_finance DELETE DENY Customer NULL
+db_role_finance INSERT DENY Customer NULL
+db_role_finance SELECT DENY Customer NULL
+db_role_finance UPDATE DENY Customer NULL
+db_role_finance DELETE DENY CustomerPhone NULL
+db_role_finance INSERT DENY CustomerPhone NULL
+db_role_finance SELECT DENY CustomerPhone NULL
+db_role_finance UPDATE DENY CustomerPhone NULL
+db_role_finance DELETE DENY CustomerVehicle NULL
+db_role_finance INSERT DENY CustomerVehicle NULL
+db_role_finance SELECT DENY CustomerVehicle NULL
+db_role_finance UPDATE DENY CustomerVehicle NULL
+db_role_finance DELETE DENY Delivery NULL
+db_role_finance INSERT DENY Delivery NULL
+db_role_finance SELECT DENY Delivery NULL
+db_role_finance UPDATE DENY Delivery NULL
+db_role_finance DELETE DENY Employee NULL
+db_role_finance INSERT DENY Employee NULL
+db_role_finance SELECT DENY Employee NULL
+db_role_finance UPDATE DENY Employee NULL
+db_role_finance DELETE DENY EventOutbox NULL
+db_role_finance INSERT DENY EventOutbox NULL
+db_role_finance SELECT DENY EventOutbox NULL
+db_role_finance UPDATE DENY EventOutbox NULL
+db_role_finance DELETE DENY FinancialTransaction NULL
+db_role_finance INSERT DENY FinancialTransaction NULL
+db_role_finance SELECT DENY FinancialTransaction NULL
+db_role_finance UPDATE DENY FinancialTransaction NULL
+db_role_finance EXECUTE DENY fn_DecryptText NULL
+db_role_finance EXECUTE DENY fn_EncryptText NULL
+db_role_finance EXECUTE GRANT fn_HashText NULL
+db_role_finance EXECUTE GRANT fn_LeadScore NULL
+db_role_finance EXECUTE GRANT fn_MaskCnic NULL
+db_role_finance EXECUTE GRANT fn_MaskPhone NULL
+db_role_finance DELETE DENY Inquiry NULL
+db_role_finance INSERT DENY Inquiry NULL
+db_role_finance SELECT DENY Inquiry NULL
+db_role_finance UPDATE DENY Inquiry NULL
+db_role_finance DELETE DENY InquiryStatusHistory NULL
+db_role_finance INSERT DENY InquiryStatusHistory NULL
+db_role_finance SELECT DENY InquiryStatusHistory NULL
+db_role_finance UPDATE DENY InquiryStatusHistory NULL
+db_role_finance DELETE DENY InventoryItem NULL
+db_role_finance INSERT DENY InventoryItem NULL
+db_role_finance SELECT DENY InventoryItem NULL
+db_role_finance UPDATE DENY InventoryItem NULL
+db_role_finance DELETE DENY Invoice NULL
+db_role_finance INSERT DENY Invoice NULL
+db_role_finance SELECT DENY Invoice NULL
+db_role_finance UPDATE DENY Invoice NULL
+db_role_finance DELETE DENY InvoiceLine NULL
+db_role_finance INSERT DENY InvoiceLine NULL
+db_role_finance SELECT DENY InvoiceLine NULL
+db_role_finance UPDATE DENY InvoiceLine NULL
+db_role_finance DELETE DENY Make NULL
+db_role_finance INSERT DENY Make NULL
+db_role_finance SELECT GRANT Make NULL
+db_role_finance UPDATE DENY Make NULL
+db_role_finance DELETE DENY Part NULL
+db_role_finance INSERT DENY Part NULL
+db_role_finance SELECT DENY Part NULL
+db_role_finance UPDATE DENY Part NULL
+db_role_finance DELETE DENY Payment NULL
+db_role_finance INSERT DENY Payment NULL
+db_role_finance SELECT DENY Payment NULL
+db_role_finance UPDATE DENY Payment NULL
+db_role_finance DELETE DENY Permission NULL
+db_role_finance INSERT DENY Permission NULL
+db_role_finance SELECT GRANT Permission NULL
+db_role_finance UPDATE DENY Permission NULL
+db_role_finance DELETE DENY ProcurementOrder NULL
+db_role_finance INSERT DENY ProcurementOrder NULL
+db_role_finance SELECT DENY ProcurementOrder NULL
+db_role_finance UPDATE DENY ProcurementOrder NULL
+db_role_finance DELETE DENY ProcurementOrderLine NULL
+db_role_finance INSERT DENY ProcurementOrderLine NULL
+db_role_finance SELECT DENY ProcurementOrderLine NULL
+db_role_finance UPDATE DENY ProcurementOrderLine NULL
+db_role_finance DELETE DENY Role NULL
+db_role_finance INSERT DENY Role NULL
+db_role_finance SELECT GRANT Role NULL
+db_role_finance UPDATE DENY Role NULL
+db_role_finance DELETE DENY RolePermission NULL
+db_role_finance INSERT DENY RolePermission NULL
+db_role_finance SELECT DENY RolePermission NULL
+db_role_finance UPDATE DENY RolePermission NULL
+db_role_finance DELETE DENY SalesConsultant NULL
+db_role_finance INSERT DENY SalesConsultant NULL
+db_role_finance SELECT DENY SalesConsultant NULL
+db_role_finance UPDATE DENY SalesConsultant NULL
+db_role_finance DELETE DENY ServiceBay NULL
+db_role_finance INSERT DENY ServiceBay NULL
+db_role_finance SELECT DENY ServiceBay NULL
+db_role_finance UPDATE DENY ServiceBay NULL
+db_role_finance DELETE DENY ServiceJob NULL
+db_role_finance INSERT DENY ServiceJob NULL
+db_role_finance SELECT DENY ServiceJob NULL
+db_role_finance UPDATE DENY ServiceJob NULL
+db_role_finance DELETE DENY ServiceJobPart NULL
+db_role_finance INSERT DENY ServiceJobPart NULL
+db_role_finance SELECT DENY ServiceJobPart NULL
+db_role_finance UPDATE DENY ServiceJobPart NULL
+db_role_finance DELETE DENY StatusTransition NULL
+db_role_finance INSERT DENY StatusTransition NULL
+db_role_finance SELECT GRANT StatusTransition NULL
+db_role_finance UPDATE DENY StatusTransition NULL
+db_role_finance DELETE DENY StockMovement NULL
+db_role_finance INSERT DENY StockMovement NULL
+db_role_finance SELECT DENY StockMovement NULL
+db_role_finance UPDATE DENY StockMovement NULL
+db_role_finance DELETE DENY Supplier NULL
+db_role_finance INSERT DENY Supplier NULL
+db_role_finance SELECT DENY Supplier NULL
+db_role_finance UPDATE DENY Supplier NULL
+db_role_finance DELETE DENY SystemAlert NULL
+db_role_finance INSERT DENY SystemAlert NULL
+db_role_finance SELECT DENY SystemAlert NULL
+db_role_finance UPDATE DENY SystemAlert NULL
+db_role_finance DELETE DENY TestDrive NULL
+db_role_finance INSERT DENY TestDrive NULL
+db_role_finance SELECT DENY TestDrive NULL
+db_role_finance UPDATE DENY TestDrive NULL
+db_role_finance DELETE DENY TradeInValuation NULL
+db_role_finance INSERT DENY TradeInValuation NULL
+db_role_finance SELECT DENY TradeInValuation NULL
+db_role_finance UPDATE DENY TradeInValuation NULL
+db_role_finance DELETE DENY TransactionLog NULL
+db_role_finance INSERT DENY TransactionLog NULL
+db_role_finance SELECT DENY TransactionLog NULL
+db_role_finance UPDATE DENY TransactionLog NULL
+db_role_finance DELETE DENY UsedVehicleDetail NULL
+db_role_finance INSERT DENY UsedVehicleDetail NULL
+db_role_finance SELECT DENY UsedVehicleDetail NULL
+db_role_finance UPDATE DENY UsedVehicleDetail NULL
+db_role_finance DELETE DENY Variant NULL
+db_role_finance INSERT DENY Variant NULL
+db_role_finance SELECT GRANT Variant NULL
+db_role_finance UPDATE DENY Variant NULL
+db_role_finance DELETE DENY Vehicle NULL
+db_role_finance INSERT DENY Vehicle NULL
+db_role_finance SELECT DENY Vehicle NULL
+db_role_finance UPDATE DENY Vehicle NULL
+db_role_finance DELETE DENY VehicleModel NULL
+db_role_finance INSERT DENY VehicleModel NULL
+db_role_finance SELECT GRANT VehicleModel NULL
+db_role_finance UPDATE DENY VehicleModel NULL
+db_role_finance DELETE DENY VehicleStatusHistory NULL
+db_role_finance INSERT DENY VehicleStatusHistory NULL
+db_role_finance SELECT DENY VehicleStatusHistory NULL
+db_role_finance UPDATE DENY VehicleStatusHistory NULL
+db_role_finance DELETE DENY VehicleTransfer NULL
+db_role_finance INSERT DENY VehicleTransfer NULL
+db_role_finance SELECT DENY VehicleTransfer NULL
+db_role_finance UPDATE DENY VehicleTransfer NULL
+db_role_finance DELETE DENY Workshop NULL
+db_role_finance INSERT DENY Workshop NULL
+db_role_finance SELECT DENY Workshop NULL
+db_role_finance UPDATE DENY Workshop NULL
+db_role_inventory VIEW DEFINITION DENY NULL NULL
+db_role_inventory DELETE DENY Accessory NULL
+db_role_inventory INSERT DENY Accessory NULL
+db_role_inventory SELECT DENY Accessory NULL
+db_role_inventory UPDATE DENY Accessory NULL
+db_role_inventory DELETE DENY ApprovalAction NULL
+db_role_inventory INSERT DENY ApprovalAction NULL
+db_role_inventory SELECT DENY ApprovalAction NULL
+db_role_inventory UPDATE DENY ApprovalAction NULL
+db_role_inventory DELETE DENY ApprovalPolicy NULL
+db_role_inventory INSERT DENY ApprovalPolicy NULL
+db_role_inventory SELECT DENY ApprovalPolicy NULL
+db_role_inventory UPDATE DENY ApprovalPolicy NULL
+db_role_inventory DELETE DENY ApprovalRequest NULL
+db_role_inventory INSERT DENY ApprovalRequest NULL
+db_role_inventory SELECT DENY ApprovalRequest NULL
+db_role_inventory UPDATE DENY ApprovalRequest NULL
+db_role_inventory DELETE DENY AppUser NULL
+db_role_inventory INSERT DENY AppUser NULL
+db_role_inventory SELECT DENY AppUser NULL
+db_role_inventory UPDATE DENY AppUser NULL
+db_role_inventory DELETE DENY AuditLog NULL
+db_role_inventory INSERT DENY AuditLog NULL
+db_role_inventory SELECT DENY AuditLog NULL
+db_role_inventory UPDATE DENY AuditLog NULL
+db_role_inventory DELETE DENY Booking NULL
+db_role_inventory INSERT DENY Booking NULL
+db_role_inventory SELECT DENY Booking NULL
+db_role_inventory UPDATE DENY Booking NULL
+db_role_inventory DELETE DENY Branch NULL
+db_role_inventory INSERT DENY Branch NULL
+db_role_inventory SELECT DENY Branch NULL
+db_role_inventory UPDATE DENY Branch NULL
+db_role_inventory DELETE DENY BranchBudget NULL
+db_role_inventory INSERT DENY BranchBudget NULL
+db_role_inventory SELECT DENY BranchBudget NULL
+db_role_inventory UPDATE DENY BranchBudget NULL
+db_role_inventory DELETE DENY BranchStock NULL
+db_role_inventory INSERT DENY BranchStock NULL
+db_role_inventory SELECT DENY BranchStock NULL
+db_role_inventory UPDATE DENY BranchStock NULL
+db_role_inventory DELETE DENY ConsultantAssignment NULL
+db_role_inventory INSERT DENY ConsultantAssignment NULL
+db_role_inventory SELECT DENY ConsultantAssignment NULL
+db_role_inventory UPDATE DENY ConsultantAssignment NULL
+db_role_inventory DELETE DENY ConsultantStatusHistory NULL
+db_role_inventory INSERT DENY ConsultantStatusHistory NULL
+db_role_inventory SELECT DENY ConsultantStatusHistory NULL
+db_role_inventory UPDATE DENY ConsultantStatusHistory NULL
+db_role_inventory DELETE DENY Customer NULL
+db_role_inventory INSERT DENY Customer NULL
+db_role_inventory SELECT DENY Customer NULL
+db_role_inventory UPDATE DENY Customer NULL
+db_role_inventory DELETE DENY CustomerPhone NULL
+db_role_inventory INSERT DENY CustomerPhone NULL
+db_role_inventory SELECT DENY CustomerPhone NULL
+db_role_inventory UPDATE DENY CustomerPhone NULL
+db_role_inventory DELETE DENY CustomerVehicle NULL
+db_role_inventory INSERT DENY CustomerVehicle NULL
+db_role_inventory SELECT DENY CustomerVehicle NULL
+db_role_inventory UPDATE DENY CustomerVehicle NULL
+db_role_inventory DELETE DENY Delivery NULL
+db_role_inventory INSERT DENY Delivery NULL
+db_role_inventory SELECT DENY Delivery NULL
+db_role_inventory UPDATE DENY Delivery NULL
+db_role_inventory DELETE DENY Employee NULL
+db_role_inventory INSERT DENY Employee NULL
+db_role_inventory SELECT DENY Employee NULL
+db_role_inventory UPDATE DENY Employee NULL
+db_role_inventory DELETE DENY EventOutbox NULL
+db_role_inventory INSERT DENY EventOutbox NULL
+db_role_inventory SELECT DENY EventOutbox NULL
+db_role_inventory UPDATE DENY EventOutbox NULL
+db_role_inventory DELETE DENY FinancialTransaction NULL
+db_role_inventory INSERT DENY FinancialTransaction NULL
+db_role_inventory SELECT DENY FinancialTransaction NULL
+db_role_inventory UPDATE DENY FinancialTransaction NULL
+db_role_inventory EXECUTE DENY fn_DecryptText NULL
+db_role_inventory EXECUTE DENY fn_EncryptText NULL
+db_role_inventory EXECUTE GRANT fn_HashText NULL
+db_role_inventory EXECUTE GRANT fn_LeadScore NULL
+db_role_inventory EXECUTE GRANT fn_MaskCnic NULL
+db_role_inventory EXECUTE GRANT fn_MaskPhone NULL
+db_role_inventory DELETE DENY Inquiry NULL
+db_role_inventory INSERT DENY Inquiry NULL
+db_role_inventory SELECT DENY Inquiry NULL
+db_role_inventory UPDATE DENY Inquiry NULL
+db_role_inventory DELETE DENY InquiryStatusHistory NULL
+db_role_inventory INSERT DENY InquiryStatusHistory NULL
+db_role_inventory SELECT DENY InquiryStatusHistory NULL
+db_role_inventory UPDATE DENY InquiryStatusHistory NULL
+db_role_inventory DELETE DENY InventoryItem NULL
+db_role_inventory INSERT DENY InventoryItem NULL
+db_role_inventory SELECT DENY InventoryItem NULL
+db_role_inventory UPDATE DENY InventoryItem NULL
+db_role_inventory DELETE DENY Invoice NULL
+db_role_inventory INSERT DENY Invoice NULL
+db_role_inventory SELECT DENY Invoice NULL
+db_role_inventory UPDATE DENY Invoice NULL
+db_role_inventory DELETE DENY InvoiceLine NULL
+db_role_inventory INSERT DENY InvoiceLine NULL
+db_role_inventory SELECT DENY InvoiceLine NULL
+db_role_inventory UPDATE DENY InvoiceLine NULL
+db_role_inventory DELETE DENY Make NULL
+db_role_inventory INSERT DENY Make NULL
+db_role_inventory SELECT GRANT Make NULL
+db_role_inventory UPDATE DENY Make NULL
+db_role_inventory DELETE DENY Part NULL
+db_role_inventory INSERT DENY Part NULL
+db_role_inventory SELECT DENY Part NULL
+db_role_inventory UPDATE DENY Part NULL
+db_role_inventory DELETE DENY Payment NULL
+db_role_inventory INSERT DENY Payment NULL
+db_role_inventory SELECT DENY Payment NULL
+db_role_inventory UPDATE DENY Payment NULL
+db_role_inventory DELETE DENY Permission NULL
+db_role_inventory INSERT DENY Permission NULL
+db_role_inventory SELECT GRANT Permission NULL
+db_role_inventory UPDATE DENY Permission NULL
+db_role_inventory DELETE DENY ProcurementOrder NULL
+db_role_inventory INSERT DENY ProcurementOrder NULL
+db_role_inventory SELECT DENY ProcurementOrder NULL
+db_role_inventory UPDATE DENY ProcurementOrder NULL
+db_role_inventory DELETE DENY ProcurementOrderLine NULL
+db_role_inventory INSERT DENY ProcurementOrderLine NULL
+db_role_inventory SELECT DENY ProcurementOrderLine NULL
+db_role_inventory UPDATE DENY ProcurementOrderLine NULL
+db_role_inventory DELETE DENY Role NULL
+db_role_inventory INSERT DENY Role NULL
+db_role_inventory SELECT GRANT Role NULL
+db_role_inventory UPDATE DENY Role NULL
+db_role_inventory DELETE DENY RolePermission NULL
+db_role_inventory INSERT DENY RolePermission NULL
+db_role_inventory SELECT DENY RolePermission NULL
+db_role_inventory UPDATE DENY RolePermission NULL
+db_role_inventory DELETE DENY SalesConsultant NULL
+db_role_inventory INSERT DENY SalesConsultant NULL
+db_role_inventory SELECT DENY SalesConsultant NULL
+db_role_inventory UPDATE DENY SalesConsultant NULL
+db_role_inventory DELETE DENY ServiceBay NULL
+db_role_inventory INSERT DENY ServiceBay NULL
+db_role_inventory SELECT DENY ServiceBay NULL
+db_role_inventory UPDATE DENY ServiceBay NULL
+db_role_inventory DELETE DENY ServiceJob NULL
+db_role_inventory INSERT DENY ServiceJob NULL
+db_role_inventory SELECT DENY ServiceJob NULL
+db_role_inventory UPDATE DENY ServiceJob NULL
+db_role_inventory DELETE DENY ServiceJobPart NULL
+db_role_inventory INSERT DENY ServiceJobPart NULL
+db_role_inventory SELECT DENY ServiceJobPart NULL
+db_role_inventory UPDATE DENY ServiceJobPart NULL
+db_role_inventory DELETE DENY StatusTransition NULL
+db_role_inventory INSERT DENY StatusTransition NULL
+db_role_inventory SELECT GRANT StatusTransition NULL
+db_role_inventory UPDATE DENY StatusTransition NULL
+db_role_inventory DELETE DENY StockMovement NULL
+db_role_inventory INSERT DENY StockMovement NULL
+db_role_inventory SELECT DENY StockMovement NULL
+db_role_inventory UPDATE DENY StockMovement NULL
+db_role_inventory DELETE DENY Supplier NULL
+db_role_inventory INSERT DENY Supplier NULL
+db_role_inventory SELECT DENY Supplier NULL
+db_role_inventory UPDATE DENY Supplier NULL
+db_role_inventory DELETE DENY SystemAlert NULL
+db_role_inventory INSERT DENY SystemAlert NULL
+db_role_inventory SELECT DENY SystemAlert NULL
+db_role_inventory UPDATE DENY SystemAlert NULL
+db_role_inventory DELETE DENY TestDrive NULL
+db_role_inventory INSERT DENY TestDrive NULL
+db_role_inventory SELECT DENY TestDrive NULL
+db_role_inventory UPDATE DENY TestDrive NULL
+db_role_inventory DELETE DENY TradeInValuation NULL
+db_role_inventory INSERT DENY TradeInValuation NULL
+db_role_inventory SELECT DENY TradeInValuation NULL
+db_role_inventory UPDATE DENY TradeInValuation NULL
+db_role_inventory DELETE DENY TransactionLog NULL
+db_role_inventory INSERT DENY TransactionLog NULL
+db_role_inventory SELECT DENY TransactionLog NULL
+db_role_inventory UPDATE DENY TransactionLog NULL
+db_role_inventory DELETE DENY UsedVehicleDetail NULL
+db_role_inventory INSERT DENY UsedVehicleDetail NULL
+db_role_inventory SELECT DENY UsedVehicleDetail NULL
+db_role_inventory UPDATE DENY UsedVehicleDetail NULL
+db_role_inventory DELETE DENY Variant NULL
+db_role_inventory INSERT DENY Variant NULL
+db_role_inventory SELECT GRANT Variant NULL
+db_role_inventory UPDATE DENY Variant NULL
+db_role_inventory DELETE DENY Vehicle NULL
+db_role_inventory INSERT DENY Vehicle NULL
+db_role_inventory SELECT DENY Vehicle NULL
+db_role_inventory UPDATE DENY Vehicle NULL
+db_role_inventory DELETE DENY VehicleModel NULL
+db_role_inventory INSERT DENY VehicleModel NULL
+db_role_inventory SELECT GRANT VehicleModel NULL
+db_role_inventory UPDATE DENY VehicleModel NULL
+db_role_inventory DELETE DENY VehicleStatusHistory NULL
+db_role_inventory INSERT DENY VehicleStatusHistory NULL
+db_role_inventory SELECT DENY VehicleStatusHistory NULL
+db_role_inventory UPDATE DENY VehicleStatusHistory NULL
+db_role_inventory DELETE DENY VehicleTransfer NULL
+db_role_inventory INSERT DENY VehicleTransfer NULL
+db_role_inventory SELECT DENY VehicleTransfer NULL
+db_role_inventory UPDATE DENY VehicleTransfer NULL
+db_role_inventory DELETE DENY Workshop NULL
+db_role_inventory INSERT DENY Workshop NULL
+db_role_inventory SELECT DENY Workshop NULL
+db_role_inventory UPDATE DENY Workshop NULL
+db_role_workshop VIEW DEFINITION DENY NULL NULL
+db_role_workshop DELETE DENY Accessory NULL
+db_role_workshop INSERT DENY Accessory NULL
+db_role_workshop SELECT DENY Accessory NULL
+db_role_workshop UPDATE DENY Accessory NULL
+db_role_workshop DELETE DENY ApprovalAction NULL
+db_role_workshop INSERT DENY ApprovalAction NULL
+db_role_workshop SELECT DENY ApprovalAction NULL
+db_role_workshop UPDATE DENY ApprovalAction NULL
+db_role_workshop DELETE DENY ApprovalPolicy NULL
+db_role_workshop INSERT DENY ApprovalPolicy NULL
+db_role_workshop SELECT DENY ApprovalPolicy NULL
+db_role_workshop UPDATE DENY ApprovalPolicy NULL
+db_role_workshop DELETE DENY ApprovalRequest NULL
+db_role_workshop INSERT DENY ApprovalRequest NULL
+db_role_workshop SELECT DENY ApprovalRequest NULL
+db_role_workshop UPDATE DENY ApprovalRequest NULL
+db_role_workshop DELETE DENY AppUser NULL
+db_role_workshop INSERT DENY AppUser NULL
+db_role_workshop SELECT DENY AppUser NULL
+db_role_workshop UPDATE DENY AppUser NULL
+db_role_workshop DELETE DENY AuditLog NULL
+db_role_workshop INSERT DENY AuditLog NULL
+db_role_workshop SELECT DENY AuditLog NULL
+db_role_workshop UPDATE DENY AuditLog NULL
+db_role_workshop DELETE DENY Booking NULL
+db_role_workshop INSERT DENY Booking NULL
+db_role_workshop SELECT DENY Booking NULL
+db_role_workshop UPDATE DENY Booking NULL
+db_role_workshop DELETE DENY Branch NULL
+db_role_workshop INSERT DENY Branch NULL
+db_role_workshop SELECT DENY Branch NULL
+db_role_workshop UPDATE DENY Branch NULL
+db_role_workshop DELETE DENY BranchBudget NULL
+db_role_workshop INSERT DENY BranchBudget NULL
+db_role_workshop SELECT DENY BranchBudget NULL
+db_role_workshop UPDATE DENY BranchBudget NULL
+db_role_workshop DELETE DENY BranchStock NULL
+db_role_workshop INSERT DENY BranchStock NULL
+db_role_workshop SELECT DENY BranchStock NULL
+db_role_workshop UPDATE DENY BranchStock NULL
+db_role_workshop DELETE DENY ConsultantAssignment NULL
+db_role_workshop INSERT DENY ConsultantAssignment NULL
+db_role_workshop SELECT DENY ConsultantAssignment NULL
+db_role_workshop UPDATE DENY ConsultantAssignment NULL
+db_role_workshop DELETE DENY ConsultantStatusHistory NULL
+db_role_workshop INSERT DENY ConsultantStatusHistory NULL
+db_role_workshop SELECT DENY ConsultantStatusHistory NULL
+db_role_workshop UPDATE DENY ConsultantStatusHistory NULL
+db_role_workshop DELETE DENY Customer NULL
+db_role_workshop INSERT DENY Customer NULL
+db_role_workshop SELECT DENY Customer NULL
+db_role_workshop UPDATE DENY Customer NULL
+db_role_workshop DELETE DENY CustomerPhone NULL
+db_role_workshop INSERT DENY CustomerPhone NULL
+db_role_workshop SELECT DENY CustomerPhone NULL
+db_role_workshop UPDATE DENY CustomerPhone NULL
+db_role_workshop DELETE DENY CustomerVehicle NULL
+db_role_workshop INSERT DENY CustomerVehicle NULL
+db_role_workshop SELECT DENY CustomerVehicle NULL
+db_role_workshop UPDATE DENY CustomerVehicle NULL
+db_role_workshop DELETE DENY Delivery NULL
+db_role_workshop INSERT DENY Delivery NULL
+db_role_workshop SELECT DENY Delivery NULL
+db_role_workshop UPDATE DENY Delivery NULL
+db_role_workshop DELETE DENY Employee NULL
+db_role_workshop INSERT DENY Employee NULL
+db_role_workshop SELECT DENY Employee NULL
+db_role_workshop UPDATE DENY Employee NULL
+db_role_workshop DELETE DENY EventOutbox NULL
+db_role_workshop INSERT DENY EventOutbox NULL
+db_role_workshop SELECT DENY EventOutbox NULL
+db_role_workshop UPDATE DENY EventOutbox NULL
+db_role_workshop DELETE DENY FinancialTransaction NULL
+db_role_workshop INSERT DENY FinancialTransaction NULL
+db_role_workshop SELECT DENY FinancialTransaction NULL
+db_role_workshop UPDATE DENY FinancialTransaction NULL
+db_role_workshop EXECUTE DENY fn_DecryptText NULL
+db_role_workshop EXECUTE DENY fn_EncryptText NULL
+db_role_workshop EXECUTE GRANT fn_HashText NULL
+db_role_workshop EXECUTE GRANT fn_LeadScore NULL
+db_role_workshop EXECUTE GRANT fn_MaskCnic NULL
+db_role_workshop EXECUTE GRANT fn_MaskPhone NULL
+db_role_workshop DELETE DENY Inquiry NULL
+db_role_workshop INSERT DENY Inquiry NULL
+db_role_workshop SELECT DENY Inquiry NULL
+db_role_workshop UPDATE DENY Inquiry NULL
+db_role_workshop DELETE DENY InquiryStatusHistory NULL
+db_role_workshop INSERT DENY InquiryStatusHistory NULL
+db_role_workshop SELECT DENY InquiryStatusHistory NULL
+db_role_workshop UPDATE DENY InquiryStatusHistory NULL
+db_role_workshop DELETE DENY InventoryItem NULL
+db_role_workshop INSERT DENY InventoryItem NULL
+db_role_workshop SELECT DENY InventoryItem NULL
+db_role_workshop UPDATE DENY InventoryItem NULL
+db_role_workshop DELETE DENY Invoice NULL
+db_role_workshop INSERT DENY Invoice NULL
+db_role_workshop SELECT DENY Invoice NULL
+db_role_workshop UPDATE DENY Invoice NULL
+db_role_workshop DELETE DENY InvoiceLine NULL
+db_role_workshop INSERT DENY InvoiceLine NULL
+db_role_workshop SELECT DENY InvoiceLine NULL
+db_role_workshop UPDATE DENY InvoiceLine NULL
+db_role_workshop DELETE DENY Make NULL
+db_role_workshop INSERT DENY Make NULL
+db_role_workshop SELECT GRANT Make NULL
+db_role_workshop UPDATE DENY Make NULL
+db_role_workshop DELETE DENY Part NULL
+db_role_workshop INSERT DENY Part NULL
+db_role_workshop SELECT DENY Part NULL
+db_role_workshop UPDATE DENY Part NULL
+db_role_workshop DELETE DENY Payment NULL
+db_role_workshop INSERT DENY Payment NULL
+db_role_workshop SELECT DENY Payment NULL
+db_role_workshop UPDATE DENY Payment NULL
+db_role_workshop DELETE DENY Permission NULL
+db_role_workshop INSERT DENY Permission NULL
+db_role_workshop SELECT GRANT Permission NULL
+db_role_workshop UPDATE DENY Permission NULL
+db_role_workshop DELETE DENY ProcurementOrder NULL
+db_role_workshop INSERT DENY ProcurementOrder NULL
+db_role_workshop SELECT DENY ProcurementOrder NULL
+db_role_workshop UPDATE DENY ProcurementOrder NULL
+db_role_workshop DELETE DENY ProcurementOrderLine NULL
+db_role_workshop INSERT DENY ProcurementOrderLine NULL
+db_role_workshop SELECT DENY ProcurementOrderLine NULL
+db_role_workshop UPDATE DENY ProcurementOrderLine NULL
+db_role_workshop DELETE DENY Role NULL
+db_role_workshop INSERT DENY Role NULL
+db_role_workshop SELECT GRANT Role NULL
+db_role_workshop UPDATE DENY Role NULL
+db_role_workshop DELETE DENY RolePermission NULL
+db_role_workshop INSERT DENY RolePermission NULL
+db_role_workshop SELECT DENY RolePermission NULL
+db_role_workshop UPDATE DENY RolePermission NULL
+db_role_workshop DELETE DENY SalesConsultant NULL
+db_role_workshop INSERT DENY SalesConsultant NULL
+db_role_workshop SELECT DENY SalesConsultant NULL
+db_role_workshop UPDATE DENY SalesConsultant NULL
+db_role_workshop DELETE DENY ServiceBay NULL
+db_role_workshop INSERT DENY ServiceBay NULL
+db_role_workshop SELECT DENY ServiceBay NULL
+db_role_workshop UPDATE DENY ServiceBay NULL
+db_role_workshop DELETE DENY ServiceJob NULL
+db_role_workshop INSERT DENY ServiceJob NULL
+db_role_workshop SELECT DENY ServiceJob NULL
+db_role_workshop UPDATE DENY ServiceJob NULL
+db_role_workshop DELETE DENY ServiceJobPart NULL
+db_role_workshop INSERT DENY ServiceJobPart NULL
+db_role_workshop SELECT DENY ServiceJobPart NULL
+db_role_workshop UPDATE DENY ServiceJobPart NULL
+db_role_workshop DELETE DENY StatusTransition NULL
+db_role_workshop INSERT DENY StatusTransition NULL
+db_role_workshop SELECT GRANT StatusTransition NULL
+db_role_workshop UPDATE DENY StatusTransition NULL
+db_role_workshop DELETE DENY StockMovement NULL
+db_role_workshop INSERT DENY StockMovement NULL
+db_role_workshop SELECT DENY StockMovement NULL
+db_role_workshop UPDATE DENY StockMovement NULL
+db_role_workshop DELETE DENY Supplier NULL
+db_role_workshop INSERT DENY Supplier NULL
+db_role_workshop SELECT DENY Supplier NULL
+db_role_workshop UPDATE DENY Supplier NULL
+db_role_workshop DELETE DENY SystemAlert NULL
+db_role_workshop INSERT DENY SystemAlert NULL
+db_role_workshop SELECT DENY SystemAlert NULL
+db_role_workshop UPDATE DENY SystemAlert NULL
+db_role_workshop DELETE DENY TestDrive NULL
+db_role_workshop INSERT DENY TestDrive NULL
+db_role_workshop SELECT DENY TestDrive NULL
+db_role_workshop UPDATE DENY TestDrive NULL
+db_role_workshop DELETE DENY TradeInValuation NULL
+db_role_workshop INSERT DENY TradeInValuation NULL
+db_role_workshop SELECT DENY TradeInValuation NULL
+db_role_workshop UPDATE DENY TradeInValuation NULL
+db_role_workshop DELETE DENY TransactionLog NULL
+db_role_workshop INSERT DENY TransactionLog NULL
+db_role_workshop SELECT DENY TransactionLog NULL
+db_role_workshop UPDATE DENY TransactionLog NULL
+db_role_workshop DELETE DENY UsedVehicleDetail NULL
+db_role_workshop INSERT DENY UsedVehicleDetail NULL
+db_role_workshop SELECT DENY UsedVehicleDetail NULL
+db_role_workshop UPDATE DENY UsedVehicleDetail NULL
+db_role_workshop DELETE DENY Variant NULL
+db_role_workshop INSERT DENY Variant NULL
+db_role_workshop SELECT GRANT Variant NULL
+db_role_workshop UPDATE DENY Variant NULL
+db_role_workshop DELETE DENY Vehicle NULL
+db_role_workshop INSERT DENY Vehicle NULL
+db_role_workshop SELECT DENY Vehicle NULL
+db_role_workshop UPDATE DENY Vehicle NULL
+db_role_workshop DELETE DENY VehicleModel NULL
+db_role_workshop INSERT DENY VehicleModel NULL
+db_role_workshop SELECT GRANT VehicleModel NULL
+db_role_workshop UPDATE DENY VehicleModel NULL
+db_role_workshop DELETE DENY VehicleStatusHistory NULL
+db_role_workshop INSERT DENY VehicleStatusHistory NULL
+db_role_workshop SELECT DENY VehicleStatusHistory NULL
+db_role_workshop UPDATE DENY VehicleStatusHistory NULL
+db_role_workshop DELETE DENY VehicleTransfer NULL
+db_role_workshop INSERT DENY VehicleTransfer NULL
+db_role_workshop SELECT DENY VehicleTransfer NULL
+db_role_workshop UPDATE DENY VehicleTransfer NULL
+db_role_workshop DELETE DENY Workshop NULL
+db_role_workshop INSERT DENY Workshop NULL
+db_role_workshop SELECT DENY Workshop NULL
+db_role_workshop UPDATE DENY Workshop NULL
+Changed database context to 'ScmsDB'.
+tested_user
+-----------
+test_admin
+name
+----
+Honda
+result actual_error
+------ ------------
+PASS: confidential cost denied 229
+result actual_error
+------ ------------
+PASS: direct catalogue write denied 229
+result actual_error
+------ ------------
+PASS: direct decryption denied 229
+permitted_masking
+-----------------
+*******4567
+tested_user
+-----------
+test_consultant
+name
+----
+Honda
+result actual_error
+------ ------------
+PASS: confidential cost denied 229
+result actual_error
+------ ------------
+PASS: direct catalogue write denied 229
+result actual_error
+------ ------------
+PASS: direct decryption denied 229
+permitted_masking
+-----------------
+*******4567
+tested_user
+-----------
+test_workshop
+name
+----
+Honda
+result actual_error
+------ ------------
+PASS: confidential cost denied 229
+result actual_error
+------ ------------
+PASS: direct catalogue write denied 229
+result actual_error
+------ ------------
+PASS: direct decryption denied 229
+permitted_masking
+-----------------
+*******4567
+tested_user
+-----------
+test_inventory
+name
+----
+Honda
+result actual_error
+------ ------------
+PASS: confidential cost denied 229
+result actual_error
+------ ------------
+PASS: direct catalogue write denied 229
+result actual_error
+------ ------------
+PASS: direct decryption denied 229
+permitted_masking
+-----------------
+*******4567
+tested_user
+-----------
+test_finance
+name
+----
+Honda
+result actual_error
+------ ------------
+PASS: confidential cost denied 229
+result actual_error
+------ ------------
+PASS: direct catalogue write denied 229
+result actual_error
+------ ------------
+PASS: direct decryption denied 229
+permitted_masking
+-----------------
+*******4567
+Changed database context to 'ScmsDB'.
+encryption_roundtrip ciphertext_bytes masked_cnic masked_phone
+-------------------- ---------------- ----------- ------------
+PASS 84 *****-*******-1 *******4567
+normalized_hash_equality invalid_input_masking null_inputs closed_key_returns_null lead_score_examples_and_time_boundaries
+------------------------ --------------------- ----------- ----------------------- ---------------------------------------
+PASS PASS PASS PASS PASS

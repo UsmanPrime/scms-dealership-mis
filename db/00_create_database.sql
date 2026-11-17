@@ -1,22 +1,13 @@
 USE master;
 GO
 
-DECLARE @recreate bit = 0;
-
-IF @recreate = 1 AND DB_ID(N'ScmsDB') IS NOT NULL
-BEGIN
-    ALTER DATABASE ScmsDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-    DROP DATABASE ScmsDB;
-    PRINT 'ScmsDB dropped.';
-END;
-
 IF DB_ID(N'ScmsDB') IS NULL
 BEGIN
-    CREATE DATABASE ScmsDB;
+    CREATE DATABASE ScmsDB COLLATE SQL_Latin1_General_CP1_CI_AS;
     PRINT 'ScmsDB created.';
 END
 ELSE
-    PRINT 'ScmsDB already exists. Set @recreate = 1 to drop and recreate it.';
+    PRINT 'ScmsDB already exists. Existing records are preserved.';
 GO
 
 -- The isolation choice is discussed and demonstrated in the transactions phase (05_Transactions).

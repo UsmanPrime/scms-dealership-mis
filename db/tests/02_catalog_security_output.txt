@@ -1,0 +1,134 @@
+Changed database context to 'ScmsDB'.
+server_name edition version original_login database_name
+----------- ------- ------- -------------- -------------
+Usman-Pc\SCMS2022 Developer Edition (64-bit) 16.0.1000.6 MicrosoftAccount\uarmy285@gmail.com ScmsDB
+tables
+------
+50
+columns
+-------
+472
+primary_keys
+------------
+50
+foreign_keys
+------------
+117
+checks
+------
+202
+defaults
+--------
+101
+name filter_definition
+---- -----------------
+UX_ApprovalRequest_ActiveBooking ([booking_id] IS NOT NULL AND ([status] IN ('Pending', 'Approved')))
+UX_ApprovalRequest_procurement_order_id ([procurement_order_id] IS NOT NULL)
+UX_ApprovalRequest_transfer_id ([transfer_id] IS NOT NULL)
+UX_Booking_ActiveVehicle ([status] IN ('Pending', 'Confirmed'))
+UX_Booking_trade_in_valuation_id ([trade_in_valuation_id] IS NOT NULL)
+UX_Branch_manager_employee_id ([manager_employee_id] IS NOT NULL)
+UX_ConsultantAssignment_OpenInquiry ([ended_at] IS NULL)
+UX_Customer_cnic_hash ([cnic_hash] IS NOT NULL)
+UX_CustomerPhone_Primary ([is_primary]=(1))
+UX_CustomerVehicle_registration_no ([registration_no] IS NOT NULL)
+UX_CustomerVehicle_vehicle_id ([vehicle_id] IS NOT NULL)
+UX_FinancialTransaction_payment_id ([payment_id] IS NOT NULL)
+UX_FinancialTransaction_reverses_txn_id ([reverses_txn_id] IS NOT NULL)
+UX_FinancialTransaction_transfer_id ([transfer_id] IS NOT NULL)
+UX_Invoice_booking_id ([booking_id] IS NOT NULL)
+UX_Invoice_service_job_id ([service_job_id] IS NOT NULL)
+UX_Payment_approval_request_id ([approval_request_id] IS NOT NULL)
+UX_ServiceJob_ActiveBay ([bay_no] IS NOT NULL AND ([status] IN ('InProgress', 'WaitingParts')))
+UX_ServiceJob_inquiry_id ([inquiry_id] IS NOT NULL)
+UX_Supplier_ntn ([ntn] IS NOT NULL)
+UX_SystemAlert_LowStock ([alert_type]='LowStock' AND [acknowledged_at] IS NULL)
+UX_SystemAlert_LowVehicleStock ([alert_type]='LowVehicleStock' AND [acknowledged_at] IS NULL)
+UX_TradeInValuation_resulting_vehicle_id ([resulting_vehicle_id] IS NOT NULL)
+UX_Workshop_manager_employee_id ([manager_employee_id] IS NOT NULL)
+permissions
+-----------
+102
+role_name grants
+--------- ------
+Administrator 102
+SalesConsultant 32
+WorkshopManager 25
+InventoryManager 37
+FinanceOfficer 38
+name algorithm_desc key_length
+---- -------------- ----------
+##MS_DatabaseMasterKey## AES_256 256
+SymKeyScms AES_256 256
+name subject
+---- -------
+CertScms SCMS development data protection
+name type_desc
+---- ---------
+db_role_admin DATABASE_ROLE
+test_admin SQL_USER
+db_role_consultant DATABASE_ROLE
+test_consultant SQL_USER
+db_role_workshop DATABASE_ROLE
+test_workshop SQL_USER
+db_role_inventory DATABASE_ROLE
+test_inventory SQL_USER
+db_role_finance DATABASE_ROLE
+test_finance SQL_USER
+difference role_name code
+---------- --------- ----
+difference role_name code
+---------- --------- ----
+encryption_roundtrip hash_equality ciphertext_differs
+-------------------- ------------- ------------------
+PASS PASS PASS
+test_user allowed_catalogue_read forbidden_customer_read forbidden_cost_read
+--------- ---------------------- ----------------------- -------------------
+test_admin 1 0 0
+name
+----
+Honda
+Allowed catalogue SELECT succeeded
+denied_error denied_message
+------------ --------------
+229 The SELECT permission was denied on the object 'Customer', database 'ScmsDB', schema 'dbo'.
+test_user allowed_catalogue_read forbidden_customer_read forbidden_cost_read
+--------- ---------------------- ----------------------- -------------------
+test_consultant 1 0 0
+name
+----
+Honda
+Allowed catalogue SELECT succeeded
+denied_error denied_message
+------------ --------------
+229 The SELECT permission was denied on the object 'Customer', database 'ScmsDB', schema 'dbo'.
+test_user allowed_catalogue_read forbidden_customer_read forbidden_cost_read
+--------- ---------------------- ----------------------- -------------------
+test_workshop 1 0 0
+name
+----
+Honda
+Allowed catalogue SELECT succeeded
+denied_error denied_message
+------------ --------------
+229 The SELECT permission was denied on the object 'Customer', database 'ScmsDB', schema 'dbo'.
+test_user allowed_catalogue_read forbidden_customer_read forbidden_cost_read
+--------- ---------------------- ----------------------- -------------------
+test_inventory 1 0 0
+name
+----
+Honda
+Allowed catalogue SELECT succeeded
+denied_error denied_message
+------------ --------------
+229 The SELECT permission was denied on the object 'Customer', database 'ScmsDB', schema 'dbo'.
+test_user allowed_catalogue_read forbidden_customer_read forbidden_cost_read
+--------- ---------------------- ----------------------- -------------------
+test_finance 1 0 0
+name
+----
+Honda
+Allowed catalogue SELECT succeeded
+denied_error denied_message
+------------ --------------
+229 The SELECT permission was denied on the object 'Customer', database 'ScmsDB', schema 'dbo'.

@@ -1,0 +1,5 @@
+server_name edition product_version major_version instance_name login_name current_database
+----------- ------- --------------- ------------- ------------- ---------- ----------------
+Usman-Pc\SCMS2022 Developer Edition (64-bit) 16.0.1000.6 16 SCMS2022 MicrosoftAccount\uarmy285@gmail.com master
+
+(1 rows affected)

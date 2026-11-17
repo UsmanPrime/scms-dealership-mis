@@ -1,0 +1,91 @@
+Changed database context to 'ScmsDB'.
+tested_user
+-----------
+test_admin
+name
+----
+Honda
+result actual_error
+------ ------------
+PASS: confidential cost denied 229
+result actual_error
+------ ------------
+PASS: direct catalogue write denied 229
+result actual_error
+------ ------------
+PASS: direct decryption denied 229
+permitted_masking
+-----------------
+*******4567
+tested_user
+-----------
+test_consultant
+name
+----
+Honda
+result actual_error
+------ ------------
+PASS: confidential cost denied 229
+result actual_error
+------ ------------
+PASS: direct catalogue write denied 229
+result actual_error
+------ ------------
+PASS: direct decryption denied 229
+permitted_masking
+-----------------
+*******4567
+tested_user
+-----------
+test_workshop
+name
+----
+Honda
+result actual_error
+------ ------------
+PASS: confidential cost denied 229
+result actual_error
+------ ------------
+PASS: direct catalogue write denied 229
+result actual_error
+------ ------------
+PASS: direct decryption denied 229
+permitted_masking
+-----------------
+*******4567
+tested_user
+-----------
+test_inventory
+name
+----
+Honda
+result actual_error
+------ ------------
+PASS: confidential cost denied 229
+result actual_error
+------ ------------
+PASS: direct catalogue write denied 229
+result actual_error
+------ ------------
+PASS: direct decryption denied 229
+permitted_masking
+-----------------
+*******4567
+tested_user
+-----------
+test_finance
+name
+----
+Honda
+result actual_error
+------ ------------
+PASS: confidential cost denied 229
+result actual_error
+------ ------------
+PASS: direct catalogue write denied 229
+result actual_error
+------ ------------
+PASS: direct decryption denied 229
+permitted_masking
+-----------------
+*******4567
