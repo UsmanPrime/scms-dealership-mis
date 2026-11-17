@@ -1,0 +1,136 @@
+{
+  "tables": 50,
+  "columns": 472,
+  "fk_constraints": 117,
+  "component_arrows": 118,
+  "pages": [
+    {
+      "page": 1,
+      "title": "Organisation and Security",
+      "width": 2630.0,
+      "height": 2480.0,
+      "relations": 8,
+      "crossings": 0
+    },
+    {
+      "page": 2,
+      "title": "Sales and CRM",
+      "width": 3894.0,
+      "height": 2760.0,
+      "relations": 9,
+      "crossings": 0
+    },
+    {
+      "page": 3,
+      "title": "Vehicles and Inventory",
+      "width": 3350.0,
+      "height": 4720.0,
+      "relations": 16,
+      "crossings": 0
+    },
+    {
+      "page": 4,
+      "title": "Workshop",
+      "width": 4330.0,
+      "height": 1640.0,
+      "relations": 5,
+      "crossings": 0
+    },
+    {
+      "page": 5,
+      "title": "Finance, Approvals and Audit",
+      "width": 2994.0,
+      "height": 3600.0,
+      "relations": 12,
+      "crossings": 0
+    }
+  ],
+  "normalization": [
+    {
+      "example": "Customer",
+      "candidate_keys": [
+        [
+          "C",
+          "P"
+        ],
+        [
+          "H",
+          "P"
+        ]
+      ],
+      "sample_fds": "PASS",
+      "sample_rejoin": "PASS",
+      "dependency_preservation": "PASS"
+    },
+    {
+      "example": "Inquiry",
+      "candidate_keys": [
+        [
+          "A"
+        ],
+        [
+          "I",
+          "E",
+          "Time"
+        ]
+      ],
+      "sample_fds": "PASS",
+      "sample_rejoin": "PASS",
+      "dependency_preservation": "PASS"
+    },
+    {
+      "example": "Vehicle",
+      "candidate_keys": [
+        [
+          "V"
+        ],
+        [
+          "Chassis"
+        ]
+      ],
+      "sample_fds": "PASS",
+      "sample_rejoin": "PASS",
+      "dependency_preservation": "PASS"
+    },
+    {
+      "example": "Payment",
+      "candidate_keys": [
+        [
+          "P"
+        ],
+        [
+          "Receipt"
+        ]
+      ],
+      "sample_fds": "PASS",
+      "sample_rejoin": "PASS",
+      "dependency_preservation": "PASS"
+    },
+    {
+      "example": "Workshop",
+      "candidate_keys": [
+        [
+          "J",
+          "T"
+        ]
+      ],
+      "sample_fds": "PASS",
+      "sample_rejoin": "PASS",
+      "dependency_preservation": "PASS"
+    },
+    {
+      "example": "Stock",
+      "candidate_keys": [
+        [
+          "B",
+          "T"
+        ]
+      ],
+      "sample_fds": "PASS",
+      "sample_rejoin": "PASS",
+      "dependency_preservation": "PASS"
+    }
+  ],
+  "teaching_example": "3NF not BCNF; lossless BCNF split loses SC -> T",
+  "result": "PASS"
+}

@@ -38,14 +38,9 @@ We checked all 19 remaining declared 1:1 relationships, including three speciali
 
 All reviewed declarations pass the automated model audit. R03 is no longer a 1:1 relationship and is checked separately to reject an accidental return to UNIQUE on AppUser.employee_id.
 
-## Remaining unrelated review notes
+## Earlier review notes resolved in Phase 2b
 
-We left these earlier notes open because the correction task does not authorize changing them:
-
-| Model location | Issue for a later task |
-|---|---|
-| E06 Permission and section 7 | Permission.crud_type stores one CHAR value, while manage permission codes carry several CRUD letters in the matrix. Define their interpretation before seeding. |
-| BR43 and E36 InvoiceLine | The general rule says money is never negative, while Discount and TradeInCredit lines deliberately have negative unit prices. Qualify the broad wording when that area is revised. |
+The final Phase 2b correction resolved the two notes retained by this earlier review. Permission.crud_type still stores one CHAR value, while section 7 now expands compound manage actions into exact atomic permissions. The seed manifest preserves each role's former CRUD subset and scope. BR43 now respects negative discount/credit invoice lines and adjustment movements. The complete constraint audit separates same-row checks, NULL guards, keys, cross-row enforcement and validation before encryption. See phase2b_validation.md, authorization_scopes.md and constraint_audit.md. This section records later resolution without changing the Phase 2a diagrams or its original validation evidence.
 
 ## Confirmed later-prompt mismatches
 

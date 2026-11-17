@@ -6,12 +6,12 @@ Both of us must explain every object in the viva, so prefer simple solutions we 
 
 ## Where we are
 
-Current phase: 2b (Mapping, relational schema, normalization)
+Current phase: 2b implementation complete, awaiting review before Push 3. Next: 3 (DDL, not started).
 
 - [x] 0 Repository skeleton and CLAUDE.md
 - [x] 1 Conceptual model and data dictionary
 - [x] 2a ERD in draw.io
-- [ ] 2b Mapping, relational schema, normalization
+- [x] 2b Mapping, relational schema, normalization
 - [ ] 3 DDL
 - [ ] 4 Data generation (DML)
 - [ ] 5 Queries

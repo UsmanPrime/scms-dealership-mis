@@ -34,6 +34,8 @@ We started from the 47 items in PLAN.md B3. These are the changes, each with its
 | C13 | No separate `ApprovalAction` history trigger | ApprovalAction is itself the history. Procedures write one row per decision. |
 | C14 | Added `TradeInValuation.resulting_vehicle_id` | An accepted trade in becomes stock, and we need to trace the car back to its valuation. |
 
+We corrected 7 monetary declarations from DECIMAL(12,2) to DECIMAL(14,2) in Phase 2b to match the money convention and current task. This widens capacity without changing scale or business rules. GRANTS.granted_at maps to DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(), consistent with our UTC timestamp convention. No column or relationship was added.
+
 ### Core and supporting entities
 
 Core entities appear on the ERD overview page (page 1). Supporting entities appear only on their subject area page, so the overview stays readable.
@@ -244,7 +246,7 @@ Natural keys: employee_no, cnic_hash. Surrogate: employee_id INT IDENTITY, becau
 | job_title | simple, defining attribute of the specialization | VARCHAR(20) | N | | IN ('SalesConsultant','WorkshopManager','InventoryManager','FinanceOfficer','BranchManager','Administrator','Technician','ServiceAdvisor') | none |
 | branch_id | FK (WORKS_AT) | INT | N | | | none |
 | hire_date | simple | DATE | N | | hire_date >= '2000-01-01' | none |
-| monthly_salary | simple | DECIMAL(12,2) | Y | | >= 0 | masked (Admin and Finance only) |
+| monthly_salary | simple | DECIMAL(14,2) | Y | | >= 0 | masked (Admin and Finance only) |
 | is_active | simple | BIT | N | 1 | | none |
 | years_of_service | derived | | | | from hire_date | none |
 
@@ -671,7 +673,7 @@ Surrogate: transfer_id INT IDENTITY. The requester is reached through the approv
 | dispatched_at | simple | DATETIME2(3) | Y | | >= requested_at | none |
 | received_at | simple | DATETIME2(3) | Y | | >= dispatched_at | none |
 | carrier | simple | VARCHAR(60) | Y | | | none |
-| transport_cost | simple | DECIMAL(12,2) | N | 0 | >= 0 | none |
+| transport_cost | simple | DECIMAL(14,2) | N | 0 | >= 0 | none |
 | transit_hours | derived | | | | received_at minus dispatched_at | none |
 
 #### E23 InventoryItem (core, superclass)
@@ -688,8 +690,8 @@ Natural key: sku. Surrogate: item_id INT IDENTITY.
 | name | simple | NVARCHAR(100) | N | | | none |
 | item_type | simple, defining attribute | VARCHAR(9) | N | | IN ('Part','Accessory') | none |
 | unit_of_measure | simple | VARCHAR(6) | N | 'Piece' | IN ('Piece','Set','Pair','Litre') | none |
-| unit_cost | simple | DECIMAL(12,2) | N | | > 0 | masked (column DENY for consultants) |
-| unit_price | simple | DECIMAL(12,2) | N | | > 0 | none |
+| unit_cost | simple | DECIMAL(14,2) | N | | > 0 | masked (column DENY for consultants) |
+| unit_price | simple | DECIMAL(14,2) | N | | > 0 | none |
 | default_reorder_level | simple | INT | N | 5 | >= 0 | none |
 | is_popular | simple | BIT | N | 0 | | none |
 | supplier_id | FK (SUPPLIES) | INT | Y | | | none |
@@ -749,7 +751,7 @@ Surrogate: movement_id BIGINT IDENTITY.
 | branch_id | FK (MOVEMENT_AT) | INT | N | | | none |
 | movement_type | simple | VARCHAR(11) | N | | IN ('Purchase','Issue','Return','Sale','TransferOut','TransferIn','Adjustment','Reserve','Release') | none |
 | quantity | simple | INT | N | | quantity <> 0 AND (quantity > 0 OR movement_type = 'Adjustment') | none |
-| unit_cost | simple | DECIMAL(12,2) | Y | | >= 0 | masked |
+| unit_cost | simple | DECIMAL(14,2) | Y | | >= 0 | masked |
 | moved_at | simple | DATETIME2(3) | N | SYSUTCDATETIME() | | none |
 | service_job_id | FK (CONSUMED_BY) | INT | Y | | NOT NULL when movement_type IN ('Issue','Return') | none |
 | procurement_order_id | FK (RECEIVED_UNDER) | INT | Y | | NOT NULL when movement_type = 'Purchase' | none |
@@ -924,7 +926,7 @@ Natural key: job_no. Surrogate: service_job_id INT IDENTITY (80,000 rows in test
 | closed_at | simple | DATETIME2(3) | Y | | >= completed_at | none |
 | escalation_level | simple | TINYINT | N | 0 | BETWEEN 0 AND 3 | none |
 | escalated_at | simple | DATETIME2(3) | Y | | NOT NULL when escalation_level > 0 | none |
-| labour_charge | simple | DECIMAL(12,2) | N | 0 | >= 0 | none |
+| labour_charge | simple | DECIMAL(14,2) | N | 0 | >= 0 | none |
 | is_warranty | derived | | | | job_type = 'Warranty' | none |
 | is_overdue | derived | | | | now > promised_at AND status IN ('Queued','InProgress','WaitingParts') | none |
 | turnaround_hours | derived | | | | completed_at minus opened_at | none |
@@ -935,9 +937,9 @@ USES (ServiceJob to Part, M:N) attributes, built as the ServiceJobPart table in 
 |---|---|---|---|---|---|---|
 | service_job_id, item_id | key of the relationship | INT, INT | N | | | none |
 | qty_issued | relationship attribute | INT | N | | > 0 | none |
-| qty_consumed | relationship attribute | INT | N | 0 | qty_consumed + qty_returned <= qty_issued | none |
+| qty_consumed | relationship attribute | INT | N | 0 | qty_consumed >= 0 AND qty_consumed + qty_returned <= qty_issued | none |
 | qty_returned | relationship attribute | INT | N | 0 | >= 0 | none |
-| unit_price | relationship attribute | DECIMAL(12,2) | N | | >= 0 | none |
+| unit_price | relationship attribute | DECIMAL(14,2) | N | | >= 0 | none |
 | is_warranty_claim | relationship attribute | BIT | N | 0 | | none |
 | issued_at | relationship attribute | DATETIME2(3) | N | SYSUTCDATETIME() | | none |
 | issued_by_user_id | relationship attribute, FK | INT | Y | | | none |
@@ -1711,98 +1713,122 @@ Why: views give the abstraction the rubric asks for, and DENY makes sure a role 
 
 ### Simple row rules
 
-**BR43 Row level sanity checks.** Dates follow their order (ended_at >= started_at, received_at >= dispatched_at and similar), money is never negative, a transfer's two branches differ, an invoice has exactly one source, and conditional columns are present exactly when their type needs them. Every such rule is listed in the CHECK column of Section 3.
-Enforced: CHECK constraints.
-Why: all of them look only at one row, so the cheapest and safest layer is the table itself.
+**BR43 Row level sanity checks.** Amounts and quantities follow their field-specific signs and bounds. InvoiceLine.unit_price is negative for Discount and TradeInCredit, and StockMovement.quantity may be negative for Adjustment. Refund Payment.amount remains positive. Dates follow their order with explicit NULL guards, transfer branches differ, exclusive invoice/procurement sources are enforced, and conditional values use the stated when, only when or exactly when semantics.
+Enforced: NOT NULL and same-row CHECK constraints only for row-local facts. UNIQUE, filtered unique indexes and FKs enforce keys and references separately. Cross-row sums, status transitions, approval authority, source meaning, specialization membership and encrypted-input correctness need the procedures/triggers in BR01 to BR42, not cross-table CHECK expressions.
+Why: SQL Server CHECK accepts UNKNOWN as well as TRUE. Conditional presence and chronology therefore need explicit IS NULL/IS NOT NULL arms. Optional values may remain NULL only where intended. The complete inventory, NULL-safe predicate specifications and deferred enforcement stages are in docs/design/constraint_audit.md. Every nonempty physical dictionary condition is classified there. Treat descriptive CHECK-column text as a business specification, not automatically as executable T-SQL.
 
 ## 7. Roles and permissions
 
-Each AppUser has exactly one Employee and one Role (OQ2). An Employee may have zero or many AppUser accounts, so the same person can use separate accounts for different roles. Each Role maps to one SQL Server database role (db_role_admin, db_role_consultant, db_role_workshop, db_role_inventory, db_role_finance) with GRANT and DENY, and to a set of Permission rows that the backend and the procedures check. A mark in a cell means the role holds that permission. The letter is the kind of operation (C create, R read, U update, D delete). A scope note limits it: "own" means rows the user is assigned to or created, "branch" means rows of the user's own branch, "masked" means read through a view that masks sensitive columns.
+Each AppUser has exactly one Employee and one Role (OQ2). An Employee may have zero or many AppUser accounts, so the same person can use separate accounts for different roles. Each Role maps to one SQL Server database role (db_role_admin, db_role_consultant, db_role_workshop, db_role_inventory, db_role_finance) with GRANT and DENY, and to a set of Permission rows that the backend and the procedures check. A nonempty role cell grants that atomic action under the written scope. The separate CRUD column classifies C create, R read, U update or D delete. A scope note limits it. The own predicate is defined per resource in authorization_scopes.md; it is never inferred from a client-supplied owner. Branch means the context employee's branch. Masked means the approved view hides the listed sensitive columns.
 
-| Permission | Administrator | Sales Consultant | Workshop Manager | Inventory Manager | Finance Officer |
-|---|---|---|---|---|---|
-| branch.manage | C R U D | | | | |
-| employee.manage | C R U D | | | | |
-| employee.salary.read | R | | | | R |
-| consultant.limits.update | U | | | | |
-| user.manage | C R U D | | | | |
-| role.manage | C R U D | | | | |
-| customer.create | C | C | C | | |
-| customer.read | R | R masked | R masked | | R masked |
-| customer.update | U | U own | U own | | |
-| customer.pii.read | R | R own open leads, phone only | R own open jobs, phone only | | R |
-| inquiry.create | C | C | C (service) | | |
-| inquiry.read | R | R own and unassigned at branch | R service, branch | | |
-| inquiry.update | U | U own | U service, branch | | |
-| inquiry.assign | U | | | | |
-| inquiry.delete | D | | | | |
-| testdrive.create | C | C | | | |
-| testdrive.read | R | R own | | | |
-| testdrive.update | U | U own | | | |
-| tradein.create | C | C | | | |
-| tradein.read | R | R own | | R branch | R |
-| tradein.internal_value.read | R | | | R | R |
-| booking.create | C | C | | | |
-| booking.read | R | R own | | R branch | R |
-| booking.update | U | U own, Pending only | | | |
-| booking.cancel | U | U own, unpaid only | | | U |
-| delivery.create | C | C own | | | |
-| catalogue.manage | C R U D | | | C R U | |
-| catalogue.read | R | R | R | R | R |
-| vehicle.create | C | | | C | |
-| vehicle.read | R | R masked | R | R | R |
-| vehicle.update | U | | | U | |
-| vehicle.cost.read | R | | | R | R |
-| vehicle.transfer.request | C | C own bookings | | C | |
-| vehicle.transfer.dispatch | U | | | U branch | |
-| vehicle.transfer.receive | U | | | U branch | |
-| item.manage | C R U D | | | C R U | |
-| item.read | R | R masked | R masked | R | R |
-| item.cost.read | R | | | R | R |
-| stock.read | R | R | R | R | R |
-| stock.adjust | C | | | C branch | |
-| stock.transfer | C | | | C | |
-| supplier.manage | C R U D | | | C R U | R |
-| procurement.create | C | | | C | |
-| procurement.read | R | | | R | R |
-| procurement.receive | U | | | U branch | |
-| workshop.read | R | | R | R | |
-| workshop.bay.update | U | | U branch | | |
-| servicejob.create | C | | C | | |
-| servicejob.read | R | | R branch | | R |
-| servicejob.update | U | | U branch | | |
-| servicejob.issue_part | C | | C branch | | |
-| servicejob.escalate | U | | U branch | | |
-| invoice.create | C | | | | C |
-| invoice.read | R | R own bookings | R service, branch | | R |
-| invoice.void | U | | | | U |
-| payment.create | C | | | | C |
-| payment.read | R | R own bookings, masked | | | R |
-| payment.lease_ref.read | R | | | | R |
-| ledger.read | R | | | | R |
-| ledger.reverse | C | | | | C |
-| expense.create | C | | | | C |
-| budget.manage | C U | | | | |
-| budget.read | R | | R branch | R branch | R |
-| approval.request.discount | C | C own bookings | | | |
-| approval.request.transfer | C | C own bookings | | C | |
-| approval.request.refund | C | C own bookings | | | C |
-| approval.request.procurement | C | | | C | |
-| approval.read | R | R own | R own | R own and transfer, procurement | R |
-| approval.cancel | U | U own | U own | U own | U own |
-| approval.decide.discount | U | | | | |
-| approval.decide.transfer | U | | | U | |
-| approval.decide.refund | U | | | | U |
-| approval.decide.procurement | U | | | | U |
-| alert.read | R | R lead alerts, branch | R job alerts, branch | R stock alerts | R budget alerts |
-| alert.acknowledge | U | U lead alerts | U job alerts | U stock alerts | U budget alerts |
-| report.sales | R | R own | | | R |
-| report.inventory | R | | | R | R |
-| report.workshop | R | | R | | |
-| report.finance | R | | | | R |
-| report.approvals | R | | | R | R |
-| audit.read | R | | | | R financial tables only |
-| translog.read | R | | | | |
+The following table is the exact atomic seed catalogue. CRUD is one classification per Permission row. Each role cell is its permitted scope; an empty cell means no grant. The word all removes only the row-scope restriction for that action, not column masking, business rules or approval policy. Compound manage codes are retired and must not be checked as aliases or wildcards. Create/read/update/delete actions are distinct. Domain names stay meaningful: booking.cancel, invoice.void, dispatch/receive, approval decisions and escalation classify as U; stock.adjust, stock.transfer, ledger.reverse and approval requests classify as C because they append business records. report actions classify as R. A compound procedure must authorize each protected business action it performs. CRUD classification never grants direct base-table DML.
+
+Machine-readable, code-sorted Permission and RolePermission seed definitions are in docs/design/permission_seed_manifest.json. RolePermission still has only its existing key pair and granted_at. Scopes are runtime policy, not new RolePermission columns. All exact scopes and implementation predicates are described in docs/design/authorization_scopes.md.
+
+| Permission | CRUD | Administrator | Sales Consultant | Workshop Manager | Inventory Manager | Finance Officer |
+|---|---|---|---|---|---|---|
+| alert.acknowledge | U | all | lead alerts | job alerts | stock alerts | budget alerts |
+| alert.read | R | all | lead alerts, branch | job alerts, branch | stock alerts | budget alerts |
+| approval.cancel | U | all | own | own | own | own |
+| approval.decide.discount | U | all |  |  |  |  |
+| approval.decide.procurement | U | all |  |  |  | all |
+| approval.decide.refund | U | all |  |  |  | all |
+| approval.decide.transfer | U | all |  |  | all |  |
+| approval.read | R | all | own | own | own and transfer, procurement | all |
+| approval.request.discount | C | all | own bookings |  |  |  |
+| approval.request.procurement | C | all |  |  | all |  |
+| approval.request.refund | C | all | own bookings |  |  | all |
+| approval.request.transfer | C | all | own bookings |  | all |  |
+| audit.read | R | all |  |  |  | financial tables only |
+| booking.cancel | U | all | own, unpaid only |  |  | all |
+| booking.create | C | all | all |  |  |  |
+| booking.read | R | all | own |  | branch | all |
+| booking.update | U | all | own, Pending only |  |  |  |
+| branch.create | C | all |  |  |  |  |
+| branch.delete | D | all |  |  |  |  |
+| branch.read | R | all |  |  |  |  |
+| branch.update | U | all |  |  |  |  |
+| budget.create | C | all |  |  |  |  |
+| budget.read | R | all |  | branch | branch | all |
+| budget.update | U | all |  |  |  |  |
+| catalogue.create | C | all |  |  | all |  |
+| catalogue.delete | D | all |  |  |  |  |
+| catalogue.read | R | all | all | all | all | all |
+| catalogue.update | U | all |  |  | all |  |
+| consultant.limits.update | U | all |  |  |  |  |
+| customer.create | C | all | all | all |  |  |
+| customer.pii.read | R | all | own open leads, phone only | own open jobs, phone only |  | all |
+| customer.read | R | all | masked | masked |  | masked |
+| customer.update | U | all | own | own |  |  |
+| delivery.create | C | all | own |  |  |  |
+| employee.create | C | all |  |  |  |  |
+| employee.delete | D | all |  |  |  |  |
+| employee.read | R | all |  |  |  |  |
+| employee.salary.read | R | all |  |  |  | all |
+| employee.update | U | all |  |  |  |  |
+| expense.create | C | all |  |  |  | all |
+| inquiry.assign | U | all |  |  |  |  |
+| inquiry.create | C | all | all | service |  |  |
+| inquiry.delete | D | all |  |  |  |  |
+| inquiry.read | R | all | own and unassigned at branch | service, branch |  |  |
+| inquiry.update | U | all | own | service, branch |  |  |
+| invoice.create | C | all |  |  |  | all |
+| invoice.read | R | all | own bookings | service, branch |  | all |
+| invoice.void | U | all |  |  |  | all |
+| item.cost.read | R | all |  |  | all | all |
+| item.create | C | all |  |  | all |  |
+| item.delete | D | all |  |  |  |  |
+| item.read | R | all | masked | masked | all | all |
+| item.update | U | all |  |  | all |  |
+| ledger.read | R | all |  |  |  | all |
+| ledger.reverse | C | all |  |  |  | all |
+| payment.create | C | all |  |  |  | all |
+| payment.lease_ref.read | R | all |  |  |  | all |
+| payment.read | R | all | own bookings, masked |  |  | all |
+| procurement.create | C | all |  |  | all |  |
+| procurement.read | R | all |  |  | all | all |
+| procurement.receive | U | all |  |  | branch |  |
+| report.approvals | R | all |  |  | all | all |
+| report.finance | R | all |  |  |  | all |
+| report.inventory | R | all |  |  | all | all |
+| report.sales | R | all | own |  |  | all |
+| report.workshop | R | all |  | all |  |  |
+| role.create | C | all |  |  |  |  |
+| role.delete | D | all |  |  |  |  |
+| role.read | R | all |  |  |  |  |
+| role.update | U | all |  |  |  |  |
+| servicejob.create | C | all |  | all |  |  |
+| servicejob.escalate | U | all |  | branch |  |  |
+| servicejob.issue_part | C | all |  | branch |  |  |
+| servicejob.read | R | all |  | branch |  | all |
+| servicejob.update | U | all |  | branch |  |  |
+| stock.adjust | C | all |  |  | branch |  |
+| stock.read | R | all | all | all | all | all |
+| stock.transfer | C | all |  |  | all |  |
+| supplier.create | C | all |  |  | all |  |
+| supplier.delete | D | all |  |  |  |  |
+| supplier.read | R | all |  |  | all | all |
+| supplier.update | U | all |  |  | all |  |
+| testdrive.create | C | all | all |  |  |  |
+| testdrive.read | R | all | own |  |  |  |
+| testdrive.update | U | all | own |  |  |  |
+| tradein.create | C | all | all |  |  |  |
+| tradein.internal_value.read | R | all |  |  | all | all |
+| tradein.read | R | all | own |  | branch | all |
+| translog.read | R | all |  |  |  |  |
+| user.create | C | all |  |  |  |  |
+| user.delete | D | all |  |  |  |  |
+| user.read | R | all |  |  |  |  |
+| user.update | U | all |  |  |  |  |
+| vehicle.cost.read | R | all |  |  | all | all |
+| vehicle.create | C | all |  |  | all |  |
+| vehicle.read | R | all | masked | all | all | all |
+| vehicle.transfer.dispatch | U | all |  |  | branch |  |
+| vehicle.transfer.receive | U | all |  |  | branch |  |
+| vehicle.transfer.request | C | all | own bookings |  | all |  |
+| vehicle.update | U | all |  |  | all |  |
+| workshop.bay.update | U | all |  | branch |  |  |
+| workshop.read | R | all |  | all | all |  |
 
 Note on approval.decide: holding the permission is necessary but not enough. BR12 still blocks deciding your own request, so an Inventory Manager who requested a transfer needs another Inventory Manager or an Administrator to decide it.
 

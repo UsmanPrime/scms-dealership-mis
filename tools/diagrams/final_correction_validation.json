@@ -1,0 +1,57 @@
+{
+  "result": "PASS",
+  "conceptual_entities": 46,
+  "relationships": 111,
+  "tables": 50,
+  "columns": 472,
+  "fk_constraints": 117,
+  "component_arrows": 118,
+  "atomic_permissions": 102,
+  "role_grants": 234,
+  "grants_per_role": {
+    "Administrator": 102,
+    "SalesConsultant": 32,
+    "WorkshopManager": 25,
+    "InventoryManager": 37,
+    "FinanceOfficer": 38
+  },
+  "authorization_intent": "Exact approved legacy expansion, no broader grants",
+  "physical_signature": "2ba7cb1f7429ee4ea0c3211c5abfe860ac4c10dee48c8bfbc556d937abd3b6e7",
+  "audited_conditions": 224,
+  "constraint_layers": {
+    "CHECK plus procedure/trigger": 2,
+    "CHECK plus reversal trigger": 1,
+    "CHECK plus workflow procedure": 1,
+    "Descriptive/procedure input": 2,
+    "FK plus trusted procedure": 1,
+    "Same-row CHECK": 217
+  },
+  "null_and_sign_cases": 75,
+  "sql_server_execution": "Not performed; specification validation only",
+  "preserved_artifacts": {
+    "01_ERD/ERD.drawio": {
+      "sha256": "e7a9cf47812c2579c4efdd7f76608ca091397a7303854940629be65ba824823b",
+      "unchanged": true
+    },
+    "01_ERD/ERD.pdf": {
+      "sha256": "59933b86cda33a298572745200997d1a34780bcfb4342d6d047965904a8ab5e3",
+      "unchanged": true
+    },
+    "02_Schema/Relational_Schema.drawio": {
+      "sha256": "6c77f3d666737e4d710e89f1fb7f42f432f3e3aa176baae7097022734736f8a4",
+      "unchanged": true
+    },
+    "02_Schema/Relational_Schema.pdf": {
+      "sha256": "f193b92df6716c16c0cdeffa161e6b88497cb8fda54bb32a3b0c558a536d82fd",
+      "unchanged": true
+    },
+    "03_Normalization/Normalization.md": {
+      "sha256": "4001b25dd657c362fded47f6397d7c5a64270a2366be521769075773dba7c5d9",
+      "unchanged": true
+    },
+    "03_Normalization/Normalization.pdf": {
+      "sha256": "a12c6328eb3f05c9fa7703d1c6b5a9d95c017f8e075fb455b8e7c7ed02eb1123",
+      "unchanged": true
+    }
+  }
+}

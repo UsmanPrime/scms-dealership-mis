@@ -1,0 +1,6750 @@
+{
+  "Branch": {
+    "columns": [
+      {
+        "name": "branch_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "branch_code",
+        "type": "VARCHAR(6)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE '[A-Z][A-Z][A-Z]-[0-9][0-9]'",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "null": "N",
+        "default": "",
+        "check": "LEN(name) >= 3",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "branch_type",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "'Showroom'",
+        "check": "IN ('Showroom','Warehouse')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "street",
+        "type": "VARCHAR(150)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "composite (address)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "area",
+        "type": "VARCHAR(80)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "composite (address)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "city",
+        "type": "VARCHAR(40)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "composite (address)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "phone",
+        "type": "VARCHAR(15)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "opened_on",
+        "type": "DATE",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_active",
+        "type": "BIT",
+        "null": "N",
+        "default": "1",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "manager_employee_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (MANAGES), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Employee.employee_id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "branch_id"
+    ],
+    "fks": [
+      [
+        "manager_employee_id",
+        "Employee",
+        "employee_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Organisation and Security"
+  },
+  "Employee": {
+    "columns": [
+      {
+        "name": "employee_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "employee_no",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE 'EMP-[0-9][0-9][0-9][0-9][0-9]'",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "first_name",
+        "type": "NVARCHAR(50)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "composite (name)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "last_name",
+        "type": "NVARCHAR(50)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "composite (name)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "cnic_enc",
+        "type": "VARBINARY(256)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "encrypted",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "cnic_hash",
+        "type": "CHAR(64)",
+        "null": "N",
+        "default": "",
+        "check": "LEN = 64",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "hashed",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "phone_enc",
+        "type": "VARBINARY(256)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "encrypted",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "email",
+        "type": "VARCHAR(120)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE '%_@_%._%'",
+        "kind": "simple (UNIQUE)",
+        "sensitive": "masked",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "job_title",
+        "type": "VARCHAR(20)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('SalesConsultant','WorkshopManager','InventoryManager','FinanceOfficer','BranchManager','Administrator','Technician','ServiceAdvisor')",
+        "kind": "simple, defining attribute of the specialization",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (WORKS_AT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "hire_date",
+        "type": "DATE",
+        "null": "N",
+        "default": "",
+        "check": "hire_date >= '2000-01-01'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "monthly_salary",
+        "type": "DECIMAL(14,2)",
+        "null": "Y",
+        "default": "",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "masked (Admin and Finance only)",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_active",
+        "type": "BIT",
+        "null": "N",
+        "default": "1",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "employee_id"
+    ],
+    "fks": [
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Organisation and Security"
+  },
+  "SalesConsultant": {
+    "columns": [
+      {
+        "name": "employee_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key, FK (IS_A Employee)",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "Employee.employee_id"
+        ]
+      },
+      {
+        "name": "specialization",
+        "type": "VARCHAR(12)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('NewCars','UsedCars','Commercial','Financing')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "availability_status",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "'Available'",
+        "check": "IN ('Available','Assigned','Busy','Completed')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "discount_limit_pct",
+        "type": "DECIMAL(5,2)",
+        "null": "N",
+        "default": "2.00",
+        "check": "BETWEEN 0 AND 15",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "commission_rate_pct",
+        "type": "DECIMAL(5,2)",
+        "null": "N",
+        "default": "0.50",
+        "check": "BETWEEN 0 AND 5",
+        "kind": "simple",
+        "sensitive": "masked (hidden from other consultants)",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "max_open_leads",
+        "type": "TINYINT",
+        "null": "N",
+        "default": "8",
+        "check": "BETWEEN 1 AND 50",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "last_assigned_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status_changed_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "employee_id"
+    ],
+    "fks": [
+      [
+        "employee_id",
+        "Employee",
+        "employee_id",
+        "ERzeroToOne",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Organisation and Security"
+  },
+  "AppUser": {
+    "columns": [
+      {
+        "name": "app_user_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "username",
+        "type": "VARCHAR(40)",
+        "null": "N",
+        "default": "",
+        "check": "LEN >= 4 AND username NOT LIKE '%[^a-z0-9._]%'",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "password_hash",
+        "type": "CHAR(60)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE '$2[aby]$%'",
+        "kind": "simple",
+        "sensitive": "hashed (bcrypt cost 12)",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "employee_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (HAS_ACCOUNT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Employee.employee_id"
+        ]
+      },
+      {
+        "name": "role_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (HAS_ROLE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Role.role_id"
+        ]
+      },
+      {
+        "name": "is_active",
+        "type": "BIT",
+        "null": "N",
+        "default": "1",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "failed_login_count",
+        "type": "TINYINT",
+        "null": "N",
+        "default": "0",
+        "check": "BETWEEN 0 AND 20",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "locked_until",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "last_login_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "password_changed_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "created_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "app_user_id"
+    ],
+    "fks": [
+      [
+        "employee_id",
+        "Employee",
+        "employee_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "role_id",
+        "Role",
+        "role_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Organisation and Security"
+  },
+  "Role": {
+    "columns": [
+      {
+        "name": "role_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "role_name",
+        "type": "VARCHAR(30)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Administrator','SalesConsultant','WorkshopManager','InventoryManager','FinanceOfficer')",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "db_role_name",
+        "type": "VARCHAR(40)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE 'db_role_%'",
+        "kind": "simple (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "description",
+        "type": "NVARCHAR(200)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "role_id"
+    ],
+    "fks": [],
+    "area": "Organisation and Security"
+  },
+  "Permission": {
+    "columns": [
+      {
+        "name": "permission_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "code",
+        "type": "VARCHAR(60)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE '%_._%'",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "module",
+        "type": "VARCHAR(30)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "crud_type",
+        "type": "CHAR(1)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('C','R','U','D')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "description",
+        "type": "NVARCHAR(200)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "permission_id"
+    ],
+    "fks": [],
+    "area": "Organisation and Security"
+  },
+  "ConsultantStatusHistory": {
+    "columns": [
+      {
+        "name": "history_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "consultant_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (TRACKS_AVAILABILITY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "SalesConsultant.employee_id"
+        ]
+      },
+      {
+        "name": "from_status",
+        "type": "VARCHAR(10)",
+        "null": "Y",
+        "default": "",
+        "check": "same list as availability_status",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "to_status",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "",
+        "check": "same list as availability_status",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "reason",
+        "type": "VARCHAR(30)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('LeadAssigned','CapacityReached','TestDriveStarted','TestDriveEnded','LeadClosed','ManualReset')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "changed_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "changed_by_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (CHANGED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      }
+    ],
+    "pk": [
+      "history_id"
+    ],
+    "fks": [
+      [
+        "consultant_id",
+        "SalesConsultant",
+        "employee_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "changed_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Organisation and Security"
+  },
+  "Customer": {
+    "columns": [
+      {
+        "name": "customer_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "first_name",
+        "type": "NVARCHAR(50)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "composite (name)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "last_name",
+        "type": "NVARCHAR(50)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "composite (name)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "cnic_enc",
+        "type": "VARBINARY(256)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "encrypted",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "cnic_hash",
+        "type": "CHAR(64)",
+        "null": "Y",
+        "default": "",
+        "check": "LEN = 64",
+        "kind": "simple, natural key (UNIQUE where not NULL)",
+        "sensitive": "hashed",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "email",
+        "type": "VARCHAR(120)",
+        "null": "Y",
+        "default": "",
+        "check": "LIKE '%_@_%._%'",
+        "kind": "simple",
+        "sensitive": "masked",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "street",
+        "type": "NVARCHAR(150)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "composite (address)",
+        "sensitive": "masked",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "area",
+        "type": "NVARCHAR(80)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "composite (address)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "city",
+        "type": "VARCHAR(40)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "composite (address)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "date_of_birth",
+        "type": "DATE",
+        "null": "Y",
+        "default": "",
+        "check": ">= '1920-01-01'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "customer_type",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "'Individual'",
+        "check": "IN ('Individual','Corporate')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "created_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "customer_id"
+    ],
+    "fks": [],
+    "area": "Sales and CRM"
+  },
+  "Inquiry": {
+    "columns": [
+      {
+        "name": "inquiry_id",
+        "type": "BIGINT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "customer_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (PLACES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Customer.customer_id"
+        ]
+      },
+      {
+        "name": "preferred_branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (DIRECTED_TO)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "variant_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL unless inquiry_type = 'Service'",
+        "kind": "FK (INTERESTED_IN)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Variant.variant_id"
+        ]
+      },
+      {
+        "name": "inquiry_type",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('TestDrive','Purchase','TradeIn','Service')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "channel",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Website','MobileApp','CallCentre','WalkIn')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "payment_preference",
+        "type": "VARCHAR(11)",
+        "null": "N",
+        "default": "'Undecided'",
+        "check": "IN ('Cash','BankLease','Installment','Undecided')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "lease_preapproved",
+        "type": "BIT",
+        "null": "N",
+        "default": "0",
+        "check": "1 only when payment_preference = 'BankLease'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "budget_pkr",
+        "type": "DECIMAL(14,2)",
+        "null": "Y",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "preferred_colour",
+        "type": "VARCHAR(30)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "inquiry_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(11)",
+        "null": "N",
+        "default": "'New'",
+        "check": "IN ('New','Contacted','TestDrive','Negotiation','Booked','Delivered','Lost')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status_changed_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "lead_score",
+        "type": "TINYINT",
+        "null": "N",
+        "default": "0",
+        "check": "BETWEEN 0 AND 100",
+        "kind": "derived, stored",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "priority",
+        "type": "VARCHAR(4)",
+        "null": "N",
+        "default": "'Cold'",
+        "check": "IN ('Hot','Warm','Cold')",
+        "kind": "derived, stored",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "score_updated_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "first_contact_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= inquiry_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "closed_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= inquiry_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "lost_reason",
+        "type": "VARCHAR(20)",
+        "null": "Y",
+        "default": "",
+        "check": "IN ('PriceTooHigh','BoughtElsewhere','FinancingRejected','NoResponse','ChangedMind','StockUnavailable','BookingCancelled','Other'); NOT NULL exactly when status = 'Lost'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "notes",
+        "type": "NVARCHAR(500)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "inquiry_id"
+    ],
+    "fks": [
+      [
+        "customer_id",
+        "Customer",
+        "customer_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ],
+      [
+        "preferred_branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "variant_id",
+        "Variant",
+        "variant_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Sales and CRM"
+  },
+  "InquiryStatusHistory": {
+    "columns": [
+      {
+        "name": "history_id",
+        "type": "BIGINT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "inquiry_id",
+        "type": "BIGINT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (LOGS_STATUS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Inquiry.inquiry_id"
+        ]
+      },
+      {
+        "name": "from_status",
+        "type": "VARCHAR(11)",
+        "null": "Y",
+        "default": "",
+        "check": "Inquiry status list",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "to_status",
+        "type": "VARCHAR(11)",
+        "null": "N",
+        "default": "",
+        "check": "Inquiry status list",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "changed_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "changed_by_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (CHANGED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      }
+    ],
+    "pk": [
+      "history_id"
+    ],
+    "fks": [
+      [
+        "inquiry_id",
+        "Inquiry",
+        "inquiry_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ],
+      [
+        "changed_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Sales and CRM"
+  },
+  "ConsultantAssignment": {
+    "columns": [
+      {
+        "name": "assignment_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "inquiry_id",
+        "type": "BIGINT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (RECEIVES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Inquiry.inquiry_id"
+        ]
+      },
+      {
+        "name": "consultant_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (HANDLES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "SalesConsultant.employee_id"
+        ]
+      },
+      {
+        "name": "assignment_method",
+        "type": "VARCHAR(6)",
+        "null": "N",
+        "default": "'Auto'",
+        "check": "IN ('Auto','Manual')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "assigned_by_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when assignment_method = 'Manual'",
+        "kind": "FK (ASSIGNED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      },
+      {
+        "name": "assigned_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "ended_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= assigned_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "outcome",
+        "type": "VARCHAR(10)",
+        "null": "Y",
+        "default": "",
+        "check": "IN ('Delivered','Lost','Reassigned','Service'); NOT NULL exactly when ended_at is NOT NULL",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "assignment_id"
+    ],
+    "fks": [
+      [
+        "inquiry_id",
+        "Inquiry",
+        "inquiry_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "consultant_id",
+        "SalesConsultant",
+        "employee_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "assigned_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Sales and CRM"
+  },
+  "TestDrive": {
+    "columns": [
+      {
+        "name": "test_drive_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "inquiry_id",
+        "type": "BIGINT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (LEADS_TO)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Inquiry.inquiry_id"
+        ]
+      },
+      {
+        "name": "vehicle_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (DRIVEN_IN)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Vehicle.vehicle_id"
+        ]
+      },
+      {
+        "name": "consultant_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (CONDUCTS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "SalesConsultant.employee_id"
+        ]
+      },
+      {
+        "name": "scheduled_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "started_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "ended_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= started_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "'Scheduled'",
+        "check": "IN ('Scheduled','InProgress','Completed','NoShow','Cancelled')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "driving_licence_enc",
+        "type": "VARBINARY(256)",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL once status is InProgress",
+        "kind": "simple",
+        "sensitive": "encrypted",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "odometer_start_km",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "odometer_end_km",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": ">= odometer_start_km",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "rating",
+        "type": "TINYINT",
+        "null": "Y",
+        "default": "",
+        "check": "BETWEEN 1 AND 5",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "feedback",
+        "type": "NVARCHAR(500)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "test_drive_id"
+    ],
+    "fks": [
+      [
+        "inquiry_id",
+        "Inquiry",
+        "inquiry_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "vehicle_id",
+        "Vehicle",
+        "vehicle_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "consultant_id",
+        "SalesConsultant",
+        "employee_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Sales and CRM"
+  },
+  "TradeInValuation": {
+    "columns": [
+      {
+        "name": "valuation_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "customer_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (VALUES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Customer.customer_id"
+        ]
+      },
+      {
+        "name": "inquiry_id",
+        "type": "BIGINT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (VALUED_FOR)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Inquiry.inquiry_id"
+        ]
+      },
+      {
+        "name": "evaluator_employee_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (EVALUATES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Employee.employee_id"
+        ]
+      },
+      {
+        "name": "variant_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (VALUED_AS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Variant.variant_id"
+        ]
+      },
+      {
+        "name": "registration_no",
+        "type": "VARCHAR(15)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE '[A-Z]%-[0-9]%'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "chassis_no",
+        "type": "VARCHAR(17)",
+        "null": "N",
+        "default": "",
+        "check": "LEN BETWEEN 11 AND 17",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "model_year",
+        "type": "SMALLINT",
+        "null": "N",
+        "default": "",
+        "check": "BETWEEN 1990 AND 2027",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "mileage_km",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "condition_grade",
+        "type": "CHAR(1)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('A','B','C','D')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "offered_price",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "internal_market_value",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "masked (hidden from consultants)",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "valued_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "valid_until",
+        "type": "DATE",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(8)",
+        "null": "N",
+        "default": "'Offered'",
+        "check": "IN ('Offered','Accepted','Rejected','Expired')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "resulting_vehicle_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL only when status = 'Accepted'",
+        "kind": "FK (BECOMES), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Vehicle.vehicle_id"
+        ]
+      }
+    ],
+    "pk": [
+      "valuation_id"
+    ],
+    "fks": [
+      [
+        "customer_id",
+        "Customer",
+        "customer_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "inquiry_id",
+        "Inquiry",
+        "inquiry_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "evaluator_employee_id",
+        "Employee",
+        "employee_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "variant_id",
+        "Variant",
+        "variant_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "resulting_vehicle_id",
+        "Vehicle",
+        "vehicle_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Sales and CRM"
+  },
+  "Booking": {
+    "columns": [
+      {
+        "name": "booking_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "booking_no",
+        "type": "VARCHAR(20)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE 'BK-[0-9][0-9][0-9][0-9]-%'",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "inquiry_id",
+        "type": "BIGINT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (RESULTS_IN)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Inquiry.inquiry_id"
+        ]
+      },
+      {
+        "name": "vehicle_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (RESERVES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Vehicle.vehicle_id"
+        ]
+      },
+      {
+        "name": "consultant_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (SELLS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "SalesConsultant.employee_id"
+        ]
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (BOOKED_AT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "trade_in_valuation_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (TRADES_IN), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "TradeInValuation.valuation_id"
+        ]
+      },
+      {
+        "name": "list_price_at_booking",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "agreed_price",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "discount_amount",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "0",
+        "check": ">= 0 AND < agreed_price",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "trade_in_credit",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "0",
+        "check": ">= 0; 0 when trade_in_valuation_id is NULL",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "payment_mode",
+        "type": "VARCHAR(11)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Cash','BankLease','Installment')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "lease_bank",
+        "type": "VARCHAR(12)",
+        "null": "Y",
+        "default": "",
+        "check": "IN ('Meezan','HBL','MCB','BankAlfalah','UBL'); NOT NULL when payment_mode = 'BankLease'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "'Pending'",
+        "check": "IN ('Pending','Confirmed','Delivered','Cancelled')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "booked_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "confirmed_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= booked_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "fully_paid_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL only when status IN ('Confirmed','Delivered')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "cancelled_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL exactly when status = 'Cancelled'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "cancel_reason",
+        "type": "VARCHAR(18)",
+        "null": "Y",
+        "default": "",
+        "check": "IN ('CustomerRequest','Expired','FinancingRejected','DiscountRejected','Other'); NOT NULL exactly when status = 'Cancelled'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "expected_delivery_date",
+        "type": "DATE",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "booking_id"
+    ],
+    "fks": [
+      [
+        "inquiry_id",
+        "Inquiry",
+        "inquiry_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "vehicle_id",
+        "Vehicle",
+        "vehicle_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "consultant_id",
+        "SalesConsultant",
+        "employee_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "trade_in_valuation_id",
+        "TradeInValuation",
+        "valuation_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Sales and CRM"
+  },
+  "Delivery": {
+    "columns": [
+      {
+        "name": "delivery_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "booking_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (FULFILLED_BY), UNIQUE",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Booking.booking_id"
+        ]
+      },
+      {
+        "name": "delivered_by_employee_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (HANDS_OVER)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Employee.employee_id"
+        ]
+      },
+      {
+        "name": "delivered_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "odometer_km",
+        "type": "INT",
+        "null": "N",
+        "default": "0",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "registration_no",
+        "type": "VARCHAR(15)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "documents_handed",
+        "type": "BIT",
+        "null": "N",
+        "default": "0",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "remarks",
+        "type": "NVARCHAR(300)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "delivery_id"
+    ],
+    "fks": [
+      [
+        "booking_id",
+        "Booking",
+        "booking_id",
+        "ERzeroToOne",
+        "ERmandOne"
+      ],
+      [
+        "delivered_by_employee_id",
+        "Employee",
+        "employee_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Sales and CRM"
+  },
+  "Make": {
+    "columns": [
+      {
+        "name": "make_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(40)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "country_of_origin",
+        "type": "VARCHAR(40)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "local_assembler",
+        "type": "VARCHAR(80)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "make_id"
+    ],
+    "fks": [],
+    "area": "Vehicles and Inventory"
+  },
+  "VehicleModel": {
+    "columns": [
+      {
+        "name": "model_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "make_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (PRODUCES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Make.make_id"
+        ]
+      },
+      {
+        "name": "model_name",
+        "type": "VARCHAR(40)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple, UNIQUE with make_id",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "body_type",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Hatchback','Sedan','SUV','Crossover','Pickup','Van','MPV')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "segment",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "'Passenger'",
+        "check": "IN ('Passenger','Commercial')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "model_id"
+    ],
+    "fks": [
+      [
+        "make_id",
+        "Make",
+        "make_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "Variant": {
+    "columns": [
+      {
+        "name": "variant_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "model_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (OFFERED_AS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "VehicleModel.model_id"
+        ]
+      },
+      {
+        "name": "variant_name",
+        "type": "VARCHAR(60)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple, UNIQUE with model_id",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "engine_cc",
+        "type": "SMALLINT",
+        "null": "N",
+        "default": "",
+        "check": "BETWEEN 600 AND 5000",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "fuel_type",
+        "type": "VARCHAR(8)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Petrol','Diesel','Hybrid','PHEV','Electric')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "transmission",
+        "type": "VARCHAR(9)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Manual','Automatic','CVT','DCT')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "list_price",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_popular",
+        "type": "BIT",
+        "null": "N",
+        "default": "0",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "min_branch_stock",
+        "type": "TINYINT",
+        "null": "N",
+        "default": "2",
+        "check": "BETWEEN 0 AND 50",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_active",
+        "type": "BIT",
+        "null": "N",
+        "default": "1",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "variant_id"
+    ],
+    "fks": [
+      [
+        "model_id",
+        "VehicleModel",
+        "model_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "Vehicle": {
+    "columns": [
+      {
+        "name": "vehicle_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "chassis_no",
+        "type": "VARCHAR(17)",
+        "null": "N",
+        "default": "",
+        "check": "LEN BETWEEN 11 AND 17 AND chassis_no NOT LIKE '%[^A-Z0-9]%'",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "engine_no",
+        "type": "VARCHAR(20)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "variant_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (OF_VARIANT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Variant.variant_id"
+        ]
+      },
+      {
+        "name": "colour",
+        "type": "VARCHAR(30)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "model_year",
+        "type": "SMALLINT",
+        "null": "N",
+        "default": "",
+        "check": "BETWEEN 1990 AND 2027",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "condition",
+        "type": "VARCHAR(7)",
+        "null": "N",
+        "default": "'New'",
+        "check": "IN ('New','Used','TradeIn')",
+        "kind": "simple, defining attribute of the specialization",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "current_branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (LOCATED_AT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(9)",
+        "null": "N",
+        "default": "'Available'",
+        "check": "IN ('Available','Reserved','InTransit','Sold','Delivered')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status_changed_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "purchase_cost",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "masked (column DENY for consultants)",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "asking_price",
+        "type": "DECIMAL(14,2)",
+        "null": "Y",
+        "default": "",
+        "check": "> 0; NOT NULL when condition <> 'New'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "received_at",
+        "type": "DATE",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "supplier_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (SUPPLIED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Supplier.supplier_id"
+        ]
+      },
+      {
+        "name": "procurement_order_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (RECEIVED_AS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ProcurementOrder.procurement_order_id"
+        ]
+      },
+      {
+        "name": "is_demo",
+        "type": "BIT",
+        "null": "N",
+        "default": "0",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "row_ver",
+        "type": "ROWVERSION",
+        "null": "N",
+        "default": "automatic",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "vehicle_id"
+    ],
+    "fks": [
+      [
+        "variant_id",
+        "Variant",
+        "variant_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "current_branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "supplier_id",
+        "Supplier",
+        "supplier_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "procurement_order_id",
+        "ProcurementOrder",
+        "procurement_order_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "UsedVehicleDetail": {
+    "columns": [
+      {
+        "name": "vehicle_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key, FK (IS_A Vehicle)",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "Vehicle.vehicle_id"
+        ]
+      },
+      {
+        "name": "registration_no",
+        "type": "VARCHAR(15)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE '[A-Z]%-[0-9]%'",
+        "kind": "simple (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "registration_city",
+        "type": "VARCHAR(40)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "mileage_km",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "previous_owner_count",
+        "type": "TINYINT",
+        "null": "N",
+        "default": "1",
+        "check": "BETWEEN 1 AND 20",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "inspection_grade",
+        "type": "CHAR(1)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('A','B','C','D')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "inspected_on",
+        "type": "DATE",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "inspected_by_employee_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (INSPECTS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Employee.employee_id"
+        ]
+      },
+      {
+        "name": "accident_history",
+        "type": "BIT",
+        "null": "N",
+        "default": "0",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "vehicle_id"
+    ],
+    "fks": [
+      [
+        "vehicle_id",
+        "Vehicle",
+        "vehicle_id",
+        "ERzeroToOne",
+        "ERmandOne"
+      ],
+      [
+        "inspected_by_employee_id",
+        "Employee",
+        "employee_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "VehicleStatusHistory": {
+    "columns": [
+      {
+        "name": "history_id",
+        "type": "BIGINT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "vehicle_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (STATUS_LOGGED)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Vehicle.vehicle_id"
+        ]
+      },
+      {
+        "name": "from_status",
+        "type": "VARCHAR(9)",
+        "null": "Y",
+        "default": "",
+        "check": "Vehicle status list",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "to_status",
+        "type": "VARCHAR(9)",
+        "null": "N",
+        "default": "",
+        "check": "Vehicle status list",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (LOGGED_AT_BRANCH)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "changed_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "changed_by_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (CHANGED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      }
+    ],
+    "pk": [
+      "history_id"
+    ],
+    "fks": [
+      [
+        "vehicle_id",
+        "Vehicle",
+        "vehicle_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ],
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "changed_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "VehicleTransfer": {
+    "columns": [
+      {
+        "name": "transfer_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "vehicle_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (MOVES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Vehicle.vehicle_id"
+        ]
+      },
+      {
+        "name": "from_branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (SENDS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "to_branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "<> from_branch_id",
+        "kind": "FK (RECEIVES_TRANSFER)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "booking_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (SERVES_BOOKING)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Booking.booking_id"
+        ]
+      },
+      {
+        "name": "reason",
+        "type": "NVARCHAR(200)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "'Requested'",
+        "check": "IN ('Requested','Approved','Rejected','Dispatched','Received','Cancelled')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "requested_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "dispatched_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= requested_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "received_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= dispatched_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "carrier",
+        "type": "VARCHAR(60)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "transport_cost",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "0",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "transfer_id"
+    ],
+    "fks": [
+      [
+        "vehicle_id",
+        "Vehicle",
+        "vehicle_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "from_branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "to_branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "booking_id",
+        "Booking",
+        "booking_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "InventoryItem": {
+    "columns": [
+      {
+        "name": "item_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "sku",
+        "type": "VARCHAR(20)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "name",
+        "type": "NVARCHAR(100)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "item_type",
+        "type": "VARCHAR(9)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Part','Accessory')",
+        "kind": "simple, defining attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "unit_of_measure",
+        "type": "VARCHAR(6)",
+        "null": "N",
+        "default": "'Piece'",
+        "check": "IN ('Piece','Set','Pair','Litre')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "unit_cost",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "masked (column DENY for consultants)",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "unit_price",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "default_reorder_level",
+        "type": "INT",
+        "null": "N",
+        "default": "5",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_popular",
+        "type": "BIT",
+        "null": "N",
+        "default": "0",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "supplier_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (SUPPLIES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Supplier.supplier_id"
+        ]
+      },
+      {
+        "name": "is_active",
+        "type": "BIT",
+        "null": "N",
+        "default": "1",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "item_id"
+    ],
+    "fks": [
+      [
+        "supplier_id",
+        "Supplier",
+        "supplier_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "Part": {
+    "columns": [
+      {
+        "name": "item_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key, FK (IS_A InventoryItem)",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "InventoryItem.item_id"
+        ]
+      },
+      {
+        "name": "part_no",
+        "type": "VARCHAR(30)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "category",
+        "type": "VARCHAR(12)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Engine','Brakes','Suspension','Electrical','Filters','Body','Lubricants','Tyres')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "warranty_months",
+        "type": "TINYINT",
+        "null": "N",
+        "default": "0",
+        "check": "BETWEEN 0 AND 60",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_warranty_eligible",
+        "type": "BIT",
+        "null": "N",
+        "default": "0",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "item_id"
+    ],
+    "fks": [
+      [
+        "item_id",
+        "InventoryItem",
+        "item_id",
+        "ERzeroToOne",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "Accessory": {
+    "columns": [
+      {
+        "name": "item_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key, FK (IS_A InventoryItem)",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "InventoryItem.item_id"
+        ]
+      },
+      {
+        "name": "accessory_type",
+        "type": "VARCHAR(14)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('FloorMats','AlloyRims','DashCam','SeatCovers','ParkingSensors','Infotainment','BodyKit','Other')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "brand",
+        "type": "VARCHAR(40)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_genuine",
+        "type": "BIT",
+        "null": "N",
+        "default": "1",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "fitting_minutes",
+        "type": "SMALLINT",
+        "null": "N",
+        "default": "0",
+        "check": "BETWEEN 0 AND 600",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "item_id"
+    ],
+    "fks": [
+      [
+        "item_id",
+        "InventoryItem",
+        "item_id",
+        "ERzeroToOne",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "StockMovement": {
+    "columns": [
+      {
+        "name": "movement_id",
+        "type": "BIGINT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "item_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (RECORDS_MOVEMENT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "InventoryItem.item_id"
+        ]
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (MOVEMENT_AT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "movement_type",
+        "type": "VARCHAR(11)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Purchase','Issue','Return','Sale','TransferOut','TransferIn','Adjustment','Reserve','Release')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "quantity",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "quantity <> 0 AND (quantity > 0 OR movement_type = 'Adjustment')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "unit_cost",
+        "type": "DECIMAL(14,2)",
+        "null": "Y",
+        "default": "",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "masked",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "moved_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "service_job_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when movement_type IN ('Issue','Return')",
+        "kind": "FK (CONSUMED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ServiceJob.service_job_id"
+        ]
+      },
+      {
+        "name": "procurement_order_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when movement_type = 'Purchase'",
+        "kind": "FK (RECEIVED_UNDER)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ProcurementOrder.procurement_order_id"
+        ]
+      },
+      {
+        "name": "invoice_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when movement_type = 'Sale'",
+        "kind": "FK (SOLD_ON)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Invoice.invoice_id"
+        ]
+      },
+      {
+        "name": "counterpart_branch_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when movement_type IN ('TransferOut','TransferIn')",
+        "kind": "FK (TRANSFER_PEER)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "transfer_ref",
+        "type": "UNIQUEIDENTIFIER",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when movement_type IN ('TransferOut','TransferIn')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "performed_by_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (PERFORMED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      },
+      {
+        "name": "remarks",
+        "type": "NVARCHAR(200)",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when movement_type = 'Adjustment'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "movement_id"
+    ],
+    "fks": [
+      [
+        "item_id",
+        "InventoryItem",
+        "item_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "service_job_id",
+        "ServiceJob",
+        "service_job_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "procurement_order_id",
+        "ProcurementOrder",
+        "procurement_order_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "invoice_id",
+        "Invoice",
+        "invoice_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "counterpart_branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "performed_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "SystemAlert": {
+    "columns": [
+      {
+        "name": "alert_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "alert_type",
+        "type": "VARCHAR(15)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('LowStock','LowVehicleStock','BudgetWarning','BudgetExceeded','JobOverdue','JobEscalated','LeadUnassigned')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "severity",
+        "type": "VARCHAR(8)",
+        "null": "N",
+        "default": "'Warning'",
+        "check": "IN ('Info','Warning','Critical')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (RAISED_FOR)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "item_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when alert_type = 'LowStock'",
+        "kind": "FK (ABOUT_ITEM)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "InventoryItem.item_id"
+        ]
+      },
+      {
+        "name": "variant_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when alert_type = 'LowVehicleStock'",
+        "kind": "FK (ABOUT_VARIANT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Variant.variant_id"
+        ]
+      },
+      {
+        "name": "service_job_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when alert_type IN ('JobOverdue','JobEscalated')",
+        "kind": "FK (ABOUT_JOB)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ServiceJob.service_job_id"
+        ]
+      },
+      {
+        "name": "inquiry_id",
+        "type": "BIGINT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when alert_type = 'LeadUnassigned'",
+        "kind": "FK (ABOUT_INQUIRY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Inquiry.inquiry_id"
+        ]
+      },
+      {
+        "name": "message",
+        "type": "NVARCHAR(300)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "raised_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "acknowledged_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= raised_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "acknowledged_by_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL exactly when acknowledged_at is NOT NULL",
+        "kind": "FK (ACKNOWLEDGED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      }
+    ],
+    "pk": [
+      "alert_id"
+    ],
+    "fks": [
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "item_id",
+        "InventoryItem",
+        "item_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "variant_id",
+        "Variant",
+        "variant_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "service_job_id",
+        "ServiceJob",
+        "service_job_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "inquiry_id",
+        "Inquiry",
+        "inquiry_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "acknowledged_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "Supplier": {
+    "columns": [
+      {
+        "name": "supplier_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "supplier_type",
+        "type": "VARCHAR(16)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Manufacturer','PartsDistributor','AccessoryVendor','Transporter')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "ntn",
+        "type": "VARCHAR(15)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple, natural key (UNIQUE where not NULL)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "city",
+        "type": "VARCHAR(40)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "contact_phone",
+        "type": "VARCHAR(15)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_active",
+        "type": "BIT",
+        "null": "N",
+        "default": "1",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "supplier_id"
+    ],
+    "fks": [],
+    "area": "Vehicles and Inventory"
+  },
+  "ProcurementOrder": {
+    "columns": [
+      {
+        "name": "procurement_order_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "po_no",
+        "type": "VARCHAR(20)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE 'PO-%'",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "supplier_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (PLACED_WITH)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Supplier.supplier_id"
+        ]
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (ORDERED_FOR)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "order_type",
+        "type": "VARCHAR(7)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Vehicle','Parts')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(15)",
+        "null": "N",
+        "default": "'Draft'",
+        "check": "IN ('Draft','PendingApproval','Approved','Rejected','Ordered','Received','Cancelled')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "created_by_user_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (CREATED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "ordered_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= created_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "expected_at",
+        "type": "DATE",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "received_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= ordered_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "procurement_order_id"
+    ],
+    "fks": [
+      [
+        "supplier_id",
+        "Supplier",
+        "supplier_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "created_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "ProcurementOrderLine": {
+    "columns": [
+      {
+        "name": "procurement_order_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key part, FK (CONTAINS)",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "ProcurementOrder.procurement_order_id"
+        ]
+      },
+      {
+        "name": "line_no",
+        "type": "SMALLINT",
+        "null": "N",
+        "default": "",
+        "check": ">= 1",
+        "kind": "partial key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "item_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "exactly one of item_id and variant_id is NOT NULL",
+        "kind": "FK (ORDERS_ITEM)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "InventoryItem.item_id"
+        ]
+      },
+      {
+        "name": "variant_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "as above",
+        "kind": "FK (ORDERS_VARIANT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Variant.variant_id"
+        ]
+      },
+      {
+        "name": "quantity",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "unit_cost",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "masked",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "qty_received",
+        "type": "INT",
+        "null": "N",
+        "default": "0",
+        "check": "BETWEEN 0 AND quantity",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "procurement_order_id",
+      "line_no"
+    ],
+    "fks": [
+      [
+        "procurement_order_id",
+        "ProcurementOrder",
+        "procurement_order_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ],
+      [
+        "item_id",
+        "InventoryItem",
+        "item_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "variant_id",
+        "Variant",
+        "variant_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "Workshop": {
+    "columns": [
+      {
+        "name": "workshop_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (HOUSES), UNIQUE",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "manager_employee_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (MANAGES_WORKSHOP), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Employee.employee_id"
+        ]
+      },
+      {
+        "name": "opening_time",
+        "type": "TIME(0)",
+        "null": "N",
+        "default": "'09:00'",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "closing_time",
+        "type": "TIME(0)",
+        "null": "N",
+        "default": "'19:00'",
+        "check": "> opening_time",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_active",
+        "type": "BIT",
+        "null": "N",
+        "default": "1",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "workshop_id"
+    ],
+    "fks": [
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToOne",
+        "ERmandOne"
+      ],
+      [
+        "manager_employee_id",
+        "Employee",
+        "employee_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Workshop"
+  },
+  "ServiceBay": {
+    "columns": [
+      {
+        "name": "workshop_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key part, FK (HAS_BAY)",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "Workshop.workshop_id"
+        ]
+      },
+      {
+        "name": "bay_no",
+        "type": "TINYINT",
+        "null": "N",
+        "default": "",
+        "check": "BETWEEN 1 AND 50",
+        "kind": "partial key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "bay_type",
+        "type": "VARCHAR(11)",
+        "null": "N",
+        "default": "'General'",
+        "check": "IN ('General','Lift','Paint','Diagnostics','Wash')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "bay_status",
+        "type": "VARCHAR(12)",
+        "null": "N",
+        "default": "'Free'",
+        "check": "IN ('Free','Occupied','OutOfService')",
+        "kind": "simple, stored",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "workshop_id",
+      "bay_no"
+    ],
+    "fks": [
+      [
+        "workshop_id",
+        "Workshop",
+        "workshop_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Workshop"
+  },
+  "CustomerVehicle": {
+    "columns": [
+      {
+        "name": "customer_vehicle_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "customer_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (OWNS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Customer.customer_id"
+        ]
+      },
+      {
+        "name": "vehicle_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "vehicle_id NOT NULL OR variant_id NOT NULL",
+        "kind": "FK (IS_RECORD_OF), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Vehicle.vehicle_id"
+        ]
+      },
+      {
+        "name": "variant_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NULL when vehicle_id is NOT NULL",
+        "kind": "FK (SERVICED_AS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Variant.variant_id"
+        ]
+      },
+      {
+        "name": "chassis_no",
+        "type": "VARCHAR(17)",
+        "null": "Y",
+        "default": "",
+        "check": "NULL when vehicle_id is NOT NULL",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "registration_no",
+        "type": "VARCHAR(15)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple, natural key (UNIQUE where not NULL)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "model_year",
+        "type": "SMALLINT",
+        "null": "Y",
+        "default": "",
+        "check": "BETWEEN 1990 AND 2027",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "warranty_expires_on",
+        "type": "DATE",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "customer_vehicle_id"
+    ],
+    "fks": [
+      [
+        "customer_id",
+        "Customer",
+        "customer_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "vehicle_id",
+        "Vehicle",
+        "vehicle_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ],
+      [
+        "variant_id",
+        "Variant",
+        "variant_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Workshop"
+  },
+  "ServiceJob": {
+    "columns": [
+      {
+        "name": "service_job_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "job_no",
+        "type": "VARCHAR(20)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE 'JC-%'",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "customer_vehicle_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (SERVICES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "CustomerVehicle.customer_vehicle_id"
+        ]
+      },
+      {
+        "name": "workshop_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (PERFORMED_AT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Workshop.workshop_id",
+          "ServiceBay(workshop_id,bay_no)"
+        ]
+      },
+      {
+        "name": "bay_no",
+        "type": "TINYINT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when status IN ('InProgress','WaitingParts')",
+        "kind": "FK part (OCCUPIES, with workshop_id)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ServiceBay(workshop_id,bay_no)"
+        ]
+      },
+      {
+        "name": "inquiry_id",
+        "type": "BIGINT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (BOOKED_FROM), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Inquiry.inquiry_id"
+        ]
+      },
+      {
+        "name": "advisor_employee_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (ADVISES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Employee.employee_id"
+        ]
+      },
+      {
+        "name": "job_type",
+        "type": "VARCHAR(8)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Periodic','Repair','Warranty','Accident')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "priority",
+        "type": "VARCHAR(6)",
+        "null": "N",
+        "default": "'Normal'",
+        "check": "IN ('Normal','Urgent')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(12)",
+        "null": "N",
+        "default": "'Queued'",
+        "check": "IN ('Queued','InProgress','WaitingParts','Completed','Closed','Cancelled')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "complaint",
+        "type": "NVARCHAR(500)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "odometer_km",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "opened_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "promised_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "",
+        "check": "> opened_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "started_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= opened_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "completed_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= started_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "closed_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= completed_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "escalation_level",
+        "type": "TINYINT",
+        "null": "N",
+        "default": "0",
+        "check": "BETWEEN 0 AND 3",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "escalated_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when escalation_level > 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "labour_charge",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "0",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "service_job_id"
+    ],
+    "fks": [
+      [
+        "customer_vehicle_id",
+        "CustomerVehicle",
+        "customer_vehicle_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ],
+      [
+        "workshop_id",
+        "Workshop",
+        "workshop_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "bay_no",
+        "ServiceBay",
+        "bay_no",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "inquiry_id",
+        "Inquiry",
+        "inquiry_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ],
+      [
+        "advisor_employee_id",
+        "Employee",
+        "employee_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Workshop"
+  },
+  "Invoice": {
+    "columns": [
+      {
+        "name": "invoice_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "invoice_no",
+        "type": "VARCHAR(25)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE 'INV-%'",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "booking_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "exactly one of booking_id and service_job_id is NOT NULL",
+        "kind": "FK (ISSUED_ON), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Booking.booking_id"
+        ]
+      },
+      {
+        "name": "service_job_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "as above",
+        "kind": "FK (BILLED_ON), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ServiceJob.service_job_id"
+        ]
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (INVOICED_AT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "issued_by_user_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (ISSUED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      },
+      {
+        "name": "issued_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "tax_amount",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "0",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "total_amount",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "0",
+        "check": ">= 0",
+        "kind": "derived, stored",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(8)",
+        "null": "N",
+        "default": "'Unpaid'",
+        "check": "IN ('Unpaid','PartPaid','Paid','Void')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "invoice_id"
+    ],
+    "fks": [
+      [
+        "booking_id",
+        "Booking",
+        "booking_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ],
+      [
+        "service_job_id",
+        "ServiceJob",
+        "service_job_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ],
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "issued_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Finance, Approvals and Audit"
+  },
+  "InvoiceLine": {
+    "columns": [
+      {
+        "name": "invoice_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key part, FK (ITEMISES)",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "Invoice.invoice_id"
+        ]
+      },
+      {
+        "name": "line_no",
+        "type": "SMALLINT",
+        "null": "N",
+        "default": "",
+        "check": ">= 1",
+        "kind": "partial key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "line_type",
+        "type": "VARCHAR(13)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Vehicle','Accessory','Part','Labour','Discount','TradeInCredit')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "description",
+        "type": "NVARCHAR(200)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "vehicle_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL exactly when line_type = 'Vehicle'",
+        "kind": "FK (LINE_FOR_VEHICLE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Vehicle.vehicle_id"
+        ]
+      },
+      {
+        "name": "item_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL exactly when line_type IN ('Accessory','Part')",
+        "kind": "FK (LINE_FOR_ITEM)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "InventoryItem.item_id"
+        ]
+      },
+      {
+        "name": "quantity",
+        "type": "DECIMAL(8,2)",
+        "null": "N",
+        "default": "1",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "unit_price",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "< 0 when line_type IN ('Discount','TradeInCredit'), otherwise >= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "invoice_id",
+      "line_no"
+    ],
+    "fks": [
+      [
+        "invoice_id",
+        "Invoice",
+        "invoice_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ],
+      [
+        "vehicle_id",
+        "Vehicle",
+        "vehicle_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "item_id",
+        "InventoryItem",
+        "item_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Finance, Approvals and Audit"
+  },
+  "Payment": {
+    "columns": [
+      {
+        "name": "payment_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "receipt_no",
+        "type": "VARCHAR(25)",
+        "null": "N",
+        "default": "",
+        "check": "LIKE 'RCP-%'",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "invoice_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (SETTLES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Invoice.invoice_id"
+        ]
+      },
+      {
+        "name": "payment_type",
+        "type": "VARCHAR(17)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Advance','Full','Installment','LeaseDisbursement','ServiceBill','Refund')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "method",
+        "type": "VARCHAR(12)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Cash','BankTransfer','Card','Cheque','PayOrder','BankLease'); 'BankLease' exactly when payment_type = 'LeaseDisbursement'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "amount",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0 (a refund is a positive amount of type Refund)",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "paid_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "received_by_user_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (RECEIVED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      },
+      {
+        "name": "installment_no",
+        "type": "TINYINT",
+        "null": "Y",
+        "default": "",
+        "check": ">= 1; NOT NULL exactly when payment_type = 'Installment'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "lease_bank",
+        "type": "VARCHAR(12)",
+        "null": "Y",
+        "default": "",
+        "check": "IN ('Meezan','HBL','MCB','BankAlfalah','UBL'); NOT NULL when payment_type = 'LeaseDisbursement'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "lease_reference_enc",
+        "type": "VARBINARY(256)",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when payment_type = 'LeaseDisbursement'",
+        "kind": "simple",
+        "sensitive": "encrypted",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "lease_reference_hash",
+        "type": "CHAR(64)",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL exactly when lease_reference_enc is NOT NULL",
+        "kind": "simple",
+        "sensitive": "hashed",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "instrument_ref",
+        "type": "VARCHAR(30)",
+        "null": "Y",
+        "default": "",
+        "check": "cheque, card or transfer reference",
+        "kind": "simple",
+        "sensitive": "masked",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "approval_request_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL exactly when payment_type = 'Refund'",
+        "kind": "FK (REFUND_AUTHORISED_BY), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ApprovalRequest.approval_request_id"
+        ]
+      }
+    ],
+    "pk": [
+      "payment_id"
+    ],
+    "fks": [
+      [
+        "invoice_id",
+        "Invoice",
+        "invoice_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "received_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "approval_request_id",
+        "ApprovalRequest",
+        "approval_request_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Finance, Approvals and Audit"
+  },
+  "FinancialTransaction": {
+    "columns": [
+      {
+        "name": "txn_id",
+        "type": "BIGINT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (CHARGED_TO)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "txn_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "category",
+        "type": "VARCHAR(11)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Sale','Expense','Procurement','Refund')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "sub_category",
+        "type": "VARCHAR(23)",
+        "null": "N",
+        "default": "",
+        "check": "Sale: VehicleSale, BookingAdvance, ServiceBilling, AccessorySale, PartsSale. Expense: Transport, Commission, WorkshopCost, Other. Procurement: ManufacturerProcurement, PartsProcurement, TradeInPurchase. Refund: BookingRefund",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "direction",
+        "type": "CHAR(3)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('In','Out'); 'In' exactly when category = 'Sale' (a reversal row flips it)",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "amount",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "payment_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (POSTS), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Payment.payment_id"
+        ]
+      },
+      {
+        "name": "procurement_order_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (FOR_ORDER)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ProcurementOrder.procurement_order_id"
+        ]
+      },
+      {
+        "name": "service_job_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (FOR_JOB)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ServiceJob.service_job_id"
+        ]
+      },
+      {
+        "name": "transfer_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (FOR_TRANSFER), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "VehicleTransfer.transfer_id"
+        ]
+      },
+      {
+        "name": "employee_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when sub_category = 'Commission'",
+        "kind": "FK (PAYS_COMMISSION)",
+        "sensitive": "masked",
+        "pk": false,
+        "fk": [
+          "Employee.employee_id"
+        ]
+      },
+      {
+        "name": "reverses_txn_id",
+        "type": "BIGINT",
+        "null": "Y",
+        "default": "",
+        "check": "<> txn_id",
+        "kind": "FK (REVERSES, recursive), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "FinancialTransaction.txn_id"
+        ]
+      },
+      {
+        "name": "description",
+        "type": "NVARCHAR(200)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "posted_by_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (POSTED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      }
+    ],
+    "pk": [
+      "txn_id"
+    ],
+    "fks": [
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "payment_id",
+        "Payment",
+        "payment_id",
+        "ERmandOne",
+        "ERzeroToOne"
+      ],
+      [
+        "procurement_order_id",
+        "ProcurementOrder",
+        "procurement_order_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "service_job_id",
+        "ServiceJob",
+        "service_job_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "transfer_id",
+        "VehicleTransfer",
+        "transfer_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ],
+      [
+        "employee_id",
+        "Employee",
+        "employee_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "reverses_txn_id",
+        "FinancialTransaction",
+        "txn_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ],
+      [
+        "posted_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Finance, Approvals and Audit"
+  },
+  "BranchBudget": {
+    "columns": [
+      {
+        "name": "budget_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (BUDGETED), part of UNIQUE",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "budget_month",
+        "type": "DATE",
+        "null": "N",
+        "default": "",
+        "check": "DAY(budget_month) = 1",
+        "kind": "simple, part of UNIQUE",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "budget_category",
+        "type": "VARCHAR(15)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Procurement','Transport','Commission','WorkshopCost','Other')",
+        "kind": "simple, part of UNIQUE",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "amount",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": ">= 0",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "set_by_user_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (SET_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      },
+      {
+        "name": "set_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "budget_id"
+    ],
+    "fks": [
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "set_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Finance, Approvals and Audit"
+  },
+  "ApprovalRequest": {
+    "columns": [
+      {
+        "name": "approval_request_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "request_type",
+        "type": "VARCHAR(11)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Discount','Transfer','Refund','Procurement')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(9)",
+        "null": "N",
+        "default": "'Pending'",
+        "check": "IN ('Pending','Approved','Rejected','Executed','Cancelled')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "policy_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (GOVERNED_BY)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ApprovalPolicy.policy_id"
+        ]
+      },
+      {
+        "name": "requested_by_user_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (REQUESTS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (RAISED_AT)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "booking_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL exactly when request_type IN ('Discount','Refund')",
+        "kind": "FK (CONCERNS_BOOKING)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Booking.booking_id"
+        ]
+      },
+      {
+        "name": "transfer_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL exactly when request_type = 'Transfer'",
+        "kind": "FK (CONCERNS_TRANSFER), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "VehicleTransfer.transfer_id"
+        ]
+      },
+      {
+        "name": "procurement_order_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL exactly when request_type = 'Procurement'",
+        "kind": "FK (CONCERNS_ORDER), UNIQUE where not NULL",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ProcurementOrder.procurement_order_id"
+        ]
+      },
+      {
+        "name": "requested_amount",
+        "type": "DECIMAL(14,2)",
+        "null": "Y",
+        "default": "",
+        "check": "> 0; NOT NULL when request_type IN ('Discount','Refund','Procurement')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "requested_discount_pct",
+        "type": "DECIMAL(5,2)",
+        "null": "Y",
+        "default": "",
+        "check": "BETWEEN 0 AND 100; NOT NULL exactly when request_type = 'Discount'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "reason",
+        "type": "NVARCHAR(500)",
+        "null": "N",
+        "default": "",
+        "check": "LEN(reason) >= 10",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "requested_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "decided_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= requested_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "executed_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= decided_at; NOT NULL exactly when status = 'Executed'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "approval_request_id"
+    ],
+    "fks": [
+      [
+        "policy_id",
+        "ApprovalPolicy",
+        "policy_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "requested_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "booking_id",
+        "Booking",
+        "booking_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ],
+      [
+        "transfer_id",
+        "VehicleTransfer",
+        "transfer_id",
+        "ERmandOne",
+        "ERzeroToOne"
+      ],
+      [
+        "procurement_order_id",
+        "ProcurementOrder",
+        "procurement_order_id",
+        "ERzeroToOne",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Finance, Approvals and Audit"
+  },
+  "ApprovalAction": {
+    "columns": [
+      {
+        "name": "action_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "approval_request_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (HAS_ACTION)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "ApprovalRequest.approval_request_id"
+        ]
+      },
+      {
+        "name": "action",
+        "type": "VARCHAR(9)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Submitted','Approved','Rejected','Executed','Cancelled','Commented')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "acted_by_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NULL only for system actions such as an expired request",
+        "kind": "FK (DECIDES)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      },
+      {
+        "name": "acted_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "comment",
+        "type": "NVARCHAR(500)",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL when action IN ('Rejected','Commented')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "action_id"
+    ],
+    "fks": [
+      [
+        "approval_request_id",
+        "ApprovalRequest",
+        "approval_request_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ],
+      [
+        "acted_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Finance, Approvals and Audit"
+  },
+  "ApprovalPolicy": {
+    "columns": [
+      {
+        "name": "policy_id",
+        "type": "INT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "request_type",
+        "type": "VARCHAR(11)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Discount','Transfer','Refund','Procurement')",
+        "kind": "simple, natural key (UNIQUE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "threshold_amount",
+        "type": "DECIMAL(14,2)",
+        "null": "Y",
+        "default": "",
+        "check": ">= 0; NULL means always required (Transfer, Refund) or per consultant limit (Discount)",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "approver_role_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "FK (APPROVER_ROLE)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "Role.role_id"
+        ]
+      },
+      {
+        "name": "is_active",
+        "type": "BIT",
+        "null": "N",
+        "default": "1",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "policy_id"
+    ],
+    "fks": [
+      [
+        "approver_role_id",
+        "Role",
+        "role_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Finance, Approvals and Audit"
+  },
+  "AuditLog": {
+    "columns": [
+      {
+        "name": "audit_id",
+        "type": "BIGINT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "table_name",
+        "type": "VARCHAR(60)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "operation",
+        "type": "VARCHAR(12)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('INSERT','UPDATE','DELETE','LOGIN','LOGOUT','LOGIN_FAILED','DECISION')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "key_value",
+        "type": "VARCHAR(100)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "old_values",
+        "type": "NVARCHAR(MAX)",
+        "null": "Y",
+        "default": "",
+        "check": "ISJSON(old_values) = 1",
+        "kind": "simple",
+        "sensitive": "masked (sensitive columns written as masked text, never ciphertext or plaintext)",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "new_values",
+        "type": "NVARCHAR(MAX)",
+        "null": "Y",
+        "default": "",
+        "check": "ISJSON(new_values) = 1",
+        "kind": "simple",
+        "sensitive": "masked",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "app_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (PERFORMS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      },
+      {
+        "name": "db_login",
+        "type": "NVARCHAR(128)",
+        "null": "N",
+        "default": "SUSER_SNAME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "host_name",
+        "type": "NVARCHAR(128)",
+        "null": "Y",
+        "default": "HOST_NAME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "logged_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "audit_id"
+    ],
+    "fks": [
+      [
+        "app_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Finance, Approvals and Audit"
+  },
+  "TransactionLog": {
+    "columns": [
+      {
+        "name": "log_id",
+        "type": "BIGINT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "procedure_name",
+        "type": "NVARCHAR(128)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "outcome",
+        "type": "VARCHAR(10)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Committed','RolledBack')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "error_number",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "NOT NULL exactly when outcome = 'RolledBack'",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "error_message",
+        "type": "NVARCHAR(2048)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "parameters",
+        "type": "NVARCHAR(1000)",
+        "null": "Y",
+        "default": "",
+        "check": "ISJSON(parameters) = 1; no sensitive values",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "app_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "FK (RUNS)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      },
+      {
+        "name": "started_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "ended_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": ">= started_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "log_id"
+    ],
+    "fks": [
+      [
+        "app_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Finance, Approvals and Audit"
+  },
+  "EventOutbox": {
+    "columns": [
+      {
+        "name": "event_id",
+        "type": "BIGINT IDENTITY",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "event_type",
+        "type": "VARCHAR(40)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('StockChanged','VehicleStatusChanged','BayStatusChanged','InquiryCreated','InquiryStatusChanged','AlertRaised','ApprovalChanged')",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "aggregate_type",
+        "type": "VARCHAR(30)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "aggregate_id",
+        "type": "BIGINT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "simple (soft reference)",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "payload",
+        "type": "NVARCHAR(2000)",
+        "null": "N",
+        "default": "",
+        "check": "ISJSON(payload) = 1; no sensitive values",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "created_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "published_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": ">= created_at",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "event_id"
+    ],
+    "fks": [],
+    "area": "Finance, Approvals and Audit"
+  },
+  "StatusTransition": {
+    "columns": [
+      {
+        "name": "entity_name",
+        "type": "VARCHAR(20)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Inquiry','SalesConsultant','Vehicle','Booking','ServiceJob','ApprovalRequest','VehicleTransfer','ProcurementOrder','TestDrive')",
+        "kind": "key part",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "from_status",
+        "type": "VARCHAR(15)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "key part",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "to_status",
+        "type": "VARCHAR(15)",
+        "null": "N",
+        "default": "",
+        "check": "<> from_status",
+        "kind": "key part",
+        "sensitive": "none",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "performed_by",
+        "type": "VARCHAR(80)",
+        "null": "N",
+        "default": "",
+        "check": "name of the procedure or trigger",
+        "kind": "simple",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "entity_name",
+      "from_status",
+      "to_status"
+    ],
+    "fks": [],
+    "area": "Finance, Approvals and Audit"
+  },
+  "CustomerPhone": {
+    "columns": [
+      {
+        "name": "customer_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "mapped key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "Customer.customer_id"
+        ]
+      },
+      {
+        "name": "phone_hash",
+        "type": "CHAR(64)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "mapped key",
+        "sensitive": "hashed",
+        "pk": true,
+        "fk": []
+      },
+      {
+        "name": "phone_enc",
+        "type": "VARBINARY(256)",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "mapped key",
+        "sensitive": "encrypted",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "phone_type",
+        "type": "VARCHAR(6)",
+        "null": "N",
+        "default": "",
+        "check": "IN ('Mobile','Home','Office')",
+        "kind": "mapped key",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_primary",
+        "type": "BIT",
+        "null": "N",
+        "default": "0",
+        "check": "",
+        "kind": "mapped key",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "customer_id",
+      "phone_hash"
+    ],
+    "fks": [
+      [
+        "customer_id",
+        "Customer",
+        "customer_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Sales and CRM"
+  },
+  "RolePermission": {
+    "columns": [
+      {
+        "name": "role_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "mapped key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "Role.role_id"
+        ]
+      },
+      {
+        "name": "permission_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "mapped key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "Permission.permission_id"
+        ]
+      },
+      {
+        "name": "granted_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "role_id",
+      "permission_id"
+    ],
+    "fks": [
+      [
+        "role_id",
+        "Role",
+        "role_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ],
+      [
+        "permission_id",
+        "Permission",
+        "permission_id",
+        "ERoneToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Organisation and Security"
+  },
+  "BranchStock": {
+    "columns": [
+      {
+        "name": "branch_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "mapped key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "Branch.branch_id"
+        ]
+      },
+      {
+        "name": "item_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "mapped key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "InventoryItem.item_id"
+        ]
+      },
+      {
+        "name": "qty_on_hand",
+        "type": "INT",
+        "null": "N",
+        "default": "0",
+        "check": "qty_on_hand >= 0 AND qty_reserved >= 0 AND qty_reserved <= qty_on_hand (safety net, see BR05)",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "qty_reserved",
+        "type": "INT",
+        "null": "N",
+        "default": "0",
+        "check": "as above",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "reorder_level",
+        "type": "INT",
+        "null": "N",
+        "default": "copied from default_reorder_level",
+        "check": ">= 0",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "last_movement_at",
+        "type": "DATETIME2(3)",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      }
+    ],
+    "pk": [
+      "branch_id",
+      "item_id"
+    ],
+    "fks": [
+      [
+        "branch_id",
+        "Branch",
+        "branch_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "item_id",
+        "InventoryItem",
+        "item_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ]
+    ],
+    "area": "Vehicles and Inventory"
+  },
+  "ServiceJobPart": {
+    "columns": [
+      {
+        "name": "service_job_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "mapped key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "ServiceJob.service_job_id"
+        ]
+      },
+      {
+        "name": "item_id",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "",
+        "kind": "mapped key",
+        "sensitive": "none",
+        "pk": true,
+        "fk": [
+          "Part.item_id"
+        ]
+      },
+      {
+        "name": "qty_issued",
+        "type": "INT",
+        "null": "N",
+        "default": "",
+        "check": "> 0",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "qty_consumed",
+        "type": "INT",
+        "null": "N",
+        "default": "0",
+        "check": "qty_consumed >= 0 AND qty_consumed + qty_returned <= qty_issued",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "qty_returned",
+        "type": "INT",
+        "null": "N",
+        "default": "0",
+        "check": ">= 0",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "unit_price",
+        "type": "DECIMAL(14,2)",
+        "null": "N",
+        "default": "",
+        "check": ">= 0",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "is_warranty_claim",
+        "type": "BIT",
+        "null": "N",
+        "default": "0",
+        "check": "",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "issued_at",
+        "type": "DATETIME2(3)",
+        "null": "N",
+        "default": "SYSUTCDATETIME()",
+        "check": "",
+        "kind": "relationship attribute",
+        "sensitive": "none",
+        "pk": false,
+        "fk": []
+      },
+      {
+        "name": "issued_by_user_id",
+        "type": "INT",
+        "null": "Y",
+        "default": "",
+        "check": "",
+        "kind": "relationship attribute, FK",
+        "sensitive": "none",
+        "pk": false,
+        "fk": [
+          "AppUser.app_user_id"
+        ]
+      }
+    ],
+    "pk": [
+      "service_job_id",
+      "item_id"
+    ],
+    "fks": [
+      [
+        "service_job_id",
+        "ServiceJob",
+        "service_job_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "item_id",
+        "Part",
+        "item_id",
+        "ERzeroToMany",
+        "ERmandOne"
+      ],
+      [
+        "issued_by_user_id",
+        "AppUser",
+        "app_user_id",
+        "ERzeroToMany",
+        "ERzeroToOne"
+      ]
+    ],
+    "area": "Workshop"
+  }
+}
