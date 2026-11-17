@@ -1,0 +1,251 @@
+{
+  "pdf": "01_ERD/ERD.pdf",
+  "pdf_bytes": 879876,
+  "pdf_pages": 11,
+  "pdf_repaired": false,
+  "pages": [
+    {
+      "page": 1,
+      "title": "Conceptual ERD Overview",
+      "png_dimensions": [
+        4536,
+        3221
+      ],
+      "png_ink_bounds": [
+        44,
+        242,
+        4487,
+        3172
+      ],
+      "png_sha256": "bc864720d97d8f3a268cd6aa97181deb552ed7fc2f93c992eec6bdd1d2523d7c",
+      "subpixel_channel_difference": 121,
+      "pdf_points": [
+        3196.08,
+        2106.96
+      ],
+      "pdf_text_spans": 172,
+      "result": "PASS"
+    },
+    {
+      "page": 2,
+      "title": "Chen: Organisation and Security",
+      "png_dimensions": [
+        2287,
+        1629
+      ],
+      "png_ink_bounds": [
+        79,
+        79,
+        2244,
+        1580
+      ],
+      "png_sha256": "8a65b7f7393967f3e65a91e1868e89d88159b6b9a5be76bf3140cff087302ebc",
+      "subpixel_channel_difference": 125,
+      "pdf_points": [
+        1555.92,
+        1078.08
+      ],
+      "pdf_text_spans": 92,
+      "result": "PASS"
+    },
+    {
+      "page": 3,
+      "title": "Chen: Sales and CRM",
+      "png_dimensions": [
+        3221,
+        2287
+      ],
+      "png_ink_bounds": [
+        260,
+        79,
+        3172,
+        2247
+      ],
+      "png_sha256": "1c4e0c1d96936d6d9711ff8eb2069791f2b2ece9dc19af2dd346eaaebf5de8e7",
+      "subpixel_channel_difference": 123,
+      "pdf_points": [
+        2094.0,
+        1559.04
+      ],
+      "pdf_text_spans": 180,
+      "result": "PASS"
+    },
+    {
+      "page": 4,
+      "title": "Chen: Vehicles and Inventory",
+      "png_dimensions": [
+        4536,
+        3221
+      ],
+      "png_ink_bounds": [
+        238,
+        192,
+        4487,
+        3193
+      ],
+      "png_sha256": "b3c69c7c04339a510e233eafa406a6168a0f814c64d2741f094ac566218069f1",
+      "subpixel_channel_difference": 121,
+      "pdf_points": [
+        3055.92,
+        2158.08
+      ],
+      "pdf_text_spans": 242,
+      "result": "PASS"
+    },
+    {
+      "page": 5,
+      "title": "Chen: Workshop",
+      "png_dimensions": [
+        3221,
+        2287
+      ],
+      "png_ink_bounds": [
+        276,
+        306,
+        3172,
+        2237
+      ],
+      "png_sha256": "91fe37f131a06d6105b96022c9565ce9c9ebfbd70cf0f947cca50a4ba4d298cc",
+      "subpixel_channel_difference": 121,
+      "pdf_points": [
+        2082.0,
+        1387.92
+      ],
+      "pdf_text_spans": 100,
+      "result": "PASS"
+    },
+    {
+      "page": 6,
+      "title": "Chen: Finance, Approvals and Audit",
+      "png_dimensions": [
+        4536,
+        3221
+      ],
+      "png_ink_bounds": [
+        80,
+        102,
+        4487,
+        3172
+      ],
+      "png_sha256": "8e755c35cb37af0116627b9054fcc68b6fd299ea6e05a81dccb9dcb5fa5b365b",
+      "subpixel_channel_difference": 121,
+      "pdf_points": [
+        3169.92,
+        2208.0
+      ],
+      "pdf_text_spans": 251,
+      "result": "PASS"
+    },
+    {
+      "page": 7,
+      "title": "Logical: Organisation and Security",
+      "png_dimensions": [
+        2652,
+        1372
+      ],
+      "png_ink_bounds": [
+        77,
+        58,
+        2603,
+        1322
+      ],
+      "png_sha256": "e8ca96092cfc3ec506423d8936912cd65ccae3f3836adc679f3a8876232c5ac5",
+      "subpixel_channel_difference": 123,
+      "pdf_points": [
+        1816.08,
+        922.08
+      ],
+      "pdf_text_spans": 118,
+      "result": "PASS"
+    },
+    {
+      "page": 8,
+      "title": "Logical: Sales and CRM",
+      "png_dimensions": [
+        2652,
+        2112
+      ],
+      "png_ink_bounds": [
+        77,
+        58,
+        2603,
+        2062
+      ],
+      "png_sha256": "78e19218f2dee9fe1ac361f5210a809f03f86c4bdb7118cad187f2319f672736",
+      "subpixel_channel_difference": 120,
+      "pdf_points": [
+        1816.08,
+        1455.12
+      ],
+      "pdf_text_spans": 227,
+      "result": "PASS"
+    },
+    {
+      "page": 9,
+      "title": "Logical: Vehicles and Inventory",
+      "png_dimensions": [
+        2652,
+        3112
+      ],
+      "png_ink_bounds": [
+        77,
+        58,
+        2603,
+        3062
+      ],
+      "png_sha256": "463032972a1e82b1a860602060233d3dc49c36d21635ea842e5f7cccc6b34365",
+      "subpixel_channel_difference": 124,
+      "pdf_points": [
+        1816.08,
+        2175.12
+      ],
+      "pdf_text_spans": 331,
+      "result": "PASS"
+    },
+    {
+      "page": 10,
+      "title": "Logical: Workshop",
+      "png_dimensions": [
+        1802,
+        1652
+      ],
+      "png_ink_bounds": [
+        77,
+        58,
+        1754,
+        1602
+      ],
+      "png_sha256": "0a13c00328857ad8a47f90104d729c6999b194a3b72fc904cacbd5cf589e0b4a",
+      "subpixel_channel_difference": 117,
+      "pdf_points": [
+        1204.08,
+        1125.12
+      ],
+      "pdf_text_spans": 121,
+      "result": "PASS"
+    },
+    {
+      "page": 11,
+      "title": "Logical: Finance, Approvals and Audit",
+      "png_dimensions": [
+        2652,
+        2462
+      ],
+      "png_ink_bounds": [
+        77,
+        58,
+        2603,
+        2413
+      ],
+      "png_sha256": "a4077536084c673c54aac1ea8da92ce548a04a739a297b5de0d8df8c3915db76",
+      "subpixel_channel_difference": 121,
+      "pdf_points": [
+        1816.08,
+        1706.88
+      ],
+      "pdf_text_spans": 266,
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS"
+}

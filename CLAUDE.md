@@ -6,11 +6,11 @@ Both of us must explain every object in the viva, so prefer simple solutions we 
 
 ## Where we are
 
-Current phase: 2a (ERD in draw.io)
+Current phase: 2b (Mapping, relational schema, normalization)
 
 - [x] 0 Repository skeleton and CLAUDE.md
 - [x] 1 Conceptual model and data dictionary
-- [ ] 2a ERD in draw.io
+- [x] 2a ERD in draw.io
 - [ ] 2b Mapping, relational schema, normalization
 - [ ] 3 DDL
 - [ ] 4 Data generation (DML)

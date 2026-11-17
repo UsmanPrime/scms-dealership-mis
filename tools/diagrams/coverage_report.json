@@ -1,0 +1,116 @@
+{
+  "conceptual_entities": 46,
+  "core_entities": 24,
+  "supporting_entities": 22,
+  "relationships": 111,
+  "relationship_diamonds": 108,
+  "identifying": [
+    "R65 CONTAINS",
+    "R71 HAS_BAY",
+    "R85 ITEMISES"
+  ],
+  "specializations": 3,
+  "unary": "R97 REVERSES",
+  "participation_ends_checked": 294,
+  "entity_attribute_groups_checked": 371,
+  "complete_tables": 50,
+  "fk_constraints_and_connectors": 117,
+  "reference_stubs": 117,
+  "account_relationship": "AppUser (1,1) to Employee (0,N), N:1; employee_id is not UNIQUE",
+  "one_to_one_uniqueness_audit": [
+    {
+      "relationship": "R02",
+      "column": "Branch.manager_employee_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R06",
+      "enforcement": "subclass primary key"
+    },
+    {
+      "relationship": "R24",
+      "column": "TradeInValuation.resulting_vehicle_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R29",
+      "column": "Booking.trade_in_valuation_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R30",
+      "column": "Delivery.booking_id",
+      "enforcement": "UNIQUE constraint"
+    },
+    {
+      "relationship": "R36",
+      "enforcement": "subclass primary key"
+    },
+    {
+      "relationship": "R45",
+      "enforcement": "subclass primary key"
+    },
+    {
+      "relationship": "R69",
+      "column": "Workshop.branch_id",
+      "enforcement": "UNIQUE constraint"
+    },
+    {
+      "relationship": "R70",
+      "column": "Workshop.manager_employee_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R73",
+      "column": "CustomerVehicle.vehicle_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R78",
+      "column": "ServiceJob.inquiry_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R81",
+      "column": "Invoice.booking_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R82",
+      "column": "Invoice.service_job_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R90",
+      "column": "Payment.approval_request_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R91",
+      "column": "FinancialTransaction.payment_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R95",
+      "column": "FinancialTransaction.transfer_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R97",
+      "column": "FinancialTransaction.reverses_txn_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R106",
+      "column": "ApprovalRequest.transfer_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    },
+    {
+      "relationship": "R107",
+      "column": "ApprovalRequest.procurement_order_id",
+      "enforcement": "filtered unique index WHERE column IS NOT NULL"
+    }
+  ],
+  "composite_fk": "ServiceJob(workshop_id,bay_no) -> ServiceBay(workshop_id,bay_no)",
+  "result": "PASS"
+}

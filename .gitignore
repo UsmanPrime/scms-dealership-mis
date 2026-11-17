@@ -44,3 +44,6 @@ Thumbs.db
 
 # Submission archive is built at the end
 /*.zip
+
+# Actual draw.io previews
+tools/diagrams/preview/

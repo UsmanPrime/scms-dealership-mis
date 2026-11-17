@@ -11,6 +11,7 @@ Conventions used in every section:
 - "FK" in the Kind column marks a column that comes from a relationship in Section 4. In the Chen ERD it is drawn as the relationship, not as an attribute. We list it here so the DDL has one place to read from.
 - Sensitivity values: none, encrypted (AES_256 ciphertext in `VARBINARY(256)` through symmetric key SymKeyScms), hashed (SHA2_256 as `CHAR(64)` hex, or bcrypt for passwords), masked (stored in clear, shown masked or hidden in views and blocked by column DENY for some roles).
 - Error numbers for THROW are assigned in phase 3 and listed in db/errors.md. Here we write 50xxx.
+- `UNIQUE where not NULL` means Phase 3 must create a SQL Server filtered unique index with `WHERE column IS NOT NULL`. An ordinary UNIQUE constraint on a nullable column permits only one NULL, so it does not implement our rule. This applies to every nullable unique attribute in this dictionary, including the 1:1 foreign keys.
 
 ## 1. Changes from plan
 
@@ -219,7 +220,7 @@ Natural key: branch_code (for example ISB-01 for Islamabad Blue Area, KHI-02 for
 | phone | simple | VARCHAR(15) | Y | | | none |
 | opened_on | simple | DATE | N | | | none |
 | is_active | simple | BIT | N | 1 | | none |
-| manager_employee_id | FK (MANAGES) | INT | Y | | | none |
+| manager_employee_id | FK (MANAGES), UNIQUE where not NULL | INT | Y | | | none |
 | created_at | simple | DATETIME2(3) | N | SYSUTCDATETIME() | | none |
 | employee_count | derived | | | | count of WORKS_AT | none |
 
@@ -269,7 +270,7 @@ Key: employee_id, shared with Employee. No surrogate of its own, because a subcl
 
 #### E04 AppUser (core)
 
-Purpose: the login account of an employee. This is the "User" of the rubric.
+Purpose: one login account of an employee. This is the "User" of the rubric. An employee may have several accounts for different roles (OQ2). Every account belongs to exactly one employee and holds exactly one role; employee_id is not UNIQUE.
 Requirements: 8, 10.a, 10.b, 12.a.
 Type: strong.
 Natural key: username. Surrogate: app_user_id INT IDENTITY, because usernames can be changed and the key is stored in every audit row.
@@ -279,7 +280,7 @@ Natural key: username. Surrogate: app_user_id INT IDENTITY, because usernames ca
 | app_user_id | key | INT IDENTITY | N | | | none |
 | username | simple, natural key (UNIQUE) | VARCHAR(40) | N | | LEN >= 4 AND username NOT LIKE '%[^a-z0-9._]%' | none |
 | password_hash | simple | CHAR(60) | N | | LIKE '$2[aby]$%' | hashed (bcrypt cost 12) |
-| employee_id | FK (HAS_ACCOUNT), UNIQUE | INT | N | | | none |
+| employee_id | FK (HAS_ACCOUNT) | INT | N | | | none |
 | role_id | FK (HAS_ROLE) | INT | N | | | none |
 | is_active | simple | BIT | N | 1 | | none |
 | failed_login_count | simple | TINYINT | N | 0 | BETWEEN 0 AND 20 | none |
@@ -853,7 +854,7 @@ Natural key: branch_id (one workshop per branch). Surrogate: workshop_id INT IDE
 | workshop_id | key | INT IDENTITY | N | | | none |
 | branch_id | FK (HOUSES), UNIQUE | INT | N | | | none |
 | name | simple | VARCHAR(100) | N | | | none |
-| manager_employee_id | FK (MANAGES_WORKSHOP) | INT | Y | | | none |
+| manager_employee_id | FK (MANAGES_WORKSHOP), UNIQUE where not NULL | INT | Y | | | none |
 | opening_time | simple | TIME(0) | N | '09:00' | | none |
 | closing_time | simple | TIME(0) | N | '19:00' | > opening_time | none |
 | is_active | simple | BIT | N | 1 | | none |
@@ -1029,7 +1030,7 @@ Why a ledger in addition to Payment: payments only cover money coming from custo
 | payment_id | FK (POSTS), UNIQUE where not NULL | INT | Y | | | none |
 | procurement_order_id | FK (FOR_ORDER) | INT | Y | | | none |
 | service_job_id | FK (FOR_JOB) | INT | Y | | | none |
-| transfer_id | FK (FOR_TRANSFER) | INT | Y | | | none |
+| transfer_id | FK (FOR_TRANSFER), UNIQUE where not NULL | INT | Y | | | none |
 | employee_id | FK (PAYS_COMMISSION) | INT | Y | | NOT NULL when sub_category = 'Commission' | masked |
 | reverses_txn_id | FK (REVERSES, recursive), UNIQUE where not NULL | BIGINT | Y | | <> txn_id | none |
 | description | simple | NVARCHAR(200) | N | | | none |
@@ -1074,7 +1075,7 @@ The deciding user is not stored here, because ApprovalAction already holds it. S
 | branch_id | FK (RAISED_AT) | INT | N | | | none |
 | booking_id | FK (CONCERNS_BOOKING) | INT | Y | | NOT NULL exactly when request_type IN ('Discount','Refund') | none |
 | transfer_id | FK (CONCERNS_TRANSFER), UNIQUE where not NULL | INT | Y | | NOT NULL exactly when request_type = 'Transfer' | none |
-| procurement_order_id | FK (CONCERNS_ORDER) | INT | Y | | NOT NULL exactly when request_type = 'Procurement' | none |
+| procurement_order_id | FK (CONCERNS_ORDER), UNIQUE where not NULL | INT | Y | | NOT NULL exactly when request_type = 'Procurement' | none |
 | requested_amount | simple | DECIMAL(14,2) | Y | | > 0; NOT NULL when request_type IN ('Discount','Refund','Procurement') | none |
 | requested_discount_pct | simple | DECIMAL(5,2) | Y | | BETWEEN 0 AND 100; NOT NULL exactly when request_type = 'Discount' | none |
 | reason | simple | NVARCHAR(500) | N | | LEN(reason) >= 10 | none |
@@ -1196,7 +1197,7 @@ How to read (min,max): the pair written next to an entity says how many relation
 |---|---|---|---|---|---|---|---|
 | R01 | WORKS_AT | Employee (1,1) | Branch (1,N) | N:1 | Every employee works at exactly one branch; every branch has at least one employee. | | no |
 | R02 | MANAGES | Employee (0,1) | Branch (0,1) | 1:1 | An employee manages at most one branch; a branch can be without a manager for a while. | | no |
-| R03 | HAS_ACCOUNT | Employee (0,1) | AppUser (1,1) | 1:1 | Technicians may have no login; every login belongs to exactly one employee. | | no |
+| R03 | HAS_ACCOUNT | AppUser (1,1) | Employee (0,N) | N:1 | Every account belongs to exactly one employee; an employee may have no accounts or separate accounts for different roles (OQ2). | | no |
 | R04 | HAS_ROLE | AppUser (1,1) | Role (0,N) | N:1 | Every user has exactly one role; a new role may have no users yet. | | no |
 | R05 | GRANTS | Role (1,N) | Permission (1,N) | M:N | Every role holds at least one permission; every permission is given to at least one role (the Administrator holds all). | granted_at | no |
 | R06 | IS_A (specialization) | SalesConsultant (1,1) | Employee (0,1) | 1:1 | Every consultant is exactly one employee; most employees are not consultants. Disjoint, partial. | | no |
@@ -1680,7 +1681,7 @@ Why: the role comes from the logged in user in SESSION_CONTEXT, which only exist
 
 **BR14 One pending request per target.** At most one Pending or Approved request per (request_type, booking_id), per transfer and per procurement order.
 Enforced: filtered unique indexes on ApprovalRequest.
-Why: uniqueness over a subset of rows.
+Why: uniqueness over a subset of rows. The 1:1 relationships R106 and R107 additionally allow at most one request per transfer or procurement order across all statuses. Their nullable target FKs have filtered unique indexes with `WHERE transfer_id IS NOT NULL` or `WHERE procurement_order_id IS NOT NULL`, irrespective of request status.
 
 **BR15 A rejection needs a reason.** An ApprovalAction of Rejected or Commented must have a comment.
 Enforced: CHECK on ApprovalAction.
@@ -1716,7 +1717,7 @@ Why: all of them look only at one row, so the cheapest and safest layer is the t
 
 ## 7. Roles and permissions
 
-Each AppUser has one Role (OQ2). Each Role maps to one SQL Server database role (db_role_admin, db_role_consultant, db_role_workshop, db_role_inventory, db_role_finance) with GRANT and DENY, and to a set of Permission rows that the backend and the procedures check. A mark in a cell means the role holds that permission. The letter is the kind of operation (C create, R read, U update, D delete). A scope note limits it: "own" means rows the user is assigned to or created, "branch" means rows of the user's own branch, "masked" means read through a view that masks sensitive columns.
+Each AppUser has exactly one Employee and one Role (OQ2). An Employee may have zero or many AppUser accounts, so the same person can use separate accounts for different roles. Each Role maps to one SQL Server database role (db_role_admin, db_role_consultant, db_role_workshop, db_role_inventory, db_role_finance) with GRANT and DENY, and to a set of Permission rows that the backend and the procedures check. A mark in a cell means the role holds that permission. The letter is the kind of operation (C create, R read, U update, D delete). A scope note limits it: "own" means rows the user is assigned to or created, "branch" means rows of the user's own branch, "masked" means read through a view that masks sensitive columns.
 
 | Permission | Administrator | Sales Consultant | Workshop Manager | Inventory Manager | Finance Officer |
 |---|---|---|---|---|---|
@@ -1822,7 +1823,7 @@ Points the requirements leave open, with the assumption we chose. If the instruc
 | # | Question | Our assumption |
 |---|---|---|
 | OQ1 | The handout gives no amounts for "large" procurement or for refunds. | Procurement above PKR 2,000,000 needs approval. Every booking refund and every vehicle transfer needs approval, whatever the amount. All three live in ApprovalPolicy and can be changed as data. |
-| OQ2 | Can one user hold several roles? | No. One role per user keeps the permission check and the viva explanation simple. A person who needs two roles gets two accounts. |
+| OQ2 | Can one user hold several roles? | No. One role per user keeps the permission check and the viva explanation simple. A person who needs two roles gets two accounts linked to the same Employee. AppUser.employee_id is not UNIQUE; R03 allows Employee (0,N) and AppUser (1,1). |
 | OQ3 | Is a service appointment inquiry a sales lead? | It is an Inquiry (requirement 1 lists it), it gets a lead score, but it is never given to a sales consultant. usp_OpenServiceJob turns it into a ServiceJob. |
 | OQ4 | How many leads can a consultant hold? | max_open_leads defaults to 8 and can be changed per consultant by an Administrator. |
 | OQ5 | What does the consultant state Completed mean, given the handout shows Available, Assigned, Busy, Completed? | Completed means the consultant has just closed their last open lead. It returns to Available by the consultant's action or after 30 minutes, and it never blocks a new assignment. |

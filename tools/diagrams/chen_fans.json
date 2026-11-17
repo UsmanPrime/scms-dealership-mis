@@ -1,0 +1,600 @@
+{
+  "1:Branch": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:Booking": [
+    [
+      "R",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:Inquiry": [
+    [
+      "L",
+      1,
+      null,
+      -50
+    ]
+  ],
+  "1:Customer": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:Variant": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:Vehicle": [
+    [
+      "L",
+      1,
+      null,
+      -50
+    ]
+  ],
+  "1:AppUser": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:Role": [
+    [
+      "R",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:Employee": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:ServiceJob": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:Workshop": [
+    [
+      "T",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:ServiceBay": [
+    [
+      "T",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:InventoryItem": [
+    [
+      "T",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:TestDrive": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:ConsultantAssignment": [
+    [
+      "R",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:Delivery": [
+    [
+      "R",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:VehicleTransfer": [
+    [
+      "T",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:ApprovalRequest": [
+    [
+      "B",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:Invoice": [
+    [
+      "T",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:Payment": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "1:AuditLog": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "4:Vehicle": [
+    [
+      "L",
+      16,
+      100,
+      -50
+    ]
+  ],
+  "4:Variant": [
+    [
+      "T",
+      9,
+      100,
+      0
+    ]
+  ],
+  "4:InventoryItem": [
+    [
+      "R",
+      11,
+      null,
+      -100
+    ]
+  ],
+  "4:Supplier": [
+    [
+      "R",
+      7,
+      null,
+      -150
+    ]
+  ],
+  "4:VehicleTransfer": [
+    [
+      "L",
+      9,
+      100,
+      50
+    ]
+  ],
+  "4:StockMovement": [
+    [
+      "R",
+      7,
+      null,
+      -200
+    ]
+  ],
+  "4:SystemAlert": [
+    [
+      "L",
+      7,
+      null,
+      200
+    ]
+  ],
+  "4:UsedVehicleDetail": [
+    [
+      "L",
+      7,
+      null,
+      0
+    ]
+  ],
+  "4:VehicleModel": [
+    [
+      "L",
+      4,
+      null,
+      0
+    ]
+  ],
+  "4:Make": [
+    [
+      "L",
+      4,
+      null,
+      0
+    ]
+  ],
+  "4:VehicleStatusHistory": [
+    [
+      "L",
+      4,
+      null,
+      0
+    ]
+  ],
+  "4:Part": [
+    [
+      "R",
+      4,
+      null,
+      0
+    ]
+  ],
+  "4:Accessory": [
+    [
+      "R",
+      4,
+      null,
+      0
+    ]
+  ],
+  "4:ProcurementOrderLine": [
+    [
+      "B",
+      5,
+      null,
+      0
+    ]
+  ],
+  "4:Employee": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "4:Branch": [
+    [
+      "L",
+      1,
+      null,
+      -50
+    ]
+  ],
+  "4:Booking": [
+    [
+      "R",
+      1,
+      null,
+      0
+    ]
+  ],
+  "4:Inquiry": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "4:ServiceJob": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "4:Invoice": [
+    [
+      "R",
+      1,
+      null,
+      0
+    ]
+  ],
+  "5:Workshop": [
+    [
+      "T",
+      8,
+      100,
+      0
+    ]
+  ],
+  "5:ServiceBay": [
+    [
+      "L",
+      3,
+      null,
+      50
+    ]
+  ],
+  "5:USES": [
+    [
+      "R",
+      8,
+      null,
+      300
+    ]
+  ],
+  "5:Branch": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "5:Employee": [
+    [
+      "R",
+      1,
+      null,
+      0
+    ]
+  ],
+  "5:Customer": [
+    [
+      "R",
+      1,
+      null,
+      0
+    ]
+  ],
+  "5:Vehicle": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "5:Variant": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "5:Inquiry": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:BranchBudget": [
+    [
+      "L",
+      8,
+      null,
+      -150
+    ]
+  ],
+  "6:AuditLog": [
+    [
+      "L",
+      9,
+      null,
+      0
+    ]
+  ],
+  "6:TransactionLog": [
+    [
+      "T",
+      2,
+      null,
+      0
+    ],
+    [
+      "B",
+      7,
+      null,
+      0
+    ]
+  ],
+  "6:InvoiceLine": [
+    [
+      "L",
+      6,
+      null,
+      0
+    ]
+  ],
+  "6:ApprovalAction": [
+    [
+      "R",
+      4,
+      null,
+      0
+    ]
+  ],
+  "6:ApprovalPolicy": [
+    [
+      "R",
+      4,
+      null,
+      50
+    ]
+  ],
+  "6:EventOutbox": [
+    [
+      "L",
+      8,
+      null,
+      0
+    ]
+  ],
+  "6:StatusTransition": [
+    [
+      "T",
+      2,
+      null,
+      50
+    ]
+  ],
+  "6:AppUser": [
+    [
+      "B",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:ConsultantStatusHistory": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:InquiryStatusHistory": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:ConsultantAssignment": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:VehicleStatusHistory": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:StockMovement": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:SystemAlert": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:Vehicle": [
+    [
+      "R",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:InventoryItem": [
+    [
+      "R",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:Employee": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:ServiceJob": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:Booking": [
+    [
+      "T",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:Branch": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:VehicleTransfer": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:ProcurementOrder": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ],
+  "6:Role": [
+    [
+      "L",
+      1,
+      null,
+      0
+    ]
+  ]
+}

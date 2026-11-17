@@ -1,0 +1,183 @@
+Page 1 Conceptual ERD Overview (4494x3179): 24 entities or tables, 39 relationships, 104 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 12
+      e_21 [TestDrive - DRIVEN_IN] x e_80 [d - SalesConsultant]
+      e_32 [Branch - BOOKED_AT] x e_40 [VehicleTransfer - MOVES]
+      e_32 [Branch - BOOKED_AT] x e_66 [ServiceJob - BILLED_ON]
+      e_36 [Variant - OF_VARIANT] x e_79 [Employee - d]
+      e_37 [Vehicle - LOCATED_AT] x e_66 [ServiceJob - BILLED_ON]
+      e_40 [VehicleTransfer - MOVES] x e_66 [ServiceJob - BILLED_ON]
+      e_45 [VehicleTransfer - SERVES_BOOKING] x e_66 [ServiceJob - BILLED_ON]
+      e_50 [Workshop - HOUSES] x e_79 [Employee - d]
+      e_55 [ServiceJob - PERFORMED_AT] x e_79 [Employee - d]
+      e_57 [ServiceJob - OCCUPIES] x e_79 [Employee - d]
+      e_59 [ServiceJob - BOOKED_FROM] x e_79 [Employee - d]
+      e_66 [ServiceJob - BILLED_ON] x e_75 [ApprovalRequest - CONCERNS_BOOKING]
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 13
+      e_21 passes 0px from isa_Employee d
+      e_3 passes 0px from rel_R69 HOUSES
+      e_30 passes 0px from rel_R30 FULFILLED_BY
+      e_49 passes 0px from rel_R02 MANAGES
+      e_50 passes 0px from rel_R70 MANAGES_WORKSHOP
+      e_63 passes 0px from rel_R82 BILLED_ON
+      e_67 passes 5px from rel_R88 SETTLES
+      ent_ApprovalRequest-rel_R106 only 117px
+      ent_SalesConsultant-rel_R19 only 72px
+      ent_TestDrive-rel_R19 only 72px
+      ent_Vehicle-rel_R41 only 115px
+      ent_VehicleTransfer-rel_R106 only 117px
+      ent_Workshop-rel_R70 only 50px
+  (g) label conflicts: 0
+Page 2 Chen: Organisation and Security (2245x1587): 7 entities or tables, 6 relationships, 75 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 0
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 1
+      e_54 passes 7px from a_51 is_active
+  (g) label conflicts: 0
+Page 3 Chen: Sales and CRM (3179x2245): 13 entities or tables, 21 relationships, 142 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 1
+      e_214 [Vehicle - BECOMES] x e_216 [Booking - RESULTS_IN]
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 1
+      e_219 passes 7px from a_161 test_drive_id
+  (g) label conflicts: 0
+Page 4 Chen: Vehicles and Inventory (4494x3179): 21 entities or tables, 31 relationships, 186 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 9
+      e_24 [StockMovement - MOVEMENT_AT] x e_34 [InventoryItem - ABOUT_ITEM]
+      e_25 [StockMovement - TRANSFER_PEER] x e_34 [InventoryItem - ABOUT_ITEM]
+      e_30 [InventoryItem - STOCKS] x e_44 [StockMovement - RECEIVED_UNDER]
+      e_34 [InventoryItem - ABOUT_ITEM] x e_44 [StockMovement - RECEIVED_UNDER]
+      e_48 [ProcurementOrderLine - ORDERS_VARIANT] x e_59 [Booking - SERVES_BOOKING]
+      e_49 [Variant - ORDERS_VARIANT] x e_66 [Vehicle - SUPPLIED_BY]
+      e_50 [ProcurementOrderLine - ORDERS_ITEM] x e_67 [Supplier - SUPPLIED_BY]
+      e_55 [VehicleTransfer - SENDS] x e_64 [Vehicle - RECEIVED_AS]
+      e_57 [VehicleTransfer - RECEIVES_TRANSFER] x e_64 [Vehicle - RECEIVED_AS]
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 16
+      e_139 passes 7px from a_140 sku
+      e_161 passes 7px from a_162 name
+      e_163 passes 8px from a_164 supplier_type
+      e_193 passes 6px from a_194 movement_type
+      e_195 passes 7px from a_196 quantity
+      e_197 passes 8px from a_198 unit_cost
+      e_215 passes 8px from a_212 message
+      e_217 passes 7px from a_214 raised_at
+      e_219 passes 6px from a_216 acknowledged_at
+      e_34 passes 0px from rel_R47 RECORDS_MOVEMENT
+      e_35 passes 0px from a_158 margin_pct
+      e_48 passes 6px from ent_Booking Booking
+      e_65 passes 0px from a_68 procurement_order_id
+      e_85 passes 8px from a_82 received_at
+      e_87 passes 7px from a_84 total_amount
+      e_89 passes 8px from a_90 chassis_no
+  (g) label conflicts: 0
+Page 5 Chen: Workshop (3179x2245): 11 entities or tables, 12 relationships, 73 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 0
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 5
+      e_102 passes 7px from a_99 qty_returned
+      e_104 passes 6px from a_101 unit_price
+      e_106 passes 5px from a_103 is_warranty_claim
+      e_108 passes 4px from a_105 issued_at
+      e_110 passes 4px from a_107 issued_by_user_id
+  (g) label conflicts: 0
+Page 6 Chen: Finance, Approvals and Audit (4494x3179): 28 entities or tables, 38 relationships, 181 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 14
+      e_10 [FinancialTransaction - POSTS] x e_14 [Booking - ISSUED_ON]
+      e_11 [Payment - REFUND_AUTHORISED_BY] x e_55 [FinancialTransaction - POSTED_BY]
+      e_12 [ApprovalRequest - REFUND_AUTHORISED_BY] x e_32 [BranchBudget - BUDGETED]
+      e_14 [Booking - ISSUED_ON] x e_55 [FinancialTransaction - POSTED_BY]
+      e_17 [Invoice - INVOICED_AT] x e_24 [ServiceJob - FOR_JOB]
+      e_28 [VehicleTransfer - FOR_TRANSFER] x e_31 [Branch - BUDGETED]
+      e_28 [VehicleTransfer - FOR_TRANSFER] x e_34 [Branch - RAISED_AT]
+      e_29 [FinancialTransaction - FOR_ORDER] x e_31 [Branch - BUDGETED]
+      e_29 [FinancialTransaction - FOR_ORDER] x e_34 [Branch - RAISED_AT]
+      e_30 [ProcurementOrder - FOR_ORDER] x e_36 [VehicleTransfer - CONCERNS_TRANSFER]
+      e_32 [BranchBudget - BUDGETED] x e_46 [Booking - CONCERNS_BOOKING]
+      e_40 [ApprovalPolicy - GOVERNED_BY] x e_64 [AppUser - CREATED_BY]
+      e_44 [ApprovalAction - HAS_ACTION] x e_64 [AppUser - CREATED_BY]
+      e_59 [AppUser - REQUESTS] x e_64 [AppUser - CREATED_BY]
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 23
+      a_103 tax_amount 50px from rel_R88 SETTLES
+      a_105 total_amount 50px from rel_R88 SETTLES
+      a_247 entity_name 24px from rel_R59 ACKNOWLEDGED_BY
+      e_108 passes 6px from a_105 total_amount
+      e_110 passes 7px from a_107 status
+      e_126 passes 8px from a_123 installment_no
+      e_128 passes 7px from a_125 lease_bank
+      e_130 passes 6px from a_127 lease_reference_enc
+      e_132 passes 5px from a_129 lease_reference_hash
+      e_14 passes 0px from a_147 signed_amount
+      e_14 passes 0px from rel_R91 POSTS
+      e_146 passes 7px from a_143 amount
+      e_148 passes 6px from a_145 description
+      e_150 passes 6px from a_151 budget_month
+      e_152 passes 7px from a_153 budget_category
+      e_6 passes 0px from rel_R84 ISSUED_BY
+      e_64 passes 4px from rel_R109 DECIDES
+      e_86 passes 8px from a_83 requested_amount
+      e_88 passes 7px from a_85 requested_discount_pct
+      e_90 passes 6px from a_87 reason
+      e_92 passes 5px from a_89 requested_at
+      e_94 passes 5px from a_91 decided_at
+      e_96 passes 4px from a_93 executed_at
+  (g) label conflicts: 0
+Page 7 Logical: Organisation and Security (2610x1330): 8 entities or tables, 0 relationships, 9 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 0
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 0
+  (g) label conflicts: 0
+Page 8 Logical: Sales and CRM (2610x2070): 9 entities or tables, 0 relationships, 24 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 0
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 0
+  (g) label conflicts: 0
+Page 9 Logical: Vehicles and Inventory (2610x3070): 16 entities or tables, 0 relationships, 39 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 0
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 0
+  (g) label conflicts: 0
+Page 10 Logical: Workshop (1760x1610): 5 entities or tables, 0 relationships, 14 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 0
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 0
+  (g) label conflicts: 0
+Page 11 Logical: Finance, Approvals and Audit (2610x2420): 12 entities or tables, 0 relationships, 31 edges
+  (a) overlapping shapes: 0
+  (b) edges through shapes: 0
+  (c) edge crossings: 0
+  (d) outside page: 0
+  (e) colour styles: 0
+  (f) spacing warnings: 0
+  (g) label conflicts: 0

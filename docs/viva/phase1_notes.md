@@ -6,7 +6,7 @@ Read this first, then docs/design/conceptual_model.md when you want the detail.
 
 We split the system into five subject areas. Each one maps to one page of the ERD.
 
-**Organisation and Security.** A Branch is a showroom or a warehouse in a city. Every Employee works at one branch. A SalesConsultant is a subclass of Employee with extra facts: specialization, availability status, discount limit and how many leads they can hold. Employees who log in have one AppUser account, and each account has one Role. A Role is granted many fine grained Permissions such as booking.create or vehicle.cost.read.
+**Organisation and Security.** A Branch is a showroom or a warehouse in a city. Every Employee works at one branch. A SalesConsultant is a subclass of Employee with extra facts: specialization, availability status, discount limit and how many leads they can hold. An Employee may have zero or many AppUser accounts. A person who needs two roles uses two accounts linked to the same Employee. Each account belongs to exactly one Employee and has exactly one Role. A Role is granted many fine grained Permissions such as booking.create or vehicle.cost.read.
 
 **Sales and CRM.** A Customer places Inquiries. Each inquiry names a preferred branch, a type (test drive, purchase, trade in, service), a channel and usually a car variant. We store a lead score and a Hot, Warm or Cold priority on the inquiry. ConsultantAssignment records which consultant handled which lead and how it ended. An inquiry can lead to TestDrives, TradeInValuations and a Booking. A Booking reserves exactly one Vehicle. When the booking is fully paid the car is Sold, and a Delivery row hands it over.
 
@@ -17,6 +17,8 @@ We split the system into five subject areas. Each one maps to one page of the ER
 **Finance, Approvals and Audit.** An Invoice bills either one booking or one service job. Payments settle invoices. Every payment, expense and procurement posts one row to FinancialTransaction, our ledger, which is never edited. BranchBudget sets monthly limits. Critical actions (big discounts, vehicle transfers, refunds, large purchase orders) start as a Pending ApprovalRequest, and every step is an ApprovalAction row. AuditLog records every data change with the logged in user. TransactionLog records the outcome of every procedure.
 
 **How the rules are enforced.** Rules about one row are CHECK constraints. Uniqueness rules are UNIQUE constraints or filtered unique indexes (for example one active booking per car). Rules that look at other tables and must hold for every client are triggers (no booking of a Reserved car, no negative stock, ledger is append only). Rules that need the logged in user or a choice between rows are stored procedures (auto assignment of consultants, picking a workshop bay, approvals).
+
+**Nullable uniqueness.** A branch manager, workshop manager, transfer cost or procurement approval request follows its documented 1:1 rule. The nullable foreign key is unique only when it has a value. In Phase 3 we enforce this with a filtered unique index using WHERE column IS NOT NULL, so many rows may still have NULL. AppUser.employee_id has no uniqueness rule because an employee can have several accounts.
 
 **Numbers to remember.** 46 entity types (24 shown on the overview page), 50 tables after mapping, 111 relationships, 43 business rules, 9 status machines, 5 roles.
 
