@@ -1,0 +1,44 @@
+Deployment 1 exit 0
+Changed database context to 'ScmsDB'.
+name current_value
+---- -------------
+Seq_Phase6Invoice 7
+Deployment 2 exit 0
+Changed database context to 'ScmsDB'.
+name current_value
+---- -------------
+Seq_Phase6Invoice 7
+name
+----
+usp_ApplyApproval
+usp_AssignConsultant
+usp_AuthorizeOrThrow
+usp_BookVehicle
+usp_CancelBooking
+usp_CheckExpenseBudget
+usp_CreateApprovalRequest
+usp_CreateInquiry
+usp_DecideApproval
+usp_DeliverVehicle
+usp_DispatchTransfer
+usp_EncryptLeaseReference
+usp_EscalateOverdueJobs
+usp_ExecuteApproval
+usp_IssuePart
+usp_LockApprovalTarget
+usp_OpenServiceJob
+usp_ReceiveTransfer
+usp_RecordExpense
+usp_RecordPayment
+usp_RefreshLeadPriority
+usp_ReleaseCancelledBooking
+usp_RequestDiscount
+usp_RequestTransfer
+usp_SettleBooking
+usp_WriteTransactionOutcome
+procedure_count
+---------------
+26
+operational_triggers
+--------------------
+0

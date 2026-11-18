@@ -55,8 +55,7 @@ For the lab demonstration we execute `04_SQL/SSMS_Verification.sql` in an ordina
 From PowerShell in the repository root, deploy the schema if needed and then choose a data mode. The validation that follows a bulk mode expects the scale selected for that run. Use full after a rehearsal. Use full or standalone validation for a database that already contains the full dataset.
 
 ```powershell
-.\db
-un_all.cmd
+.\db\run_all.cmd
 .\db\load_data.cmd sample
 .\db\load_data.cmd small
 .\db\load_data.cmd full
@@ -66,3 +65,32 @@ sqlcmd -S 'localhost\SCMS2022' -E -C -I -b -d ScmsDB -i db/tests/02_data_validat
 In SSMS 22, run `db/10_sample_data.sql` for the demo only. For the 1 percent rehearsal, run `db/tests/phase4_small.sql`, then `db/11_bulk_data.sql`, then `db/tests/02_data_validation.sql` on the same connection. In a new connection, run `04_SQL/dml.sql` for the sample and full load. Use an ordinary Query Editor window with SQLCMD mode off. To reuse the rehearsal connection for a full load, first execute `EXEC sys.sp_set_session_context @key=N'scms_bulk_percent', @value=NULL;`.
 
 We rebuild the submission DML by concatenating the two numbered data scripts in order with their section comments. See the [generation report](../04_SQL/Data_Generation_Report.md) for the screenshot checklist and the [demo login list](credentials.md) for application credentials.
+
+## Phase 5 reports
+
+We run the query script separately from schema deployment and the data load. We use the Windows account that deployed the database so the session can read the report tables and request execution plans. Connect to `ScmsDB` in SSMS and open [queries.sql](../04_SQL/queries.sql). The [query catalog](../04_SQL/Query_Catalog.md) gives the viva selections and links to the SSMS results.
+
+From PowerShell at the repository root, we rebuild the submission copy from the numbered source and regenerate the evidence with the installed Windows PowerShell and SQL Server client provider.
+
+```powershell
+Copy-Item -LiteralPath db/12_queries.sql -Destination 04_SQL/queries.sql
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/sql/Run-Phase5.ps1
+```
+
+To run the submission as one script from the command line, use the installed sqlcmd.
+
+```powershell
+sqlcmd -S 'localhost\SCMS2022' -E -C -b -I -d master -i 04_SQL/queries.sql
+```
+
+## Phase 6 procedure deployment
+
+After the Phase 3 schema and permission seed are installed, run `db\deploy_procedures.cmd` or open `db/20_procedures.sql` in a ScmsDB Query Editor and execute it. The deployment checks for the invoice sequence and preserves its current value on a rerun. Use this command to update the procedure layer on an existing database. The schema runner and bulk loader remain separate.
+
+Run `db/tests/05_procedures_test.sql` to execute the committed fixture suite and its cleanup. Follow [the session instructions](../05_Transactions/sessions/README.md) for T4 and T5. For the 50-client test, pause OneDrive sync before running `npm ci --prefix tools/bench`. Then run `node tools/bench/concurrent_booking.js`. The benchmark uses the existing ODBC Driver 18 installation and Windows integrated authentication on the local SQL Server instance.
+
+Application accounts are checked in the procedures. The backend must authenticate the user before setting `app_user_id` on the same SQL connection. SQL role membership must match that application role for a regular SQL principal. We reserve role-bearing SQL credentials for the trusted application or scheduler. SQL Server lets a client set its own session context, so an end user who receives those SQL credentials could impersonate another application account of the same SQL role. Protected read projections are planned for Phase 8.
+
+## SCMS Storage Policy
+
+Run `.\tools\env\Backup-SCMS.ps1` for a verified copy-only backup in `D:\SCMS_Local\sql\backups`. The SQL Server service identity needs Modify access to that folder. Connect to `localhost\SCMS2022` in SSMS 22 before checking file locations. Use the [migration report](SCMS_Storage_Migration_Report.md) for the metadata query and current verification status. See the [storage policy](SCMS_Storage_Policy.md) for process-scoped temporary paths.

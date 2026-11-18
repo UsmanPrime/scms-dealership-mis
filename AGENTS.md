@@ -6,7 +6,7 @@ Both of us must explain every object in the viva, so prefer simple solutions we 
 
 ## Where we are
 
-Current phase: 4 implemented and audited on SQL Server 2022 Developer. Push 4 is ready for Alishba. Phase 5 has not started.
+Current phase: 6 implemented and verified on SQL Server 2022 Developer. Phase 7 is next. Push 5 remains pending for Alishba.
 
 - [x] 0 Repository skeleton and AGENTS.md
 - [x] 1 Conceptual model and data dictionary
@@ -14,8 +14,8 @@ Current phase: 4 implemented and audited on SQL Server 2022 Developer. Push 4 is
 - [x] 2b Mapping, relational schema, normalization
 - [x] 3 DDL
 - [x] 4 Data generation (DML)
-- [ ] 5 Queries
-- [ ] 6 Transactions and concurrency
+- [x] 5 Queries
+- [x] 6 Transactions and concurrency
 - [ ] 7 Triggers
 - [ ] 8 Views and latency comparison
 - [ ] 9 Indexing
@@ -35,10 +35,14 @@ Current phase: 4 implemented and audited on SQL Server 2022 Developer. Push 4 is
 - docs/design/conceptual_model.md is the single source of truth for entities, attributes, relationships and business rules. If a later phase changes the schema, update that file in the same session.
 - The repository is inside a OneDrive folder. Never create deeply nested temp folders here; use the session scratch directory. Before any npm install, remind us to pause OneDrive sync.
 
+
+## SCMS Storage Policy
+
+The repository and final submission stay on E:. Use D:\SCMS_Local for supported local downloads, caches, database backups, scratch data and temporary output. Reuse tools already installed under D:\tools. Check the storage policy before installing dependencies or generating large artifacts. Run tools/env/Enter-SCMS.ps1 in the shell that will launch project tools. Keep backups and secrets outside Git. Move SQL Server files only with supported SQL Server procedures. Small OS and application files may remain on C:. Preserve installed applications and system files.
 ## Database
 
 - SQL Server 2022, database ScmsDB, T-SQL only.
-- db/ holds the numbered scripts we actually run (NN_name.sql). db/run_all.cmd and db/run_all.sh run schema scripts 00 to 05 in numeric order and stop at the first error. Use db/load_data.cmd for the opt-in demo or bulk data load. db/tests/ holds validation scripts.
+- db/ holds the numbered scripts we actually run (NN_name.sql). db/run_all.cmd and db/run_all.sh run schema scripts 00 to 05 in numeric order and stop at the first error. Use db/load_data.cmd for the opt-in demo or bulk data load. Use db/deploy_procedures.cmd to deploy Phase 6 separately. db/tests/ holds validation scripts.
 - The SQL files in the submission folders (04_SQL to 08_Indexing) are copies built from db/. Change db/ first, then rebuild the copy.
 - Every script runs top to bottom in SSMS and in sqlcmd without errors, and can be run again safely. Use DROP ... IF EXISTS and CREATE OR ALTER.
 - Every script after 00 starts with `USE ScmsDB;` and `GO`, because run_all connects to master.

@@ -1,0 +1,82 @@
+Table | initial rows | final rows
+Accessory | 1 | 1
+ApprovalAction | 307 | 307
+ApprovalPolicy | 4 | 4
+ApprovalRequest | 104 | 104
+AppUser | 9 | 9
+AuditLog | 0 | 0
+Booking | 60000 | 60000
+Branch | 12 | 12
+BranchBudget | 540 | 540
+BranchStock | 74 | 74
+ConsultantAssignment | 60012 | 60012
+ConsultantStatusHistory | 216 | 216
+Customer | 50000 | 50000
+CustomerPhone | 50000 | 50000
+CustomerVehicle | 20002 | 20002
+Delivery | 39000 | 39000
+Employee | 300 | 300
+EventOutbox | 0 | 0
+FinancialTransaction | 501825 | 501825
+Inquiry | 300000 | 300000
+InquiryStatusHistory | 1099220 | 1099220
+InventoryItem | 8 | 8
+Invoice | 119098 | 119098
+InvoiceLine | 122244 | 122244
+Make | 8 | 8
+Part | 7 | 7
+Payment | 146770 | 146770
+Permission | 102 | 102
+ProcurementOrder | 102 | 102
+ProcurementOrderLine | 102 | 102
+Role | 5 | 5
+RolePermission | 234 | 234
+SalesConsultant | 228 | 228
+ServiceBay | 36 | 36
+ServiceJob | 80000 | 80000
+ServiceJobPart | 3146 | 3146
+StatusTransition | 75 | 75
+StockMovement | 3752 | 3752
+Supplier | 1 | 1
+SystemAlert | 0 | 0
+TestDrive | 2495 | 2495
+TradeInValuation | 1 | 1
+UsedVehicleDetail | 1 | 1
+Variant | 17 | 17
+Vehicle | 40000 | 40000
+VehicleModel | 17 | 17
+VehicleStatusHistory | 198988 | 198988
+VehicleTransfer | 1 | 1
+Workshop | 12 | 12
+TransactionLog | 0 | 355
+All 49 other table counts match the initial baseline.
+columns
+-------
+472
+trusted_foreign_keys
+--------------------
+117
+checks
+------
+202
+status vehicle_count
+------ -------------
+Available 988
+Delivered 39000
+Reserved 12
+outcome outcomes
+------- --------
+Committed 115
+RolledBack 240
+role_name permission_grants
+--------- -----------------
+Administrator 102
+FinanceOfficer 38
+InventoryManager 37
+SalesConsultant 32
+WorkshopManager 25
+granted_internal_helpers
+------------------------
+0
+Phase 5 query batches: 35, sqlcmd exit 0.
+The two Phase 5 SQL copies have an identical SHA256 hash.

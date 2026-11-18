@@ -1,0 +1,151 @@
+﻿Changed database context to 'ScmsDB'.
+test error_number observed
+---- ------------ --------
+missing permission 50012 Action is outside the granted permission or resource scope.
+test
+----
+matching SQL principal and role
+test error_number
+---- ------------
+SQL principal and app role mismatch 50012
+test error_number observed
+---- ------------ --------
+cross-branch inquiry 50012 Action is outside the granted permission or resource scope.
+inquiry_id status priority lead_score
+---------- ------ -------- ----------
+300043 New Hot 100
+300044 New Warm 65
+300046 New Cold 35
+test inquiry_id priority lead_score
+---- ---------- -------- ----------
+lead refresh 300044 Warm 58
+T2 Consultant assignment and SAVEPOINT
+availability_status max_open_leads
+------------------- --------------
+Completed 4
+availability_status open_leads last_assigned_at
+------------------- ---------- ----------------
+Assigned 1 2026-11-18 07:59:30.629
+test alert_type
+---- ----------
+No eligible consultant LeadUnassigned
+stage assignment_id
+----- -------------
+assignment before downstream error 60041
+stage xact_state_before_rollback error_number
+----- -------------------------- ------------
+full rollback -1 547
+stage step
+----- ----
+before savepoint rollback 1
+before savepoint rollback 2
+committable_state
+-----------------
+1
+stage step
+----- ----
+after commit 1
+T1 Booking and reservation
+vehicle_id status
+---------- ------
+40041 Available
+vehicle_status booking_status inquiry_status booking_id
+-------------- -------------- -------------- ----------
+Reserved Pending Booked 60022
+test error_number observed
+---- ------------ --------
+second active booking 50010 Vehicle is already booked or unavailable.
+procedure_name outcome error_number app_user_id
+-------------- ------- ------------ -----------
+usp_BookVehicle Committed NULL 8
+usp_BookVehicle RolledBack 50010 8
+T3 Payment and invoice atomicity
+invoice_count_before
+--------------------
+0
+invoice_no status total_amount paid category sub_category direction ledger_amount
+---------- ------ ------------ ---- -------- ------------ --------- -------------
+INV-PFX-96-2026-000008 PartPaid 6000000.00 300000.00 Sale BookingAdvance In  300000.00
+test error_number observed
+---- ------------ --------
+payment overrun 50017 Amount is inconsistent with the outstanding balance.
+test booking_status vehicle_status delivery_id
+---- -------------- -------------- -----------
+delivered Delivered Delivered 39005
+test error_number observed
+---- ------------ --------
+duplicate delivery 50015 Delivery requires one settled booking at the selling branch.
+test error_number observed
+---- ------------ --------
+unauthorized discount decision 50012 Action is outside the granted permission or resource scope.
+test error_number observed
+---- ------------ --------
+same employee different account 50019 The requester and decision maker must be different employees.
+test error_number observed
+---- ------------ --------
+unapproved discount execution 50018 Only an approved request can be executed.
+test error_number observed
+---- ------------ --------
+executed approval cannot run again 50018 Only an approved request can be executed.
+test error_number observed
+---- ------------ --------
+receive before dispatch 50015 Only a dispatched transfer can be received.
+test error_number observed
+---- ------------ --------
+cross-branch dispatch 50012 Action is outside the granted permission or resource scope.
+status vehicle_status current_branch_id from_branch_id to_branch_id
+------ -------------- ----------------- -------------- ------------
+Dispatched InTransit 44 44 43
+stage balance_due invoice_count
+----- ----------- -------------
+before failed payment 5460000.00 0
+test error_number observed
+---- ------------ --------
+payment rolled back after posting 50015 Vehicle must be reserved before full settlement.
+stage status fully_paid_at balance_due invoice_count line_count failed_receipts failed_ledger_posts
+----- ------ ------------- ----------- ------------- ---------- --------------- -------------------
+after failed payment Pending NULL 5460000.00 0 0 0 0
+procedure_name outcome error_number app_user_id parameters
+-------------- ------- ------------ ----------- ----------
+usp_RecordPayment RolledBack 50015 8 {"booking_id":60023}
+status vehicle_status current_branch_id
+------ -------------- -----------------
+Received Reserved 43
+refunded_booking released_vehicle payment_type direction amount
+---------------- ---------------- ------------ --------- ------
+Cancelled Available Refund Out 300000.00
+test status
+---- ------
+unpaid cancellation Available
+test payment_type amount encrypted_reference
+---- ------------ ------ -------------------
+lease settled LeaseDisbursement 5700000.00 1
+Workshop, stock, scheduler and expenses
+service_job_id status bay_no
+-------------- ------ ------
+80007 InProgress 1
+80008 Queued NULL
+test error_number observed
+---- ------------ --------
+insufficient parts 50020 Available stock is insufficient.
+qty_on_hand movements
+----------- ---------
+8 1
+escalation_level alert_type severity open_alerts
+---------------- ---------- -------- -----------
+3 JobEscalated Critical 1
+test error_number observed
+---- ------------ --------
+invalid expense category 50013 The supplied expense values are invalid.
+test error_number observed
+---- ------------ --------
+expense exceeds budget 50021 The monthly budget is missing or insufficient.
+txn_id category sub_category direction amount
+------ -------- ------------ --------- ------
+501847 Expense Other Out 100.00
+result
+------
+All 18 required procedure entry points exercised
+result
+------
+PASS. Fixture removed. TransactionLog outcomes retained.

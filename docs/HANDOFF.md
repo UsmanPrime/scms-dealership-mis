@@ -12,9 +12,15 @@ No conceptual model change was needed. Phases 6 to 8 still supply procedures, tr
 
 Phase 4 data was loaded on the same SCMS2022 instance. The schema deployment and data load have separate commands. We use `db/load_data.cmd` in demo, 1 percent or full mode. The numbered DML sources are copied into `04_SQL/dml.sql`. The local setup guide has the exact mode names and SSMS commands.
 
-The five demo stories trace a leased Civic sale with first service, a discounted Corolla sale, a lost Swift lead, a pending transfer and an overdue warranty job. The final audit measured 60,000 distinct booked inquiries (20.00 percent) and 39,000 delivered inquiries (13.00 percent) across 300,000 inquiries. No inquiry has repeated bookings. We kept the booking and vehicle links. The workshop extension added parts to 3,144 existing closed repair and warranty jobs and posted their warranty costs. The ledger now has 501,825 rows and 3,146 jobs have parts. The full DML is rerunnable. See `04_SQL/data_load_report.txt` and `db/tests/02_data_validation_output.txt` for the live evidence. Phase 5 has not started.
+The five demo stories trace a leased Civic sale with first service, a discounted Corolla sale, a lost Swift lead, a pending transfer and an overdue warranty job. The final audit measured 60,000 distinct booked inquiries (20.00 percent) and 39,000 delivered inquiries (13.00 percent) across 300,000 inquiries. No inquiry has repeated bookings. We kept the booking and vehicle links. The workshop extension added parts to 3,144 existing closed repair and warranty jobs and posted their warranty costs. The ledger now has 501,825 rows and 3,146 jobs have parts. The full DML is rerunnable. See `04_SQL/data_load_report.txt` and `db/tests/02_data_validation_output.txt` for the load evidence.
 
-Push 4 is pending for Alishba Inam (`alishba-1805`). The planned message is `DDL, database roles and sample plus bulk data`. We keep the five pushes per member plan. Both members should be ready to explain the DDL, batch checkpoints and finance reconciliation. Older progress paragraphs below describe the historical Phase 2b handoff.
+Alishba Inam (`alishba-1805`) completed Push 4 in commit `66b39f4`, as reported by the team. The commit covered DDL, database roles, sample and bulk data. We keep the five pushes per member plan. Both members should be ready to explain the DDL, batch checkpoints and finance reconciliation. Older progress paragraphs below describe the historical Phase 2b handoff.
+
+We completed Phase 5 on the same SQL Server 2022 Developer instance. All 35 query batches succeeded. We verified 32 nonempty results and three valid empty results. The existing data audit passed 29 checks with zero violations. The canonical SQL is `db/12_queries.sql` and its submission copy is `04_SQL/queries.sql`. The catalog, result samples, actual plan summaries and seven SSMS screenshots are in `04_SQL/`. Phase 6 is implemented and verified. Push 5 remains pending for Alishba with the message `Queries, transactions and concurrency tests`.
+
+Phase 6 adds 18 procedure entry points and eight private helpers in `db/20_procedures.sql`. The deployment command ran twice successfully and preserved invoice numbering. The 18-entry-point suite passed. We demonstrated all five isolation levels with distinct SQL Server sessions. The booking race showed a waiting update lock and a single commit. Each of two 50-client runs produced one booking and 49 rejections with 50010. All 29 integrity checks and 35 Phase 5 query batches passed again. The fixture rows were removed. Transaction outcomes remain in TransactionLog.
+
+Phase 7 starts from `05_Transactions/Phase7_Integration_Contract.md`. Move procedure side effects and add their replacement triggers in the same migration. BR12 now checks both account and employee identity. The report, output files and SSMS replay steps are in `05_Transactions/`.
 
 ## 1. Project and team
 
@@ -71,7 +77,9 @@ Required ZIP folders: `01_ERD/ 02_Schema/ 03_Normalization/ 04_SQL/ 05_Transacti
 | 2a ERD | Complete and pushed by Usman, commit 2471d2e (reported by the team). | `01_ERD/ERD.drawio` and `01_ERD/ERD.pdf`, 11 validated pages. Actual PNGs in ignored previews. Generation, coverage and export validators in `tools/diagrams/`. |
 | 2b Mapping and normalization | Complete, Push 3 by Alishba, commit 004d8c2 (team reported). | Mapping, five schema pages, full dictionary and normalization report. See docs/design/phase2b_validation.md. |
 | 3 DDL | Complete, executed twice and validated on SQL Server 2022. | `04_SQL/Phase3_Execution_Report.md` |
-| 4 to 16 | Not started | Prompts in `docs/REMAINING_PROMPTS.md` |
+| 4 Data generation | Complete and audited | `04_SQL/Data_Generation_Report.md`, `04_SQL/data_load_report.txt` |
+| 5 Queries | Complete, 35 of 35 executed and verified | `04_SQL/queries.sql`, `04_SQL/query_results.txt`, `04_SQL/Query_Catalog.md`, `04_SQL/SSMS_Evidence/` |
+| 6 to 16 | Not started | Prompts in `docs/REMAINING_PROMPTS.md` |
 
 Key modelling decisions already made: weak entities ServiceBay (owner Workshop, partial key bay_no), InvoiceLine, ProcurementOrderLine; specializations Employee to SalesConsultant (disjoint, partial), Vehicle to UsedVehicleDetail (partial), InventoryItem to Part and Accessory (disjoint, total); ApprovalPolicy table for thresholds; SystemAlert as one alert inbox; StatusTransition lookup used by status guard triggers; self approval blocked by trg_ApprovalAction_NoSelfApproval (not a CHECK); negative stock blocked in trg_StockMovement_Apply and trg_ServiceJobPart_IssueStock with a CHECK on BranchStock as safety net; Reserved to Sold done in usp_RecordPayment when payments reach net payable or a lease disbursement is recorded; Delivered only via usp_DeliverVehicle.
 
@@ -154,3 +162,7 @@ Push plan (5 each):
 | 10 | Wed 25 Nov | Phase 15, convert reports to PDF, paste screenshots |
 | 11 | Thu 26 Nov | Demo video, viva drill |
 | 12 | Fri 27 Nov | Clean database rerun, Phase 16, submit a day early |
+
+## SCMS Storage Policy
+
+We keep the E: repository and submission files in place. We use `D:\SCMS_Local` for local work and reuse `D:\tools`. Load `tools/env/Enter-SCMS.ps1` before running SCMS tasks. See the [storage policy](SCMS_Storage_Policy.md) and [migration report](SCMS_Storage_Migration_Report.md). Push 5 still belongs to Alishba.

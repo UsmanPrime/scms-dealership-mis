@@ -1673,8 +1673,8 @@ Why: rubric trigger requirement, and the user cannot be faked from a column the 
 Enforced: procedure, plus the status machine (only Approved to Executed exists).
 Why: the lock and the status move together stop the same approval from executing twice under concurrency.
 
-**BR12 A requester cannot decide their own request.** The user who raised a request cannot approve or reject it.
-Enforced: trg_ApprovalAction_NoSelfApproval joins inserted ApprovalAction rows with action Approved or Rejected to ApprovalRequest and throws 50xxx if acted_by_user_id equals requested_by_user_id; usp_DecideApproval makes the same check first so the user gets a clear message.
+**BR12 A requester cannot decide their own request.** The user who raised a request cannot approve or reject it. A different account linked to the same Employee also cannot decide it.
+Enforced: trg_ApprovalAction_NoSelfApproval joins inserted ApprovalAction rows with action Approved or Rejected to ApprovalRequest and throws 50xxx if the deciding account or its Employee matches the requester; usp_DecideApproval makes the same check first so the user gets a clear message.
 Why: a CHECK constraint only sees its own row and cannot read requested_by_user_id from ApprovalRequest. The trigger makes the rule hold even for a direct insert.
 
 **BR13 Only the right role decides.** The deciding user must hold the policy's approver role or be an Administrator, and must hold the matching approval.decide permission (Section 7).

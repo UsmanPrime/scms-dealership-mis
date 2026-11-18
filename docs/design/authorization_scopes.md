@@ -1,4 +1,4 @@
-﻿# Authorization scope policy
+# Authorization scope policy
 
 We use the atomic catalogue in conceptual_model.md section 7 and permission_seed_manifest.json. Permission.code is unique, Permission.crud_type remains CHAR(1), and RolePermission remains the pair (role_id,permission_id) plus granted_at. No scope column or table is added. Seed Permission rows in code order and look up identifiers by code and role_name when constructing RolePermission. Do not depend on hard-coded IDENTITY numbers. Use one documented UTC seed timestamp for granted_at. The manifest separates seed grants from runtime scope policy and retains the former matrix only as migration evidence.
 
@@ -61,4 +61,4 @@ invoice.read for workshop is limited to service invoices at its branch. Consulta
 
 A combined form must authorize the distinct actions it invokes. For example booking.create does not authorize payment.create, and opening a job does not authorize unrestricted invoice entry. Trusted internal propagation or triggers perform required dependent work under the documented workflow without giving the caller generic grants on the dependent tables. Direct explicit financial actions remain Finance/Admin operations. Domain actions keep their names and single CRUD classification: cancel/void/dispatch/receive/decide/escalate are U; stock movements, reversals and approval requests are C; reporting is R.
 
-BR12 remains account-based as documented: requester and deciding AppUser must differ. Multiple accounts for one employee remain allowed by OQ2. Whether approvals should additionally prohibit the same Employee across accounts is a future policy decision, not an implicit rule change in this correction.
+BR12 requires different AppUser and Employee identities for the requester and decision maker. OQ2 still permits multiple accounts for one employee.

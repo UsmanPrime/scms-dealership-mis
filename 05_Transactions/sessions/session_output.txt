@@ -1,0 +1,67 @@
+T4_Setup
+[{"id":110,"counter":10},{"id":210,"counter":20},{"id":310,"counter":30},{"id":410,"counter":40},{"id":510,"counter":50}]
+T4_ReadUncommitted_B
+[{"writer_spid":62,"transaction_isolation_level":2}]
+[{"writer_statement_ms":2,"writer_outcome":"rolled back"}]
+T4_ReadUncommitted_A
+[{"reader_spid":53,"transaction_isolation_level":1}]
+[{"stage":"first read","observed":10}]
+[{"stage":"dirty read","observed":11}]
+[{"stage":"after both transactions","observed":10}]
+T4_ReadCommitted_B
+[{"writer_spid":62,"transaction_isolation_level":2}]
+[{"writer_statement_ms":2,"writer_outcome":"committed"}]
+T4_ReadCommitted_A
+[{"reader_spid":53,"transaction_isolation_level":2}]
+[{"stage":"first read","observed":20}]
+[{"stage":"second read","observed":21}]
+[{"stage":"after both transactions","observed":21}]
+T4_RepeatableRead_B
+[{"writer_spid":62,"transaction_isolation_level":2}]
+[{"writer_statement_ms":2733,"writer_outcome":"committed"}]
+T4_RepeatableRead_A
+[{"reader_spid":53,"transaction_isolation_level":3}]
+[{"stage":"first read","observed":30}]
+[{"stage":"second read","observed":30}]
+[{"stage":"after both transactions","observed":31}]
+T4_Serializable_B
+[{"writer_spid":62,"transaction_isolation_level":2}]
+[{"writer_statement_ms":2754,"writer_outcome":"committed"}]
+T4_Serializable_A
+[{"reader_spid":53,"transaction_isolation_level":4}]
+[{"stage":"first read","observed":1}]
+[{"resource_type":"KEY","request_mode":"RangeS-S","request_status":"GRANT"},{"resource_type":"KEY","request_mode":"RangeS-S","request_status":"GRANT"}]
+[{"stage":"second read","observed":1}]
+[{"stage":"after both transactions","observed":2}]
+T4_Snapshot_B
+[{"writer_spid":62,"transaction_isolation_level":2}]
+[{"writer_statement_ms":2,"writer_outcome":"committed"}]
+T4_Snapshot_A
+[{"reader_spid":53,"transaction_isolation_level":5}]
+[{"stage":"first read","observed":50}]
+[{"stage":"second read","observed":50}]
+[{"snapshot_write_conflict":3960}]
+[{"stage":"after both transactions","observed":51}]
+T4_Cleanup
+T5_Unsafe_Setup
+T5_Unsafe_B
+[{"spid":62,"starting_counter":100,"intended_increment":20}]
+[{"committed_value":120}]
+T5_Unsafe_A
+[{"spid":53,"starting_counter":100,"intended_increment":10}]
+[{"final_counter":110,"expected_without_lost_update":130}]
+T5_Unsafe_Cleanup
+T5_Fixture_Setup
+[{"actor":8,"vehicle":40038,"inquiry":"300040","branch":1,"price":6000000,"chassis":"P6BOOKMANUAL"}]
+T5_Safe_B
+[{"booking_b_spid":62,"error_number":50010,"error_message":"Vehicle is already booked or unavailable.","attempt_ms":3868}]
+T5_Safe_A
+[{"booking_a_spid":53,"uncommitted_booking":60018}]
+[{"session_id":62,"blocking_session_id":53,"wait_type":"LCK_M_U","wait_ms":3838}]
+[{"request_session_id":53,"resource_table":"Vehicle","resource_type":"KEY","request_mode":"X","request_status":"GRANT"},{"request_session_id":62,"resource_table":"Vehicle","resource_type":"KEY","request_mode":"U","request_status":"WAIT"},{"request_session_id":62,"resource_table":"Vehicle","resource_type":"PAGE","request_mode":"IU","request_status":"GRANT"},{"request_session_id":53,"resource_table":"Vehicle","resource_type":"PAGE","request_mode":"IX","request_status":"GRANT"}]
+[{"status":"Reserved","active_bookings":1}]
+T5_Index
+[{"error_number":2601,"error_message":"Cannot insert duplicate key row in object 'dbo.Booking' with unique index 'UX_Booking_ActiveVehicle'. The duplicate key value is (40038)."}]
+[{"active_bookings":1}]
+T5_Fixture_Cleanup
+[{"cleanup":"fixture removed","removed_vehicle":40038,"removed_inquiry":"300040"}]

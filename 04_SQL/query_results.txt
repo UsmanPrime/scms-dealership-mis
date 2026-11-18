@@ -1,0 +1,459 @@
+SCMS Phase 5 | localhost\SCMS2022 | ScmsDB | Developer Edition (64-bit) 16.0.1000.6 | NTLM
+Started UTC 2026-11-18 03:41:50
+Each batch was executed individually. Times include reading all result rows from SQL Server.
+The first ten rows are shown in query order. NULL marks a database null.
+SQL SHA256 CC6B3E98A76789F5C97B829BB3AB6352CB8C07416AF8848FF7773640413CF3AB
+
+Q01. Which hot sales leads still need first contact after two hours?
+SUCCESS | 19196 rows | 164 ms
+inquiry_id | branch_code | status | channel | lead_score | inquiry_at | contact_due_at | hours_waiting
+803 | KHI-01 | New | MobileApp | 75 | 2025-09-04 09:00:00.000 | 2025-09-04 11:00:00.000 | 10554.697222
+1996 | KHI-01 | New | MobileApp | 75 | 2025-09-04 09:00:00.000 | 2025-09-04 11:00:00.000 | 10554.697222
+2286 | ISB-01 | New | MobileApp | 75 | 2025-09-04 09:00:00.000 | 2025-09-04 11:00:00.000 | 10554.697222
+2347 | FSD-01 | New | MobileApp | 75 | 2025-09-04 09:00:00.000 | 2025-09-04 11:00:00.000 | 10554.697222
+2967 | PSH-01 | New | MobileApp | 75 | 2025-09-04 09:00:00.000 | 2025-09-04 11:00:00.000 | 10554.697222
+4775 | ISB-02 | New | MobileApp | 75 | 2025-09-04 09:00:00.000 | 2025-09-04 11:00:00.000 | 10554.697222
+5179 | KHI-02 | New | MobileApp | 75 | 2025-09-04 09:00:00.000 | 2025-09-04 11:00:00.000 | 10554.697222
+6972 | KHI-01 | New | MobileApp | 75 | 2025-09-04 09:00:00.000 | 2025-09-04 11:00:00.000 | 10554.697222
+7670 | KHI-01 | New | MobileApp | 75 | 2025-09-04 09:00:00.000 | 2025-09-04 11:00:00.000 | 10554.697222
+7962 | PSH-01 | New | MobileApp | 75 | 2025-09-04 09:00:00.000 | 2025-09-04 11:00:00.000 | 10554.697222
+Observation. The report uses the two-hour target and open sales leads that still need first contact.
+
+Q02. How many inquiries did each branch receive, and which exceeded the branch average?
+SUCCESS | 12 rows | 135 ms
+branch_code | inquiry_count | average_per_branch | above_average
+KHI-01 | 46604 | 25000.00 | Yes
+KHI-02 | 46582 | 25000.00 | Yes
+LHR-01 | 34996 | 25000.00 | Yes
+LHR-03 | 34978 | 25000.00 | Yes
+LHR-02 | 34902 | 25000.00 | Yes
+FSD-01 | 14569 | 25000.00 | No
+ISB-01 | 14568 | 25000.00 | No
+RWP-01 | 14567 | 25000.00 | No
+PSH-01 | 14562 | 25000.00 | No
+RWP-02 | 14560 | 25000.00 | No
+
+Q03. Which active consultants have more open assignments than their branch average?
+SUCCESS | 19 rows | 22 ms
+branch_code | employee_no | open_assignments | average_open_assignments
+FSD-01 | EMP-00016 | 1 | 0.16
+FSD-01 | EMP-01025 | 1 | 0.16
+FSD-01 | EMP-01097 | 1 | 0.16
+ISB-01 | EMP-00002 | 1 | 0.11
+ISB-01 | EMP-01074 | 1 | 0.11
+KHI-01 | EMP-00007 | 2 | 0.16
+KHI-01 | EMP-01004 | 1 | 0.16
+KHI-02 | EMP-01197 | 1 | 0.05
+LHR-01 | EMP-00006 | 2 | 0.16
+LHR-01 | EMP-01054 | 1 | 0.16
+
+Q04. Which customers made several inquiries, and when was their latest one?
+SUCCESS | 21476 rows | 253 ms
+customer_id | inquiry_count | latest_inquiry_id | latest_inquiry_at | latest_status
+1256 | 26 | 6515 | 2026-10-18 13:00:00.000 | Negotiation
+1272 | 26 | 7786 | 2026-10-16 09:00:00.000 | Negotiation
+1288 | 26 | 6533 | 2026-10-04 14:00:00.000 | Lost
+1304 | 26 | 7794 | 2026-10-29 11:00:00.000 | Lost
+1320 | 26 | 6555 | 2026-10-30 09:00:00.000 | Lost
+1336 | 26 | 8458 | 2026-10-30 11:00:00.000 | Lost
+1352 | 26 | 6960 | 2026-11-01 13:00:00.000 | Lost
+1368 | 26 | 8484 | 2026-11-01 14:00:00.000 | Lost
+1384 | 26 | 7410 | 2026-10-28 16:00:00.000 | Lost
+1400 | 26 | 7492 | 2026-10-27 14:00:00.000 | Lost
+
+Q05. How many sales leads were in each status at the end of each month?
+SUCCESS | 98 rows | 751 ms
+month_start | lead_status | month_end_leads
+2025-09-01 | Booked | 0
+2025-09-01 | Contacted | 1877
+2025-09-01 | Delivered | 0
+2025-09-01 | Lost | 9306
+2025-09-01 | Negotiation | 3078
+2025-09-01 | New | 1425
+2025-09-01 | TestDrive | 0
+2025-10-01 | Booked | 574
+2025-10-01 | Contacted | 3730
+2025-10-01 | Delivered | 1861
+Observation. Counts are month-end snapshots in Pakistan time and include leads carried forward.
+
+Q06. Which open sales inquiries have neither a completed test drive nor any booking?
+SUCCESS | 96020 rows | 517 ms
+inquiry_id | branch_code | inquiry_type | inquiry_at | status | priority
+803 | KHI-01 | Purchase | 2025-09-04 09:00:00.000 | New | Hot
+1996 | KHI-01 | Purchase | 2025-09-04 09:00:00.000 | New | Hot
+2286 | ISB-01 | Purchase | 2025-09-04 09:00:00.000 | New | Hot
+2347 | FSD-01 | Purchase | 2025-09-04 09:00:00.000 | New | Hot
+2967 | PSH-01 | Purchase | 2025-09-04 09:00:00.000 | New | Hot
+4775 | ISB-02 | Purchase | 2025-09-04 09:00:00.000 | New | Hot
+5179 | KHI-02 | Purchase | 2025-09-04 09:00:00.000 | New | Hot
+6972 | KHI-01 | Purchase | 2025-09-04 09:00:00.000 | New | Hot
+7670 | KHI-01 | Purchase | 2025-09-04 09:00:00.000 | New | Hot
+7962 | PSH-01 | Purchase | 2025-09-04 09:00:00.000 | New | Hot
+
+Q07. How did each inquiry progress, and how long elapsed between status changes?
+SUCCESS | 1099220 rows | 4664 ms
+inquiry_id | history_id | from_status | to_status | previous_change_at | changed_at | minutes_since_previous_change
+27 | 55 | NULL | New | NULL | 2026-10-01 12:00:00.000 | NULL
+27 | 56 | New | Contacted | 2026-10-01 12:00:00.000 | 2026-10-02 09:00:00.000 | 1260.00
+27 | 57 | Contacted | TestDrive | 2026-10-02 09:00:00.000 | 2026-10-02 11:00:00.000 | 120.00
+27 | 58 | TestDrive | Negotiation | 2026-10-02 11:00:00.000 | 2026-10-03 12:00:00.000 | 1500.00
+27 | 59 | Negotiation | Booked | 2026-10-03 12:00:00.000 | 2026-10-04 12:00:00.000 | 1440.00
+27 | 60 | Booked | Delivered | 2026-10-04 12:00:00.000 | 2026-10-08 12:00:00.000 | 5760.00
+28 | 61 | NULL | New | NULL | 2026-10-02 12:00:00.000 | NULL
+28 | 62 | New | Contacted | 2026-10-02 12:00:00.000 | 2026-10-03 09:00:00.000 | 1260.00
+28 | 63 | Contacted | TestDrive | 2026-10-03 09:00:00.000 | 2026-10-03 11:00:00.000 | 120.00
+28 | 64 | TestDrive | Negotiation | 2026-10-03 11:00:00.000 | 2026-10-04 12:00:00.000 | 1500.00
+Observation. The initial status record has no previous change. Its elapsed time is NULL.
+
+Q08. How much did each branch invoice for delivered sales by vehicle model?
+SUCCESS | 132 rows | 349 ms
+branch_code | make_name | model_name | delivered_sales | invoiced_sales_pkr
+FSD-01 | Toyota | Fortuner | 159 | 3021000000.00
+FSD-01 | Toyota | Hilux | 141 | 1903500000.00
+FSD-01 | Haval | H6 | 144 | 1699200000.00
+FSD-01 | Suzuki | Swift | 283 | 1330100000.00
+FSD-01 | Honda | Civic | 151 | 1313700000.00
+FSD-01 | MG | HS | 151 | 1253300000.00
+FSD-01 | Suzuki | Cultus | 304 | 1246400000.00
+FSD-01 | Hyundai | Elantra | 125 | 862500000.00
+FSD-01 | Toyota | Yaris | 163 | 774250000.00
+FSD-01 | Toyota | Corolla | 123 | 738000000.00
+Observation. Paid invoice totals already include the effect of discounts and trade-in credits.
+
+Q09. Which variants rank in the top three for delivered units within each make?
+SUCCESS | 10 rows | 197 ms
+make_name | make_rank | model_name | variant_name | delivered_units
+Haval | 1 | H6 | HEV | 2995
+Honda | 1 | Civic | Oriel | 2998
+Hyundai | 1 | Elantra | GLS | 3000
+MG | 1 | HS | Essence | 3008
+Suzuki | 1 | Cultus | VXL | 6007
+Suzuki | 2 | Swift | GLX CVT | 5999
+Suzuki | 3 | Alto | VXR | 2998
+Toyota | 1 | Yaris | ATIV CVT | 3000
+Toyota | 1 | Fortuner | Legender | 3000
+Toyota | 3 | Corolla | Altis X | 2999
+
+Q10. How many vehicle deliveries did each branch complete in each month of 2026?
+SUCCESS | 12 rows | 296 ms
+branch_code | sales_year | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec
+FSD-01 | 2026 | 158 | 129 | 156 | 127 | 140 | 131 | 137 | 138 | 125 | 135 | 162 | 0
+ISB-01 | 2026 | 149 | 129 | 148 | 127 | 145 | 128 | 144 | 139 | 122 | 137 | 165 | 0
+ISB-02 | 2026 | 143 | 124 | 149 | 128 | 156 | 128 | 142 | 158 | 111 | 145 | 154 | 0
+KHI-01 | 2026 | 461 | 413 | 473 | 401 | 481 | 426 | 462 | 469 | 397 | 445 | 502 | 0
+KHI-02 | 2026 | 461 | 403 | 441 | 415 | 475 | 394 | 486 | 474 | 407 | 476 | 493 | 0
+LHR-01 | 2026 | 332 | 316 | 321 | 301 | 354 | 291 | 367 | 349 | 311 | 375 | 386 | 0
+LHR-02 | 2026 | 336 | 304 | 339 | 288 | 341 | 286 | 347 | 345 | 305 | 365 | 398 | 0
+LHR-03 | 2026 | 343 | 300 | 342 | 303 | 328 | 303 | 331 | 342 | 310 | 339 | 419 | 0
+MUL-01 | 2026 | 142 | 125 | 154 | 121 | 137 | 124 | 142 | 131 | 129 | 145 | 173 | 0
+PSH-01 | 2026 | 147 | 123 | 156 | 126 | 137 | 127 | 135 | 138 | 124 | 137 | 167 | 0
+Observation. Months with no completed deliveries show zero.
+
+Q11. Which customers placed a successful new booking after an earlier cancellation?
+SUCCESS | 9367 rows | 287 ms
+customer_id | first_cancelled_at | booking_no | booked_at | delivered_at
+23245 | 2025-10-04 14:00:00.000 | BK-2025-B138255 | 2025-10-10 12:00:00.000 | 2025-10-14 12:00:00.000
+39046 | 2025-10-08 16:00:00.000 | BK-2025-B234218 | 2025-10-10 12:00:00.000 | 2025-10-14 12:00:00.000
+45423 | 2025-10-04 16:00:00.000 | BK-2025-B270259 | 2025-10-10 12:00:00.000 | 2025-10-14 12:00:00.000
+14434 | 2025-10-04 16:00:00.000 | BK-2025-B84315 | 2025-10-10 14:00:00.000 | 2025-10-14 14:00:00.000
+8584 | 2025-10-04 14:00:00.000 | BK-2025-B51006 | 2025-10-14 12:00:00.000 | 2025-10-18 12:00:00.000
+1428 | 2025-10-08 14:00:00.000 | BK-2025-B6271 | 2025-10-14 14:00:00.000 | 2025-10-18 14:00:00.000
+37570 | 2025-10-08 12:00:00.000 | BK-2025-B225129 | 2025-10-14 14:00:00.000 | 2025-10-18 14:00:00.000
+28475 | 2025-10-08 16:00:00.000 | BK-2025-B168303 | 2025-10-14 16:00:00.000 | 2025-10-18 16:00:00.000
+44315 | 2025-10-12 12:00:00.000 | BK-2025-B264180 | 2025-10-14 16:00:00.000 | 2025-10-18 16:00:00.000
+7085 | 2025-10-04 16:00:00.000 | BK-2025-B42366 | 2025-10-18 14:00:00.000 | 2025-10-22 14:00:00.000
+
+Q12. Which active bookings still have money outstanding?
+SUCCESS | 12 rows | 58 ms
+booking_no | branch_code | booking_status | invoice_no | net_payable_pkr | net_paid_pkr | balance_due_pkr
+BK-2026-B273578 | MUL-01 | Pending | NULL | 19000000.00 | 0.00 | 19000000.00
+BK-2026-B276577 | KHI-02 | Pending | NULL | 19000000.00 | 0.00 | 19000000.00
+BK-2026-B291576 | LHR-03 | Pending | NULL | 13500000.00 | 0.00 | 13500000.00
+BK-2026-B267578 | FSD-01 | Pending | NULL | 8700000.00 | 0.00 | 8700000.00
+BK-2026-B270578 | RWP-01 | Pending | NULL | 8700000.00 | 0.00 | 8700000.00
+BK-2026-B264578 | ISB-01 | Pending | NULL | 8300000.00 | 0.00 | 8300000.00
+BK-2026-B288576 | RWP-02 | Pending | NULL | 6000000.00 | 0.00 | 6000000.00
+BK-2026-B294576 | LHR-03 | Pending | NULL | 6000000.00 | 0.00 | 6000000.00
+BK-2026-B297576 | LHR-01 | Pending | NULL | 6000000.00 | 0.00 | 6000000.00
+BK-2026-B279577 | KHI-01 | Pending | NULL | 4700000.00 | 0.00 | 4700000.00
+Observation. Pending bookings without invoices can still have a contractual balance.
+
+Q13. What share of sales inquiries led to a booking and what share led to a completed sale?
+SUCCESS | 13 rows | 210 ms
+branch | sales_inquiries | booked_inquiries | completed_sale_inquiries | booking_conversion_pct | sale_conversion_pct
+Chain total | 300000 | 60000 | 39000 | 20.00 | 13.00
+FSD-01 | 14569 | 2911 | 1899 | 19.98 | 13.03
+ISB-01 | 14568 | 2915 | 1892 | 20.01 | 12.99
+ISB-02 | 14555 | 2914 | 1895 | 20.02 | 13.02
+KHI-01 | 46604 | 9322 | 6057 | 20.00 | 13.00
+KHI-02 | 46582 | 9304 | 6048 | 19.97 | 12.98
+LHR-01 | 34996 | 7012 | 4560 | 20.04 | 13.03
+LHR-02 | 34902 | 6970 | 4531 | 19.97 | 12.98
+LHR-03 | 34978 | 6992 | 4548 | 19.99 | 13.00
+MUL-01 | 14557 | 2913 | 1890 | 20.01 | 12.98
+Observation. Cancelled bookings count toward booking conversion. Completed sales require payment completion and delivery.
+
+Q14. Which customers completed a test drive of every SUV variant available at ISB-01?
+SUCCESS | 0 rows | 1858 ms
+customer_id | required_suv_variants
+Observation. The catalog records the independent coverage check for the full ISB-01 SUV set. Zero rows means no customer covered every required variant.
+
+Q15. How many vehicles are available at each branch, by make and model?
+SUCCESS | 193 rows | 23 ms
+branch_code | make_name | model_name | available_vehicles
+FSD-01 | Changan | Alsvin | 2
+FSD-01 | Haval | H6 | 2
+FSD-01 | Honda | City | 2
+FSD-01 | Honda | Civic | 6
+FSD-01 | Honda | HR-V | 2
+FSD-01 | Hyundai | Elantra | 3
+FSD-01 | Hyundai | Tucson | 1
+FSD-01 | MG | HS | 3
+FSD-01 | Suzuki | Alto | 1
+FSD-01 | Suzuki | Cultus | 8
+
+Q16. How old is the current available stock at each branch?
+SUCCESS | 12 rows | 20 ms
+branch_code | available_vehicles | days_0_to_30 | days_31_to_60 | days_61_to_90 | over_90_days | unknown_or_future_receipt
+FSD-01 | 42 | 3 | 9 | 3 | 27 | 0
+ISB-01 | 52 | 2 | 8 | 5 | 37 | 0
+ISB-02 | 45 | 3 | 5 | 4 | 33 | 0
+KHI-01 | 158 | 14 | 16 | 13 | 115 | 0
+KHI-02 | 161 | 15 | 10 | 14 | 122 | 0
+LHR-01 | 102 | 5 | 9 | 10 | 78 | 0
+LHR-02 | 125 | 10 | 5 | 9 | 101 | 0
+LHR-03 | 106 | 6 | 7 | 11 | 82 | 0
+MUL-01 | 52 | 4 | 5 | 3 | 40 | 0
+PSH-01 | 49 | 4 | 4 | 3 | 38 | 0
+Observation. Age uses the original receipt date and the current Pakistan calendar date.
+
+Q17. Which 50 available vehicles have been in stock the longest beyond 90 days?
+SUCCESS | 50 rows | 25 ms
+vehicle_id | branch_code | model_name | variant_name | received_at | days_in_stock | review_band
+1646 | KHI-01 | Alsvin | Lumiere DCT | 2025-09-26 | 418 | Over 180 days
+11641 | LHR-01 | Civic | Oriel | 2025-09-26 | 418 | Over 180 days
+16040 | PSH-01 | Tucson | GLS Sport | 2025-09-26 | 418 | Over 180 days
+17632 | LHR-01 | HS | Essence | 2025-09-26 | 418 | Over 180 days
+20428 | KHI-01 | Corolla | Altis X | 2025-09-26 | 418 | Over 180 days
+24026 | LHR-03 | Sportage | FWD | 2025-09-26 | 418 | Over 180 days
+34028 | LHR-02 | Alsvin | Lumiere DCT | 2025-09-26 | 418 | Over 180 days
+3244 | KHI-02 | Yaris | ATIV CVT | 2025-09-30 | 414 | Over 180 days
+6042 | KHI-01 | Hilux | Revo V | 2025-09-30 | 414 | Over 180 days
+16435 | KHI-01 | Cultus | VXL | 2025-09-30 | 414 | Over 180 days
+
+Q18. Which active showroom branches are missing an active variant from available stock?
+SUCCESS | 11 rows | 273 ms
+branch_code | model_name | variant_name | variant_id | is_popular | min_branch_stock
+FSD-01 | Picanto | Automatic | 42 | False | 2
+FSD-01 | Sportage | FWD | 41 | False | 2
+ISB-01 | Tucson | GLS Sport | 39 | False | 2
+ISB-02 | Yaris | ATIV CVT | 32 | True | 2
+ISB-02 | Elantra | GLS | 40 | False | 2
+MUL-01 | Yaris | ATIV CVT | 32 | True | 2
+MUL-01 | Hilux | Revo V | 34 | False | 2
+RWP-01 | Elantra | GLS | 40 | False | 2
+RWP-01 | Fortuner | Legender | 33 | False | 2
+RWP-01 | HS | Essence | 44 | False | 2
+
+Q19. Which stocked parts or accessories have reached their branch reorder level?
+SUCCESS | 12 rows | 11 ms
+branch_code | sku | item_name | item_type | qty_on_hand | qty_reserved | available_qty | reorder_level | alert_severity
+FSD-01 | P4-WS-FUSE | Diagnostic mini fuse | Part | 5 | 0 | 5 | 7 | Critical
+FSD-01 | P4-WS-GROMMET | Steering column loom grommet | Part | 7 | 0 | 7 | 7 | Critical
+FSD-01 | P4-WS-TERMINAL | Dashboard sensor connector terminal | Part | 9 | 0 | 9 | 9 | Critical
+ISB-01 | DEMO-MATS | Cabin floor mat set | Accessory | 4 | 0 | 4 | 5 | Warning
+ISB-01 | P4-WS-GROMMET | Steering column loom grommet | Part | 7 | 0 | 7 | 7 | Critical
+LHR-03 | P4-WS-GROMMET | Steering column loom grommet | Part | 6 | 0 | 6 | 7 | Critical
+MUL-01 | P4-WS-FUSE | Diagnostic mini fuse | Part | 5 | 0 | 5 | 7 | Critical
+MUL-01 | P4-WS-GROMMET | Steering column loom grommet | Part | 7 | 0 | 7 | 7 | Critical
+PSH-01 | DEMO-SENSOR | City wheel speed sensor | Part | 1 | 0 | 1 | 5 | Critical
+PSH-01 | P4-WS-FUSE | Diagnostic mini fuse | Part | 5 | 0 | 5 | 7 | Critical
+
+Q20. How much vehicle transfer activity is recorded for each route, and what is still open?
+SUCCESS | 1 rows | 8 ms
+sending_branch | receiving_branch | transfer_count | awaiting_approval | awaiting_dispatch | awaiting_receipt | received_count | rejected_or_cancelled | oldest_open_request_at
+RWP-01 | ISB-01 | 1 | 1 | 0 | 0 | 0 | 0 | 2026-11-17 00:00:00.000
+
+Q21. Which available variants do ISB-01 and LHR-01 share, and which are unique to each?
+SUCCESS | 17 rows | 105 ms
+available_at | model_name | variant_name | variant_id
+Both branches | Alsvin | Lumiere DCT | 43
+Both branches | Alto | VXR | 37
+Both branches | City | Aspire | 2
+Both branches | Civic | Oriel | 35
+Both branches | Corolla | Altis X | 1
+Both branches | Cultus | VXL | 38
+Both branches | Elantra | GLS | 40
+Both branches | Fortuner | Legender | 33
+Both branches | H6 | HEV | 45
+Both branches | Hilux | Revo V | 34
+
+Q22. How many active and overdue workshop jobs does each branch have by priority?
+SUCCESS | 2 rows | 47 ms
+branch_code | priority | active_jobs | overdue_jobs | no_promised_time | oldest_overdue_promise
+KHI-02 | Normal | 1 | 1 | 0 | 2026-11-17 22:00:00.000
+PSH-01 | Urgent | 1 | 1 | 0 | 2026-11-16 08:00:00.000
+
+Q23. Which service bays are occupied by active jobs, and which are free or out of service?
+SUCCESS | 36 rows | 16 ms
+branch_code | workshop_name | bay_no | bay_type | bay_status | active_job_no | active_job_status | occupied_bays | usable_bays
+FSD-01 | SCMS Faisalabad Canal Road Workshop | 1 | General | Free | NULL | NULL | 0 | 3
+FSD-01 | SCMS Faisalabad Canal Road Workshop | 2 | Lift | Free | NULL | NULL | 0 | 3
+FSD-01 | SCMS Faisalabad Canal Road Workshop | 3 | Diagnostics | Free | NULL | NULL | 0 | 3
+ISB-01 | Islamabad Workshop | 1 | General | Free | NULL | NULL | 0 | 3
+ISB-01 | Islamabad Workshop | 2 | General | Free | NULL | NULL | 0 | 3
+ISB-01 | Islamabad Workshop | 3 | General | Free | NULL | NULL | 0 | 3
+ISB-02 | SCMS Islamabad I-9 Workshop | 1 | General | Free | NULL | NULL | 0 | 3
+ISB-02 | SCMS Islamabad I-9 Workshop | 2 | Lift | Free | NULL | NULL | 0 | 3
+ISB-02 | SCMS Islamabad I-9 Workshop | 3 | Diagnostics | Free | NULL | NULL | 0 | 3
+KHI-01 | SCMS Karachi Shahrah-e-Faisal Workshop | 1 | General | Free | NULL | NULL | 0 | 3
+Observation. Historical jobs are excluded from bay occupancy.
+
+Q24. How many completed repairs did each branch handle under warranty and outside warranty?
+SUCCESS | 12 rows | 59 ms
+branch_code | warranty_repairs | non_warranty_repairs
+FSD-01 | 567 | 264
+ISB-01 | 566 | 263
+ISB-02 | 557 | 254
+KHI-01 | 1752 | 825
+KHI-02 | 1790 | 828
+LHR-01 | 1314 | 620
+LHR-02 | 1323 | 598
+LHR-03 | 1353 | 613
+MUL-01 | 546 | 250
+PSH-01 | 564 | 272
+
+Q25. What stock is available for parts recorded against jobs that are waiting for parts?
+SUCCESS | 1 rows | 32 ms
+branch_code | job_no | promised_at | sku | part_name | qty_issued | qty_consumed | qty_returned | branch_available_qty | stock_status
+PSH-01 | JC-DEMO-4 | 2026-11-16 08:00:00.000 | DEMO-SENSOR | City wheel speed sensor | 1 | 1 | 0 | 1 | Units available
+Observation. The report can only show part lines already recorded against the job.
+
+Q26. Which parts account for the most units consumed on workshop jobs?
+SUCCESS | 7 rows | 12 ms
+sku | part_name | jobs_using_part | consumed_units | warranty_units
+P4-WS-SEAL | Electrical connector seal | 863 | 1046 | 1046
+P4-WS-CLIP | Steering loom retaining clip | 837 | 990 | 0
+P4-WS-TERMINAL | Dashboard sensor connector terminal | 619 | 755 | 755
+P4-WS-GROMMET | Steering column loom grommet | 482 | 569 | 0
+P4-WS-FUSE | Diagnostic mini fuse | 343 | 393 | 393
+DEMO-FILTER | Civic oil filter | 1 | 1 | 0
+DEMO-SENSOR | City wheel speed sensor | 1 | 1 | 1
+
+Q27. Which completed jobs took more than twice the average turnaround for their workshop and type?
+SUCCESS | 0 rows | 264 ms
+branch_code | job_no | job_type | turnaround_hours | average_hours
+Observation. Zero rows means no completed job took more than twice its workshop and job type average.
+
+Q28. How are workshops and service bays organized under their branches?
+SUCCESS | 60 rows | 20 ms
+branch_code | depth | node_type | node_name | manager_employee_no | node_path
+FSD-01 | 0 | Branch | SCMS Faisalabad Canal Road | NULL | /B31/
+FSD-01 | 1 | Workshop | SCMS Faisalabad Canal Road Workshop | NULL | /B31/W30/
+FSD-01 | 2 | Bay | Bay 1 (General) | NULL | /B31/W30/S30:1/
+FSD-01 | 2 | Bay | Bay 2 (Lift) | NULL | /B31/W30/S30:2/
+FSD-01 | 2 | Bay | Bay 3 (Diagnostics) | NULL | /B31/W30/S30:3/
+ISB-01 | 0 | Branch | SCMS Islamabad | NULL | /B1/
+ISB-01 | 1 | Workshop | Islamabad Workshop | EMP-00003 | /B1/W1/
+ISB-01 | 2 | Bay | Bay 1 (General) | NULL | /B1/W1/S1:1/
+ISB-01 | 2 | Bay | Bay 2 (General) | NULL | /B1/W1/S1:2/
+ISB-01 | 2 | Bay | Bay 3 (General) | NULL | /B1/W1/S1:3/
+Observation. The tree follows Branch, Workshop and ServiceBay. Manager IDs appear where assigned.
+
+Q29. What were the monthly cash inflows, outflows and net amounts by branch and category?
+SUCCESS | 517 rows | 197 ms
+branch_code | month_start | category | ledger_postings | inflow_pkr | outflow_pkr | net_cash_pkr
+FSD-01 | 2026-11-01 | Expense | 155 | 0.00 | 83790.00 | -83790.00
+FSD-01 | 2026-11-01 | Sale | 302 | 1213510000.00 | 0.00 | 1213510000.00
+ISB-01 | 2026-11-01 | Expense | 184 | 0.00 | 85210.00 | -85210.00
+ISB-01 | 2026-11-01 | Sale | 316 | 1203130000.00 | 0.00 | 1203130000.00
+ISB-02 | 2026-11-01 | Expense | 201 | 0.00 | 90578.00 | -90578.00
+ISB-02 | 2026-11-01 | Refund | 1 | 0.00 | 2700000.00 | -2700000.00
+ISB-02 | 2026-11-01 | Sale | 293 | 1233160000.00 | 0.00 | 1233160000.00
+KHI-01 | 2026-11-01 | Expense | 512 | 0.00 | 207818.00 | -207818.00
+KHI-01 | 2026-11-01 | Refund | 1 | 0.00 | 1200000.00 | -1200000.00
+KHI-01 | 2026-11-01 | Sale | 936 | 3691200000.00 | 0.00 | 3691200000.00
+
+Q30. How does monthly spending compare with the budget for each branch and category?
+SUCCESS | 540 rows | 221 ms
+branch_code | budget_month | budget_category | budget_pkr | actual_spend_pkr | remaining_pkr | budget_status
+FSD-01 | 2026-11-01 | Other | 8500000.00 | 83790.00 | 8416210.00 | Below 90%
+FSD-01 | 2026-11-01 | Procurement | 1600000.00 | 0.00 | 1600000.00 | Below 90%
+FSD-01 | 2026-11-01 | WorkshopCost | 650000.00 | 0.00 | 650000.00 | Below 90%
+ISB-01 | 2026-11-01 | Other | 8500000.00 | 85210.00 | 8414790.00 | Below 90%
+ISB-01 | 2026-11-01 | Procurement | 1600000.00 | 0.00 | 1600000.00 | Below 90%
+ISB-01 | 2026-11-01 | WorkshopCost | 650000.00 | 0.00 | 650000.00 | Below 90%
+ISB-02 | 2026-11-01 | Other | 8500000.00 | 90578.00 | 8409422.00 | Below 90%
+ISB-02 | 2026-11-01 | Procurement | 1600000.00 | 0.00 | 1600000.00 | Below 90%
+ISB-02 | 2026-11-01 | WorkshopCost | 650000.00 | 0.00 | 650000.00 | Below 90%
+KHI-01 | 2026-11-01 | Other | 8500000.00 | 207818.00 | 8292182.00 | Below 90%
+Observation. An In posting in an expense or procurement category offsets spending.
+
+Q31. Which booking invoices disagree with the booking price or recorded payment settlement?
+SUCCESS | 0 rows | 168 ms
+booking_no | branch_code | booking_status | invoice_no | invoice_status | booking_net_pkr | invoice_total_pkr | net_paid_pkr | invoice_balance_pkr | reconciliation_issue
+Observation. Zero rows means these booking invoice and net payment checks found no exceptions. Valid open balances are excluded.
+
+Q32. Which ledger entries are refunds or reversals, and what earlier transactions relate to them?
+SUCCESS | 100 rows | 307 ms
+txn_id | branch_code | txn_at | entry_type | signed_entry_pkr | invoice_no | approval_request_id | original_txn_id | related_receipts | related_amount_pkr
+300785 | LHR-03 | 2026-11-01 16:00:00.000 | Refund | -950000.00 | INV-B-S180376 | 69 | 300784 | 1 | 950000.00
+275785 | LHR-01 | 2026-11-01 16:00:00.000 | Refund | -820000.00 | INV-B-S165377 | 64 | 275784 | 1 | 820000.00
+255785 | ISB-02 | 2026-11-01 16:00:00.000 | Refund | -2700000.00 | INV-B-S153378 | 60 | 255784 | 1 | 2700000.00
+80788 | LHR-02 | 2026-11-01 16:00:00.000 | Refund | -3800000.00 | INV-B-S48387 | 25 | 80787 | 1 | 3800000.00
+70788 | PSH-01 | 2026-11-01 16:00:00.000 | Refund | -820000.00 | INV-B-S42387 | 23 | 70787 | 1 | 820000.00
+25789 | LHR-01 | 2026-11-01 16:00:00.000 | Refund | -820000.00 | INV-B-S15389 | 14 | 25788 | 1 | 820000.00
+240786 | LHR-01 | 2026-11-01 14:00:00.000 | Refund | -820000.00 | INV-B-S144379 | 57 | 240785 | 1 | 820000.00
+230786 | MUL-01 | 2026-11-01 14:00:00.000 | Refund | -1380000.00 | INV-B-S138379 | 55 | 230785 | 1 | 1380000.00
+35789 | KHI-01 | 2026-11-01 14:00:00.000 | Refund | -1200000.00 | INV-B-S21389 | 16 | 35788 | 1 | 1200000.00
+210786 | LHR-01 | 2026-10-31 16:00:00.000 | Refund | -3800000.00 | INV-B-S126380 | 51 | 210785 | 1 | 3800000.00
+Observation. A reversal has an explicit original transaction ID. A refund identifies an invoice and its earlier receipts.
+
+Q33. How does each branch's net cash movement accumulate across ledger days?
+SUCCESS | 5001 rows | 180 ms
+branch_code | posting_day | posting_count | net_movement_pkr | cumulative_net_pkr
+FSD-01 | 2025-09-02 | 65 | -28126.00 | -28126.00
+FSD-01 | 2025-09-04 | 127 | -54634.00 | -82760.00
+FSD-01 | 2025-09-06 | 81 | -35800.00 | -118560.00
+FSD-01 | 2025-09-08 | 101 | -42234.00 | -160794.00
+FSD-01 | 2025-09-10 | 133 | -62672.00 | -223466.00
+FSD-01 | 2025-09-12 | 100 | -40454.00 | -263920.00
+FSD-01 | 2025-09-14 | 90 | -35038.00 | -298958.00
+FSD-01 | 2025-09-16 | 106 | -40588.00 | -339546.00
+FSD-01 | 2025-09-18 | 87 | -43842.00 | -383388.00
+FSD-01 | 2025-09-20 | 92 | -32166.00 | -415554.00
+Observation. Each ledger entry contributes once. Out entries reduce the running total.
+
+Q34. Which above-average ledger postings are largest, and how do they compare with monthly averages?
+SUCCESS | 50 rows | 1928 ms
+txn_id | branch_code | txn_at | category | direction | posting_amount_pkr | branch_average_pkr | monthly_comparison
+38 | LHR-03 | 2026-09-06 16:00:00.000 | Sale | In  | 15200000.00 | 600644.80 | Above every monthly average
+64 | LHR-03 | 2026-02-06 14:00:00.000 | Sale | In  | 15200000.00 | 600644.80 | Above every monthly average
+82 | LHR-03 | 2026-01-17 16:00:00.000 | Sale | In  | 15200000.00 | 600644.80 | Above every monthly average
+88 | RWP-01 | 2026-08-17 16:00:00.000 | Sale | In  | 15200000.00 | 595610.39 | Above every monthly average
+108 | RWP-02 | 2026-08-13 14:00:00.000 | Sale | In  | 15200000.00 | 587783.83 | Above every monthly average
+136 | ISB-01 | 2026-03-22 14:00:00.000 | Sale | In  | 15200000.00 | 593960.09 | Above every monthly average
+194 | MUL-01 | 2026-10-16 14:00:00.000 | Sale | In  | 15200000.00 | 590170.73 | Above every monthly average
+212 | LHR-03 | 2026-09-26 16:00:00.000 | Sale | In  | 15200000.00 | 600644.80 | Above every monthly average
+218 | FSD-01 | 2026-03-02 16:00:00.000 | Sale | In  | 15200000.00 | 599666.21 | Above every monthly average
+238 | ISB-01 | 2026-02-26 14:00:00.000 | Sale | In  | 15200000.00 | 593960.09 | Above every monthly average
+
+Q35. How often did each role approve or reject each request type, and how long did it take?
+SUCCESS | 3 rows | 11 ms
+role_name | request_type | decision | decision_count | average_decision_hours
+Administrator | Discount | Approved | 1 | 1.00
+Administrator | Discount | Rejected | 1 | 1.00
+FinanceOfficer | Refund | Approved | 100 | 23.00
+Observation. Role comes from the deciding user account. Only Approved and Rejected actions count.
+
+Summary | 35 numbered batches | 35 successful | 32 nonempty | 3 empty
+
+Actual SQL Server plans from separate runs of Q05, the three slowest queries and any others at or above one second
+Q07 | elapsed 2896 ms, CPU 4335 ms | spill warnings 0
+Clustered Index Scan x1, Compute Scalar x1, Parallelism x1, Sort x1, Window Aggregate x1
+Q34 | elapsed 2091 ms, CPU 14217 ms | spill warnings 0
+Clustered Index Scan x4, Compute Scalar x6, Filter x3, Hash Match x5, Index Scan x1, Index Spool x1, Nested Loops x2, Parallelism x4, Row Count Spool x1, Sort x2, Top x1
+Q14 | elapsed 1660 ms, CPU 2200 ms | spill warnings 0
+Bitmap x2, Clustered Index Scan x10, Clustered Index Seek x8, Compute Scalar x2, Hash Match x3, Index Seek x5, Index Spool x2, Merge Join x2, Nested Loops x17, Parallelism x12, Row Count Spool x2, Sort x7, Stream Aggregate x4, Top x2
+Q05 | elapsed 678 ms, CPU 3848 ms | spill warnings 0
+Clustered Index Scan x3, Clustered Index Seek x1, Compute Scalar x8, Concatenation x2, Constant Scan x2, Filter x3, Hash Match x4, Index Spool x1, Nested Loops x3, Parallelism x2, Sort x3, Table Spool x1, Window Aggregate x1

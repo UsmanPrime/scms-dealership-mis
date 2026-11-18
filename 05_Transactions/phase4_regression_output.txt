@@ -1,0 +1,68 @@
+﻿Changed database context to 'ScmsDB'.
+server_name database_name product_version auth_scheme verified_at expected_bulk_percent
+----------- ------------- --------------- ----------- ----------- ---------------------
+Usman-Pc\SCMS2022 ScmsDB 16.0.1000.6 NTLM 2026-11-18 07:59:37.2943256 100
+Table Constraint Where
+----- ---------- -----
+customer inquiry_branch sale_branch inquiry_id consultant assigned_at chassis_no model_name variant_name booking_no booking_status invoice_no total_amount advance balance lease_amount bank discount_amount discount_status delivered_at service_job comp
+leted_test_drive
+-------- -------------- ----------- ---------- ---------- ----------- ---------- ---------- ------------ ---------- -------------- ---------- ------------ ------- ------- ------------ ---- --------------- --------------- ------------ ----------- ----
+----------------
+Hamza Siddiqui ISB-01 ISB-01 27 Bilal Khan 2026-10-01 13:00:00.000 NFBFE1650NR012345 Civic Oriel BK-2026-DEMO01 Delivered INV-DEMO-S1 8700000.00 1740000.00 6960000.00 6960000.00 Meezan .00 NULL 2026-10-08 12:00:00.000 JC-DEMO-1 1
+Noor Fatima LHR-01 LHR-01 28 Zain Raza 2026-10-02 13:00:00.000 SCMSDEMO000000002 Corolla Altis X BK-2026-DEMO02 Delivered INV-DEMO-S2 5820000.00 1164000.00 4656000.00 .00 NULL 180000.00 Executed 2026-10-09 12:00:00.000 NULL 1
+customer branch_code inquiry_id model_name first_contact_at consultant assigned_at ended_at status lost_reason
+-------- ----------- ---------- ---------- ---------------- ---------- ----------- -------- ------ -----------
+Ahmed Memon KHI-01 29 Swift 2026-10-04 09:00:00.000 Ayesha Memon 2026-10-03 13:00:00.000 2026-10-06 12:00:00.000 Lost BoughtElsewhere
+transfer_id chassis_no sending receiving status approval requested_at stock_status
+----------- ---------- ------- --------- ------ -------- ------------ ------------
+2 SCMSDEMO000000013 RWP-01 ISB-01 Requested Pending 2026-11-17 00:00:00.000 Available
+customer job_no workshop bay_no job_type priority status promised_at escalation_level warranty_expires_on sku qty_issued qty_consumed unit_price qty_on_hand reorder_level
+-------- ------ -------- ------ -------- -------- ------ ----------- ---------------- ------------------- --- ---------- ------------ ---------- ----------- -------------
+Amina Khan JC-DEMO-4 SCMS Peshawar University Road Workshop 1 Warranty Urgent WaitingParts 2026-11-16 08:00:00.000 3 2028-10-01 DEMO-SENSOR 1 1 .00 1 5
+username role_name employee_no first_name last_name
+-------- --------- ----------- ---------- ---------
+demo.admin Administrator EMP-00001 Sana Qureshi
+demo.finance FinanceOfficer EMP-00005 Mariam Shah
+demo.inventory InventoryManager EMP-00004 Adeel Malik
+demo.sales SalesConsultant EMP-00002 Bilal Khan
+demo.sales.lahore SalesConsultant EMP-00006 Zain Raza
+demo.sales.rawalpindi SalesConsultant EMP-00008 Faizan Abbasi
+demo.sales.training SalesConsultant EMP-00002 Bilal Khan
+demo.workshop WorkshopManager EMP-00003 Nida Farooq
+demo.workshop.peshawar WorkshopManager EMP-00017 Iqra Javed
+Warning: Null value is eliminated by an aggregate or other SET operation.
+Warning: Null value is eliminated by an aggregate or other SET operation.
+label result violations
+----- ------ ----------
+102 permissions and 234 grants PASS 0
+117 enabled and trusted FKs PASS 0
+202 enabled and trusted CHECKs, 101 defaults and 24 filtered unique indexes PASS 0
+50 tables, 472 columns and 50 primary keys PASS 0
+Approval decisions come from a different employee and authorized role PASS 0
+Audit repair and warranty parts appear on settled invoices without extra charges PASS 0
+Authorized decryption, domain and normalized hashes PASS 0
+Booking chronology, minimum advance and discount approval PASS 0
+Booking vehicle, branch, customer and assignment agree PASS 0
+Closed jobs have a paid invoice PASS 0
+Delivered vehicles have a settled delivery PASS 0
+Demo bcrypt format and five role assignments PASS 0
+Discount request is raised by the consultant on the booking PASS 0
+Expense and procurement spend within existing branch budgets PASS 0
+Five demo stories reconstructed PASS 0
+Full audit preserves delivered, pending and available vehicle workload PASS 0
+Inquiry and vehicle histories follow transitions and timestamps PASS 0
+Invoice lines, payments and booking settlement reconcile PASS 0
+No duplicate active booking or completed delivery per chassis PASS 0
+No duplicate natural keys (enabled unique indexes and explicit seed keys) PASS 0
+No FK or CHECK violations (DBCC) PASS 0
+Payment ledger signs, unique posting and refund approval PASS 0
+Requested load scale PASS 0
+Reservations have an active booking PASS 0
+Service part issues and returns match branch, quantities and chronology PASS 0
+Service parts, warranty and active bays PASS 0
+Stock and reservations nonnegative and reconcile to movements PASS 0
+Stock never went below zero in movement history PASS 0
+Warranty parts reconcile to branch WorkshopCost PASS 0
+passed failed
+------ ------
+29 0

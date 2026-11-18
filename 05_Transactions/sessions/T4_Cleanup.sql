@@ -1,0 +1,4 @@
+USE ScmsDB;
+GO
+SET NOCOUNT ON;
+DROP TABLE IF EXISTS dbo.Phase6IsolationEvidence;
