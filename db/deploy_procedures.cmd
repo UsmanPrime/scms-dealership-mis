@@ -11,5 +11,5 @@ if /i "%AUTH%"=="windows" (
     echo AUTH must be windows or sql.
     exit /b 1
 )
-sqlcmd -S "%SQL_SERVER%" %AUTH_ARGS% -d ScmsDB -b -I -C -f 65001 -i "%~dp020_procedures.sql"
+sqlcmd -S "%SQL_SERVER%" %AUTH_ARGS% -d ScmsDB -b -I -C -f 65001 -i "%~dp0..\06_Triggers\triggers.sql"
 exit /b %errorlevel%

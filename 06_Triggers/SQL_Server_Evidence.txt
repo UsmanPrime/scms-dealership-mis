@@ -1,0 +1,102 @@
+Changed database context to 'ScmsDB'.
+1. Booking and status history
+stage vehicle_status inquiry_status reservation_history
+----- -------------- -------------- -------------------
+BEFORE Available Contacted 0
+stage vehicle_status booking_status inquiry_status from_status to_status
+----- -------------- -------------- -------------- ----------- ---------
+AFTER Reserved Pending Booked Available Reserved
+2. Stock movement and unchanged update
+stage qty_on_hand
+----- -----------
+BEFORE movement 10
+stage qty_on_hand movement_rows
+----- ----------- -------------
+AFTER movement 8 1
+stage open_alerts stock_events
+----- ----------- ------------
+BEFORE unchanged update 1 2
+stage open_alerts stock_events
+----- ----------- ------------
+AFTER unchanged update 1 2
+3. Payment, ledger and audit
+stage invoice_rows ledger_rows
+----- ------------ -----------
+BEFORE 0 0
+stage invoice_status paid sub_category direction ledger_amount payment_audit_rows
+----- -------------- ---- ------------ --------- ------------- ------------------
+AFTER PartPaid 300000.00 BookingAdvance In  300000.00 1
+PASS all three demonstrations rolled back, including audit and outbox rows.
+
+4. Two-session stock smoke test
+SQL Server sessions: A=64, B=65. Starting balance: 5. Each requested 4 units.
+sys.dm_exec_requests: B blocked by A on LCK_M_U.
+A committed. B returned SQL error 50030. Final balance, movement count: 1,1.
+PASS fixture removed and stock trigger enabled.
+
+Changed database context to 'ScmsDB'.
+5. Vehicle sale, consultant completion and financial audit
+stage vehicle_status booking_status ledger_rows
+----- -------------- -------------- -----------
+BEFORE full payment Reserved Pending 0
+stage vehicle_status booking_status from_status to_status posted ledger_audit_rows
+----- -------------- -------------- ----------- --------- ------ -----------------
+AFTER full payment Sold Confirmed Reserved Sold 6000000.00 1
+stage availability_status
+----- -------------------
+BEFORE delivery Assigned
+stage availability_status from_status to_status
+----- ------------------- ----------- ---------
+AFTER delivery Completed Assigned Completed
+6. Vehicle transfer and branch stock
+stage vehicle_status current_branch
+----- -------------- --------------
+BEFORE dispatch Available PFX-96
+stage vehicle_status current_branch
+----- -------------- --------------
+AFTER dispatch InTransit PFX-96
+stage vehicle_status current_branch transfer_status
+----- -------------- -------------- ---------------
+AFTER receipt Available PFX-97 Received
+7. Parts issue and transfer
+stage qty_on_hand
+----- -----------
+BEFORE issue 10
+stage qty_on_hand issue_rows
+----- ----------- ----------
+AFTER issue and retry 8 1
+stage branch_code qty_on_hand
+----- ----------- -----------
+BEFORE transfer PFX-96 8
+BEFORE transfer PFX-97 2
+stage branch_code qty_on_hand transfer_rows
+----- ----------- ----------- -------------
+AFTER transfer PFX-96 5 1
+AFTER transfer PFX-97 5 1
+PASS isolated fixture and its outbox rows rolled back.
+
+Changed database context to 'ScmsDB'.
+8. Direct booking of Reserved vehicle with no active booking
+stage status active_bookings
+----- ------ ---------------
+BEFORE direct booking attempt Reserved 0
+stage error_code status transaction_state
+----- ---------- ------ -----------------
+CATCH before rollback 50010 Reserved -1
+stage attempted_bookings_remaining
+----- ----------------------------
+AFTER rollback 0
+PASS isolated fixture and its outbox rows rolled back.
+
+Changed database context to 'ScmsDB'.
+9. Direct booking of Sold vehicle with no active booking
+stage status active_bookings
+----- ------ ---------------
+BEFORE direct booking attempt Sold 0
+stage error_code status transaction_state
+----- ---------- ------ -----------------
+CATCH before rollback 50010 Sold -1
+stage attempted_bookings_remaining
+----- ----------------------------
+AFTER rollback 0
+PASS isolated fixture and its outbox rows rolled back.

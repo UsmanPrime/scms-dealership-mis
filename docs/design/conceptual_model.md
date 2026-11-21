@@ -781,7 +781,7 @@ Surrogate: alert_id INT IDENTITY.
 | message | simple | NVARCHAR(300) | N | | | none |
 | raised_at | simple | DATETIME2(3) | N | SYSUTCDATETIME() | | none |
 | acknowledged_at | simple | DATETIME2(3) | Y | | >= raised_at | none |
-| acknowledged_by_user_id | FK (ACKNOWLEDGED_BY) | INT | Y | | NOT NULL exactly when acknowledged_at is NOT NULL | none |
+| acknowledged_by_user_id | FK (ACKNOWLEDGED_BY) | INT | Y | | NULL while open. An acknowledged stock alert may also have no app user when it closes automatically. Other acknowledgements require an app user. | none |
 | is_open | derived | | | | acknowledged_at IS NULL | none |
 
 #### E28 Supplier (supporting)
@@ -1560,7 +1560,7 @@ Why: all three numbers are in one row.
 Enforced: trg_BranchStock_LowAlert (AFTER UPDATE on BranchStock); filtered unique index on SystemAlert for open alerts.
 Why: it must react to every stock change whatever caused it, which is exactly what an AFTER trigger on the running total does.
 
-**BR26 Low vehicle stock for popular variants.** When the number of Available vehicles of a variant at a showroom branch falls below Variant.min_branch_stock and the variant is_popular, a LowVehicleStock alert is raised. One open alert per (branch, variant).
+**BR26 Low vehicle stock for popular variants.** When the number of Available vehicles of a variant at a showroom branch falls below Variant.min_branch_stock and the variant is_popular, a LowVehicleStock alert is raised. One open alert per (branch, variant). The alert closes automatically when the count returns to the threshold.
 Enforced: trg_Vehicle_LowStockAlert.
 Why: same reason as BR25.
 

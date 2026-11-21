@@ -2,6 +2,12 @@
 
 This file brings a new assistant (ChatGPT or Codex) up to date on our Database Systems project. Read it fully before doing anything.
 
+## Phase 7 handoff, 21 November 2026
+
+Push 5 is on `main` at `0607aae`, authored by Alishba Inam. Phase 7 has 19 triggers and 18 verified procedure entry points. We recorded the deployment and rollback checks, 29 integrity checks, five earlier role checks, 35 earlier report batches, and the two-session stock result. The [Phase 7 report](../06_Triggers/Triggers_Report.pdf) and [SQL Server evidence](../06_Triggers/SQL_Server_Evidence.txt) cover all seven Deliverable 6 behaviors from the original DOCX rubric. The original project DOCX permits AI tools and penalizes plagiarism separately. It specifies submission through Google Classroom by 28 November 2026.
+
+Push 6 awaits Usman's explicit review approval and verified identity confirmation. Outbox publishing and broader auditing remain deferred. Phase 8 is next after review. It requires `07_Views/views.sql` and `07_Views/View_Latency_Report.pdf`, including role-specific and reporting views and measured latency against base-table queries. See the [Phase 7 handoff](../06_Triggers/Phase7_Handoff.md) for deployment, verification and viva notes. The sections below record the earlier phases.
+
 ## Current handoff, 18 November 2026
 
 Phase 2b Push 3 was completed by Alishba, commit 004d8c2, as reported by the team. Phase 3 is implemented and executed on the separate SQL Server 2022 Developer instance `localhost\SCMS2022`, version 16.0.1000.6. The existing SQL Server 2025 Express lab instance remains intact. We detected SSMS 22.9.1 at `D:\tools\SQL Server Management Studio\Common7\IDE\SSMS.exe`. We use Windows authentication and the existing ODBC sqlcmd.

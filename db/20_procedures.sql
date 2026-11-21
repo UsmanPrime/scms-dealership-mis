@@ -84,11 +84,6 @@ BEGIN
       AND txn_at>=@start AND txn_at<@finish;
     IF @budget IS NULL OR @spent+@amount>@budget
         THROW 50021,'The monthly budget is missing or insufficient.',1;
-    IF @spent+@amount>=@budget*0.9
-       AND NOT EXISTS (SELECT 1 FROM dbo.SystemAlert WHERE branch_id=@branch AND alert_type='BudgetWarning'
-                       AND message=CONCAT(N'Monthly budget near limit: ',@category) AND acknowledged_at IS NULL)
-        INSERT dbo.SystemAlert(alert_type,branch_id,message)
-        VALUES ('BudgetWarning',@branch,CONCAT(N'Monthly budget near limit: ',@category));
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_CreateApprovalRequest
@@ -103,7 +98,6 @@ BEGIN
                                requested_amount,requested_discount_pct,reason)
     VALUES (@type,@policy,@actor,@branch,@booking,@transfer,@amount,@pct,@reason);
     SET @request=SCOPE_IDENTITY();
-    INSERT dbo.ApprovalAction(approval_request_id,action,acted_by_user_id) VALUES (@request,'Submitted',@actor);
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_CreateInquiry
@@ -138,8 +132,6 @@ BEGIN
                 @lease_preapproved,@budget_pkr,@started,@started,@score,
                 CASE WHEN @score>=70 THEN 'Hot' WHEN @score>=40 THEN 'Warm' ELSE 'Cold' END,@started);
         SET @inquiry_id=SCOPE_IDENTITY();
-        INSERT dbo.InquiryStatusHistory(inquiry_id,to_status,changed_at,changed_by_user_id)
-        VALUES (@inquiry_id,'New',@started,@actor);
         EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,@details,NULL;
         COMMIT;
     END TRY
@@ -163,8 +155,7 @@ BEGIN
     BEGIN TRY
         BEGIN TRAN;
         EXEC dbo.usp_AuthorizeOrThrow 'inquiry.assign',@actor OUTPUT,@employee OUTPUT,@actor_branch OUTPUT,@role OUTPUT;
-        DECLARE @selected bigint, @specialization varchar(12), @consultant int, @open int,
-                @capacity int, @old varchar(10), @next varchar(10);
+        DECLARE @selected bigint, @specialization varchar(12), @consultant int;
         SET @assignment_id=NULL;
         SELECT TOP(1) @selected=i.inquiry_id,
                @specialization=CASE WHEN i.payment_preference IN ('BankLease','Installment') THEN 'Financing'
@@ -178,8 +169,7 @@ BEGIN
           AND NOT EXISTS(SELECT 1 FROM dbo.ConsultantAssignment ca WHERE ca.inquiry_id=i.inquiry_id AND ca.ended_at IS NULL)
         ORDER BY CASE i.priority WHEN 'Hot' THEN 1 WHEN 'Warm' THEN 2 ELSE 3 END,i.inquiry_at,i.inquiry_id;
         IF @selected IS NULL THROW 50015,'No eligible unassigned sales inquiry was found.',1;
-        SELECT TOP(1) @consultant=s.employee_id,@open=workload.open_leads,
-               @capacity=s.max_open_leads,@old=s.availability_status
+        SELECT TOP(1) @consultant=s.employee_id
         FROM dbo.SalesConsultant s WITH (UPDLOCK,READPAST,ROWLOCK)
         JOIN dbo.Employee e ON e.employee_id=s.employee_id
         CROSS APPLY (SELECT COUNT(*) open_leads FROM dbo.ConsultantAssignment a
@@ -200,20 +190,6 @@ BEGIN
             INSERT dbo.ConsultantAssignment(inquiry_id,consultant_id,assigned_by_user_id)
             VALUES (@selected,@consultant,@actor);
             SET @assignment_id=SCOPE_IDENTITY();
-            SET @next=CASE WHEN @open+1>=@capacity THEN 'Busy' ELSE 'Assigned' END;
-            IF @old IN ('Available','Completed')
-            BEGIN
-                INSERT dbo.ConsultantStatusHistory(consultant_id,from_status,to_status,reason,changed_at,changed_by_user_id)
-                VALUES (@consultant,@old,'Assigned','LeadAssigned',@started,@actor);
-                SET @old='Assigned';
-            END;
-            IF @old<>@next
-                INSERT dbo.ConsultantStatusHistory(consultant_id,from_status,to_status,reason,changed_at,changed_by_user_id)
-                VALUES (@consultant,@old,@next,'CapacityReached',@started,@actor);
-            UPDATE dbo.SalesConsultant
-            SET last_assigned_at=@started,availability_status=@next,
-                status_changed_at=CASE WHEN @open=0 OR @old<>@next THEN @started ELSE status_changed_at END
-            WHERE employee_id=@consultant;
         END;
         EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,@details,NULL;
         COMMIT;
@@ -241,10 +217,10 @@ BEGIN
     BEGIN TRY
         BEGIN TRAN;
         EXEC dbo.usp_AuthorizeOrThrow 'booking.create',@actor OUTPUT,@employee OUTPUT,@actor_branch OUTPUT,@role OUTPUT;
-        DECLARE @vehicle_status varchar(9), @stock_branch int, @variant int, @requested_variant int,
+        DECLARE @vehicle_status varchar(9), @variant int, @requested_variant int,
                 @list decimal(14,2), @inquiry_status varchar(11), @consultant int,
                 @limit decimal(5,2), @pct decimal(5,2), @approval int, @credit decimal(14,2)=0;
-        SELECT @vehicle_status=v.status,@stock_branch=v.current_branch_id,@variant=v.variant_id,
+        SELECT @vehicle_status=v.status,@variant=v.variant_id,
                @list=COALESCE(v.asking_price,m.list_price)
         FROM dbo.Vehicle v WITH (UPDLOCK,HOLDLOCK) JOIN dbo.Variant m ON m.variant_id=v.variant_id
         WHERE v.vehicle_id=@vehicle_id;
@@ -288,12 +264,7 @@ BEGIN
         VALUES (@booking_no,@inquiry_id,@vehicle_id,@consultant,@branch_id,@list,
                 @agreed_price,@discount_amount,@payment_mode,@lease_bank,@trade_in_valuation_id,@credit);
         SET @booking_id=SCOPE_IDENTITY();
-        UPDATE dbo.Vehicle SET status='Reserved',status_changed_at=@started WHERE vehicle_id=@vehicle_id;
-        INSERT dbo.VehicleStatusHistory(vehicle_id,from_status,to_status,branch_id,changed_at,changed_by_user_id)
-        VALUES (@vehicle_id,'Available','Reserved',@stock_branch,@started,@actor);
         UPDATE dbo.Inquiry SET status='Booked',status_changed_at=@started WHERE inquiry_id=@inquiry_id;
-        INSERT dbo.InquiryStatusHistory(inquiry_id,from_status,to_status,changed_at,changed_by_user_id)
-        VALUES (@inquiry_id,@inquiry_status,'Booked',@started,@actor);
         IF @discount_amount*100>@agreed_price*@limit
         BEGIN
             EXEC dbo.usp_AuthorizeOrThrow 'approval.request.discount',@actor OUTPUT,@employee OUTPUT,
@@ -337,13 +308,13 @@ BEGIN
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_SettleBooking
-    @booking int, @paid decimal(19,2), @actor int, @now datetime2(3)
+    @booking int, @paid decimal(19,2), @now datetime2(3)
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @vehicle int,@stock_branch int,@vehicle_status varchar(9),@booking_status varchar(10),
+    DECLARE @vehicle int,@vehicle_status varchar(9),@booking_status varchar(10),
             @agreed decimal(14,2),@discount decimal(14,2),@net decimal(14,2),@limit decimal(5,2);
-    SELECT @vehicle=b.vehicle_id,@stock_branch=v.current_branch_id,@vehicle_status=v.status,
+    SELECT @vehicle=b.vehicle_id,@vehicle_status=v.status,
            @booking_status=b.status,@agreed=b.agreed_price,@discount=b.discount_amount,
            @net=b.agreed_price-b.discount_amount-b.trade_in_credit,@limit=s.discount_limit_pct
     FROM dbo.Booking b JOIN dbo.Vehicle v ON v.vehicle_id=b.vehicle_id
@@ -358,8 +329,6 @@ BEGIN
         UPDATE dbo.Booking SET status='Confirmed',confirmed_at=COALESCE(confirmed_at,@now),fully_paid_at=@now
         WHERE booking_id=@booking;
         UPDATE dbo.Vehicle SET status='Sold',status_changed_at=@now WHERE vehicle_id=@vehicle;
-        INSERT dbo.VehicleStatusHistory(vehicle_id,from_status,to_status,branch_id,changed_at,changed_by_user_id)
-        VALUES (@vehicle,'Reserved','Sold',@stock_branch,@now,@actor);
     END
     ELSE IF @booking_status='Pending' AND @paid>=100000 AND @paid>=@net*0.05
         UPDATE dbo.Booking SET status='Confirmed',confirmed_at=@now WHERE booking_id=@booking;
@@ -392,7 +361,7 @@ BEGIN
                 @invoice int,@invoice_status varchar(8),@net decimal(14,2),@agreed decimal(14,2),
                 @discount decimal(14,2),@credit decimal(14,2),@paid decimal(19,2),@new bit=0,
                 @sequence bigint,@invoice_no varchar(25),@cipher varbinary(256),
-                @lease_hash char(64)=dbo.fn_HashText(@lease_reference),@sub varchar(23),@stock_status varchar(9),@key_lock int,@key_resource nvarchar(120);
+                @lease_hash char(64)=dbo.fn_HashText(@lease_reference),@stock_status varchar(9),@key_lock int,@key_resource nvarchar(120);
         SET @payment_id=NULL;
         IF @booking_id IS NOT NULL
         BEGIN
@@ -470,11 +439,6 @@ BEGIN
             VALUES (@receipt_no,@invoice,@payment_type,@method,@amount,@started,@actor,@installment_no,
                     CASE WHEN @payment_type='LeaseDisbursement' THEN @lease_bank END,@cipher,@lease_hash,@instrument_ref);
             SET @payment_id=SCOPE_IDENTITY();
-            SET @sub=CASE WHEN @payment_type='Advance' THEN 'BookingAdvance'
-                          WHEN @payment_type='ServiceBill' THEN 'ServiceBilling' ELSE 'VehicleSale' END;
-            INSERT dbo.FinancialTransaction(branch_id,category,sub_category,direction,amount,payment_id,
-                                           service_job_id,description,posted_by_user_id,txn_at)
-            VALUES (@branch,'Sale',@sub,'In',@amount,@payment_id,@service_job_id,N'Payment received.',@actor,@started);
             IF @new=1
             BEGIN
                 INSERT dbo.InvoiceLine(invoice_id,line_no,line_type,description,vehicle_id,unit_price)
@@ -487,14 +451,12 @@ BEGIN
             SET @paid+=@amount;
             UPDATE dbo.Invoice SET status=CASE WHEN @paid=@net THEN 'Paid' ELSE 'PartPaid' END,total_amount=@net
             WHERE invoice_id=@invoice;
-            IF @booking_id IS NOT NULL EXEC dbo.usp_SettleBooking @booking_id,@paid,@actor,@started;
+            IF @booking_id IS NOT NULL EXEC dbo.usp_SettleBooking @booking_id,@paid,@started;
             IF @service_job_id IS NOT NULL AND @paid=@net
             BEGIN
                 UPDATE dbo.ServiceJob SET status='Closed',closed_at=@started WHERE service_job_id=@service_job_id;
                 UPDATE dbo.Inquiry SET status='Delivered',status_changed_at=@started,closed_at=@started
                 WHERE inquiry_id=@inquiry AND status='Booked';
-                IF @@ROWCOUNT=1 INSERT dbo.InquiryStatusHistory(inquiry_id,from_status,to_status,changed_at,changed_by_user_id)
-                                VALUES (@inquiry,'Booked','Delivered',@started,@actor);
             END;
         END;
         EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,@details,NULL;
@@ -521,11 +483,10 @@ BEGIN
         BEGIN TRAN;
         EXEC dbo.usp_AuthorizeOrThrow 'delivery.create',@actor OUTPUT,@employee OUTPUT,@actor_branch OUTPUT,@role OUTPUT;
         DECLARE @vehicle int,@vehicle_status varchar(9),@stock_branch int,@branch int,@consultant int,
-                @status varchar(10),@inquiry bigint,@fully_paid datetime2(3),@old varchar(10),@next varchar(10),
-                @open int,@capacity int,@net decimal(14,2);
+                @status varchar(10),@fully_paid datetime2(3),@net decimal(14,2);
         SELECT @vehicle=vehicle_id FROM dbo.Booking WHERE booking_id=@booking_id;
         SELECT @vehicle_status=status,@stock_branch=current_branch_id FROM dbo.Vehicle WITH (UPDLOCK,HOLDLOCK) WHERE vehicle_id=@vehicle;
-        SELECT @branch=branch_id,@consultant=consultant_id,@status=status,@inquiry=inquiry_id,@fully_paid=fully_paid_at,
+        SELECT @branch=branch_id,@consultant=consultant_id,@status=status,@fully_paid=fully_paid_at,
                @net=agreed_price-discount_amount-trade_in_credit
         FROM dbo.Booking WITH (UPDLOCK,HOLDLOCK) WHERE booking_id=@booking_id;
         IF @branch IS NULL THROW 50014,'Booking is unavailable.',1;
@@ -544,29 +505,6 @@ BEGIN
         INSERT dbo.Delivery(booking_id,delivered_by_employee_id,delivered_at,odometer_km,registration_no,documents_handed)
         VALUES (@booking_id,@employee,@started,@odometer_km,@registration_no,@documents_handed);
         SET @delivery_id=SCOPE_IDENTITY();
-        UPDATE dbo.Booking SET status='Delivered' WHERE booking_id=@booking_id;
-        UPDATE dbo.Vehicle SET status='Delivered',status_changed_at=@started WHERE vehicle_id=@vehicle;
-        INSERT dbo.VehicleStatusHistory(vehicle_id,from_status,to_status,branch_id,changed_at,changed_by_user_id)
-        VALUES (@vehicle,'Sold','Delivered',@branch,@started,@actor);
-        UPDATE dbo.Inquiry SET status='Delivered',status_changed_at=@started,closed_at=@started WHERE inquiry_id=@inquiry AND status='Booked';
-        IF @@ROWCOUNT<>1 THROW 50015,'Delivery requires a booked inquiry.',1;
-        INSERT dbo.InquiryStatusHistory(inquiry_id,from_status,to_status,changed_at,changed_by_user_id)
-        VALUES (@inquiry,'Booked','Delivered',@started,@actor);
-        SELECT @old=availability_status,@capacity=max_open_leads FROM dbo.SalesConsultant WITH (UPDLOCK,HOLDLOCK)
-        WHERE employee_id=@consultant;
-        UPDATE dbo.ConsultantAssignment SET ended_at=@started,outcome='Delivered'
-        WHERE inquiry_id=@inquiry AND consultant_id=@consultant AND ended_at IS NULL;
-        IF @@ROWCOUNT=1
-        BEGIN
-            SELECT @open=COUNT(*) FROM dbo.ConsultantAssignment WHERE consultant_id=@consultant AND ended_at IS NULL;
-            SET @next=CASE WHEN @open=0 THEN 'Completed' WHEN @open>=@capacity THEN 'Busy' ELSE 'Assigned' END;
-            IF @old<>@next
-            BEGIN
-                UPDATE dbo.SalesConsultant SET availability_status=@next,status_changed_at=@started WHERE employee_id=@consultant;
-                INSERT dbo.ConsultantStatusHistory(consultant_id,from_status,to_status,reason,changed_at,changed_by_user_id)
-                VALUES (@consultant,@old,@next,'LeadClosed',@started,@actor);
-            END;
-        END;
         EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,@details,NULL;
         COMMIT;
     END TRY
@@ -580,40 +518,22 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.usp_ReleaseCancelledBooking
-    @booking int, @reason varchar(18), @actor int, @now datetime2(3)
+    @booking int, @reason varchar(18), @now datetime2(3)
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @vehicle int,@inquiry bigint,@stock_branch int,@old varchar(9);
-    SELECT @vehicle=vehicle_id,@inquiry=inquiry_id FROM dbo.Booking WHERE booking_id=@booking;
-    SELECT @stock_branch=current_branch_id,@old=status FROM dbo.Vehicle WHERE vehicle_id=@vehicle;
-    UPDATE dbo.Booking SET status='Cancelled',cancelled_at=@now,cancel_reason=@reason,fully_paid_at=NULL
-    WHERE booking_id=@booking;
-    UPDATE dbo.Invoice SET status='Void' WHERE booking_id=@booking;
-    UPDATE dbo.Inquiry SET status='Negotiation',status_changed_at=@now WHERE inquiry_id=@inquiry AND status='Booked';
-    IF @@ROWCOUNT=1 INSERT dbo.InquiryStatusHistory(inquiry_id,from_status,to_status,changed_at,changed_by_user_id)
-                    VALUES (@inquiry,'Booked','Negotiation',@now,@actor);
-
-    DECLARE @cancelled TABLE(approval_request_id int);
     UPDATE a SET status='Cancelled'
-        OUTPUT inserted.approval_request_id INTO @cancelled
     FROM dbo.ApprovalRequest a LEFT JOIN dbo.VehicleTransfer t ON t.transfer_id=a.transfer_id
     WHERE ((a.booking_id=@booking AND a.request_type='Discount') OR
            (t.booking_id=@booking AND t.status IN ('Requested','Approved')))
       AND a.status IN ('Pending','Approved');
-    INSERT dbo.ApprovalAction(approval_request_id,action,acted_by_user_id,acted_at)
-    SELECT approval_request_id,'Cancelled',@actor,@now FROM @cancelled;
+
+    -- Cancel pending transfers first so the booking trigger can release local stock.
     UPDATE dbo.VehicleTransfer SET status='Cancelled'
     WHERE booking_id=@booking AND status IN ('Requested','Approved');
-
-    IF @old IN ('Reserved','Sold')
-       AND NOT EXISTS(SELECT 1 FROM dbo.Booking WHERE vehicle_id=@vehicle AND status IN ('Pending','Confirmed'))
-       AND NOT EXISTS(SELECT 1 FROM dbo.VehicleTransfer WHERE vehicle_id=@vehicle AND status IN ('Requested','Approved','Dispatched'))
-    BEGIN
-        UPDATE dbo.Vehicle SET status='Available',status_changed_at=@now WHERE vehicle_id=@vehicle;
-        INSERT dbo.VehicleStatusHistory(vehicle_id,from_status,to_status,branch_id,changed_at,changed_by_user_id)
-        VALUES (@vehicle,@old,'Available',@stock_branch,@now,@actor);
-    END;
+    UPDATE dbo.Booking SET status='Cancelled',cancelled_at=@now,cancel_reason=@reason,fully_paid_at=NULL
+    WHERE booking_id=@booking;
+    UPDATE dbo.Invoice SET status='Void' WHERE booking_id=@booking;
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_CancelBooking
@@ -642,7 +562,7 @@ BEGIN
         SELECT @paid=COALESCE(SUM(CASE WHEN p.payment_type='Refund' THEN -p.amount ELSE p.amount END),0)
         FROM dbo.Invoice i JOIN dbo.Payment p ON p.invoice_id=i.invoice_id WHERE i.booking_id=@booking_id;
         IF @paid=0 AND @status='Pending'
-            EXEC dbo.usp_ReleaseCancelledBooking @booking_id,@reason,@actor,@started;
+            EXEC dbo.usp_ReleaseCancelledBooking @booking_id,@reason,@started;
         ELSE IF @paid>0
         BEGIN
             EXEC dbo.usp_AuthorizeOrThrow 'approval.request.refund',@actor OUTPUT,@employee OUTPUT,@actor_branch OUTPUT,
@@ -725,7 +645,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     DECLARE @type varchar(11),@state varchar(9),@booking int,@transfer int,@order int,@branch int,
-            @amount decimal(14,2),@invoice int,@net decimal(14,2),@paid decimal(19,2),@payment int,@request_reason nvarchar(500),@cancel_reason varchar(18);
+            @amount decimal(14,2),@invoice int,@net decimal(14,2),@paid decimal(19,2),@request_reason nvarchar(500),@cancel_reason varchar(18);
     SELECT @type=request_type,@state=status,@booking=booking_id,@transfer=transfer_id,
            @order=procurement_order_id,@branch=branch_id,@amount=requested_amount,@request_reason=reason
     FROM dbo.ApprovalRequest WITH (UPDLOCK,HOLDLOCK) WHERE approval_request_id=@request;
@@ -775,21 +695,15 @@ BEGIN
             INSERT dbo.Payment(receipt_no,invoice_id,payment_type,method,amount,received_by_user_id,
                                approval_request_id,paid_at)
             VALUES (CONCAT('RCP-REF-',@request),@invoice,'Refund','BankTransfer',@amount,@actor,@request,@now);
-            SET @payment=SCOPE_IDENTITY();
-            INSERT dbo.FinancialTransaction(branch_id,category,sub_category,direction,amount,payment_id,
-                                           description,posted_by_user_id,txn_at)
-            VALUES (@branch,'Refund','BookingRefund','Out',@amount,@payment,N'Approved booking refund.',@actor,@now);
             SET @cancel_reason=CASE @request_reason
                 WHEN N'Booking cancellation refund: FinancingRejected' THEN 'FinancingRejected'
                 WHEN N'Booking cancellation refund: DiscountRejected' THEN 'DiscountRejected'
                 WHEN N'Booking cancellation refund: Other' THEN 'Other' ELSE 'CustomerRequest' END;
-            EXEC dbo.usp_ReleaseCancelledBooking @booking,@cancel_reason,@actor,@now;
+            EXEC dbo.usp_ReleaseCancelledBooking @booking,@cancel_reason,@now;
         END;
     END;
     UPDATE dbo.ApprovalRequest SET status='Executed',executed_at=@now WHERE approval_request_id=@request;
-    INSERT dbo.ApprovalAction(approval_request_id,action,acted_by_user_id,acted_at)
-    VALUES (@request,'Executed',@actor,@now);
-    IF @type='Discount' EXEC dbo.usp_SettleBooking @booking,@paid,@actor,@now;
+    IF @type='Discount' EXEC dbo.usp_SettleBooking @booking,@paid,@now;
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_LockApprovalTarget
@@ -816,7 +730,7 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     DECLARE @started datetime2(3)=SYSUTCDATETIME(), @actor int, @employee int, @role varchar(30),
-            @actor_branch int, @error int, @details nvarchar(1000)=NULL;
+            @actor_branch int, @error int, @details nvarchar(1000)=NULL,@comment_set bit=0;
     BEGIN TRY
         BEGIN TRAN;
 
@@ -838,9 +752,12 @@ BEGIN
         IF @approve IS NULL OR (@approve=0 AND ISNULL(LEN(TRIM(@comment)),0)=0)
             THROW 50013,'A decision and a reason for rejection are required.',1;
         SET @decision=CASE WHEN @approve=1 THEN 'Approved' ELSE 'Rejected' END;
+        -- The action CHECK requires the rejection reason when the trigger inserts the action.
+        EXEC sys.sp_set_session_context N'scms_approval_comment',@comment;
+        SET @comment_set=1;
         UPDATE dbo.ApprovalRequest SET status=@decision,decided_at=@started WHERE approval_request_id=@approval_request_id;
-        INSERT dbo.ApprovalAction(approval_request_id,action,acted_by_user_id,acted_at,comment)
-        VALUES (@approval_request_id,@decision,@actor,@started,@comment);
+        EXEC sys.sp_set_session_context N'scms_approval_comment',NULL;
+        SET @comment_set=0;
         IF @type='Transfer'
         BEGIN
             UPDATE dbo.VehicleTransfer SET status=@decision WHERE transfer_id=@transfer AND status='Requested';
@@ -858,6 +775,7 @@ BEGIN
     BEGIN CATCH
         SET @error=ERROR_NUMBER();
         IF XACT_STATE()<>0 ROLLBACK;
+        IF @comment_set=1 EXEC sys.sp_set_session_context N'scms_approval_comment',NULL;
         EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,@details,@error;
         THROW;
     END CATCH;
@@ -992,8 +910,6 @@ BEGIN
         IF @cost>0 EXEC dbo.usp_CheckExpenseBudget @from,'Transport',@cost,@started;
         UPDATE dbo.VehicleTransfer SET status='Dispatched',carrier=@carrier,dispatched_at=@started WHERE transfer_id=@transfer_id;
         UPDATE dbo.Vehicle SET status='InTransit',status_changed_at=@started WHERE vehicle_id=@vehicle;
-        INSERT dbo.VehicleStatusHistory(vehicle_id,from_status,to_status,branch_id,changed_at,changed_by_user_id)
-        VALUES (@vehicle,@vehicle_status,'InTransit',@from,@started,@actor);
         IF @cost>0
             INSERT dbo.FinancialTransaction(branch_id,category,sub_category,direction,amount,transfer_id,description,posted_by_user_id,txn_at)
             VALUES (@from,'Expense','Transport','Out',@cost,@transfer_id,N'Vehicle transfer transport.',@actor,@started);
@@ -1038,8 +954,6 @@ BEGIN
                        THEN 'Reserved' ELSE 'Available' END;
         UPDATE dbo.VehicleTransfer SET status='Received',received_at=@started WHERE transfer_id=@transfer_id;
         UPDATE dbo.Vehicle SET current_branch_id=@to,status=@next,status_changed_at=@started WHERE vehicle_id=@vehicle;
-        INSERT dbo.VehicleStatusHistory(vehicle_id,from_status,to_status,branch_id,changed_at,changed_by_user_id)
-        VALUES (@vehicle,'InTransit',@next,@to,@started,@actor);
         EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,@details,NULL;
         COMMIT;
     END TRY
@@ -1103,7 +1017,6 @@ BEGIN
                  CASE WHEN free_bay.bay_no IS NULL THEN load.queued ELSE 1.0*load.active_jobs/NULLIF(capacity.usable,0) END,
                  CASE WHEN b.branch_id=@branch_id THEN 0 ELSE 1 END,w.workshop_id;
         IF @workshop IS NULL THROW 50014,'No active workshop in the preferred city.',1;
-        IF @bay IS NOT NULL UPDATE dbo.ServiceBay SET bay_status='Occupied' WHERE workshop_id=@workshop AND bay_no=@bay;
         INSERT dbo.ServiceJob(job_no,customer_vehicle_id,workshop_id,bay_no,inquiry_id,advisor_employee_id,
                               job_type,priority,status,complaint,odometer_km,opened_at,promised_at,started_at)
         VALUES (@job_no,@customer_vehicle_id,@workshop,@bay,@inquiry_id,@advisor,@job_type,@priority,
@@ -1113,8 +1026,6 @@ BEGIN
         IF @inquiry_id IS NOT NULL
         BEGIN
             UPDATE dbo.Inquiry SET status='Booked',status_changed_at=@started WHERE inquiry_id=@inquiry_id;
-            INSERT dbo.InquiryStatusHistory(inquiry_id,from_status,to_status,changed_at,changed_by_user_id)
-            VALUES (@inquiry_id,'Contacted','Booked',@started,@actor);
         END;
         EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,@details,NULL;
         COMMIT;
@@ -1167,8 +1078,6 @@ BEGIN
             IF ISNULL(@available,0)<@quantity THROW 50020,'Available stock is insufficient.',1;
             INSERT dbo.ServiceJobPart(service_job_id,item_id,qty_issued,unit_price,is_warranty_claim,issued_at,issued_by_user_id)
             VALUES (@service_job_id,@item_id,@quantity,@unit_price,@warranty,@started,@actor);
-            UPDATE dbo.BranchStock SET qty_on_hand=qty_on_hand-@quantity,last_movement_at=@started
-            WHERE branch_id=@branch AND item_id=@item_id;
             INSERT dbo.StockMovement(item_id,branch_id,movement_type,quantity,unit_cost,service_job_id,performed_by_user_id,moved_at)
             VALUES (@item_id,@branch,'Issue',@quantity,@cost,@service_job_id,@actor,@started);
             SET @expense=@quantity*@cost;
@@ -1243,7 +1152,6 @@ BEGIN
             ORDER BY 1.0*workload.active_jobs/NULLIF(capacity.usable,0),w.workshop_id,s.bay_no;
             IF @candidate IS NOT NULL
             BEGIN
-                UPDATE dbo.ServiceBay SET bay_status='Occupied' WHERE workshop_id=@candidate AND bay_no=@bay;
                 UPDATE dbo.ServiceJob SET workshop_id=@candidate,bay_no=@bay,status='InProgress',started_at=@started,
                     advisor_employee_id=(SELECT manager_employee_id FROM dbo.Workshop WHERE workshop_id=@candidate)
                 WHERE service_job_id=@job;

@@ -83,11 +83,13 @@ To run the submission as one script from the command line, use the installed sql
 sqlcmd -S 'localhost\SCMS2022' -E -C -b -I -d master -i 04_SQL/queries.sql
 ```
 
-## Phase 6 procedure deployment
+## Phase 7 trigger and procedure deployment
 
-After the Phase 3 schema and permission seed are installed, run `db\deploy_procedures.cmd` or open `db/20_procedures.sql` in a ScmsDB Query Editor and execute it. The deployment checks for the invoice sequence and preserves its current value on a rerun. Use this command to update the procedure layer on an existing database. The schema runner and bulk loader remain separate.
+We install the Phase 3 schema and permission seed and load any Phase 4 data before deploying Phase 7. We run `db\deploy_procedures.cmd` or open `06_Triggers/triggers.sql` in a fresh SSMS Query Editor connection. Both run one deployment transaction for the triggers and procedures and preserve the invoice sequence. We regenerate the bundle with `python -B tools/database/build_phase7.py` after changes to the numbered SQL sources.
 
-Run `db/tests/05_procedures_test.sql` to execute the committed fixture suite and its cleanup. Follow [the session instructions](../05_Transactions/sessions/README.md) for T4 and T5. For the 50-client test, pause OneDrive sync before running `npm ci --prefix tools/bench`. Then run `node tools/bench/concurrent_booking.js`. The benchmark uses the existing ODBC Driver 18 installation and Windows integrated authentication on the local SQL Server instance.
+The Phase 4 seed scripts load historical statuses and already include their ledger, movements and history. The loader command checks for Phase 7 before starting. In SSMS, run historical scripts such as `04_SQL/dml.sql` and `05_Transactions/transactions.sql` only on the earlier schema and procedure baseline. To check data already loaded in ScmsDB, run `db/tests/02_data_validation.sql`.
+
+Run `db/tests/06_triggers_test.sql` and `db/tests/05_procedures_test.sql` for the trigger and procedure fixture suites on the local development database. The [Phase 6 session instructions](../05_Transactions/sessions/README.md) describe the earlier concurrency demonstrations.
 
 Application accounts are checked in the procedures. The backend must authenticate the user before setting `app_user_id` on the same SQL connection. SQL role membership must match that application role for a regular SQL principal. We reserve role-bearing SQL credentials for the trusted application or scheduler. SQL Server lets a client set its own session context, so an end user who receives those SQL credentials could impersonate another application account of the same SQL role. Protected read projections are planned for Phase 8.
 

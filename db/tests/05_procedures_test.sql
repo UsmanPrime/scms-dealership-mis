@@ -51,7 +51,9 @@ BEGIN TRY
            'SalesConsultant',@branch,@today FROM dbo.Employee WHERE employee_id=@admin_employee;
     SET @consultant=SCOPE_IDENTITY();
     INSERT dbo.SalesConsultant(employee_id,specialization,availability_status,discount_limit_pct,max_open_leads)
-    VALUES (@consultant,'NewCars','Completed',2,4);
+    VALUES (@consultant,'NewCars','Available',2,4);
+    UPDATE dbo.SalesConsultant SET availability_status='Assigned' WHERE employee_id=@consultant;
+    UPDATE dbo.SalesConsultant SET availability_status='Completed' WHERE employee_id=@consultant;
     INSERT dbo.AppUser(username,password_hash,employee_id,role_id)
     SELECT CONCAT('p6_other_',@tag),password_hash,@consultant,@admin_role FROM dbo.AppUser WHERE app_user_id=@admin;
     SET @alternate=SCOPE_IDENTITY();
@@ -129,8 +131,9 @@ BEGIN TRY
     SET @contacted=SYSUTCDATETIME();
     UPDATE dbo.Inquiry SET status='Contacted',first_contact_at=@contacted,status_changed_at=@contacted
     WHERE inquiry_id IN (@lead,@other,@service_lead);
-    INSERT dbo.InquiryStatusHistory(inquiry_id,from_status,to_status,changed_at,changed_by_user_id)
-    SELECT inquiry_id,'New','Contacted',@contacted,@admin FROM dbo.Inquiry WHERE inquiry_id IN (@lead,@other,@service_lead);
+    IF OBJECT_ID(N'dbo.trg_Inquiry_StatusHistory',N'TR') IS NULL
+        INSERT dbo.InquiryStatusHistory(inquiry_id,from_status,to_status,changed_at,changed_by_user_id)
+        SELECT inquiry_id,'New','Contacted',@contacted,@admin FROM dbo.Inquiry WHERE inquiry_id IN (@lead,@other,@service_lead);
 
     PRINT 'T2 Consultant assignment and SAVEPOINT';
     SELECT availability_status,max_open_leads FROM dbo.SalesConsultant WHERE employee_id=@consultant;
@@ -261,6 +264,21 @@ BEGIN TRY
         IF ERROR_NUMBER()<>50018 THROW;
         SELECT 'unapproved discount execution' AS test,ERROR_NUMBER() AS error_number,ERROR_MESSAGE() AS observed;
     END CATCH;
+    EXEC dbo.usp_DecideApproval @request,0,N'Fixture rejection reason.';
+    IF (SELECT COUNT(*) FROM dbo.ApprovalAction
+        WHERE approval_request_id=@request AND action='Rejected' AND acted_by_user_id=@alternate
+          AND comment=N'Fixture rejection reason.')<>1
+        THROW 50024,'The rejection must preserve exactly one action with the actor and reason.',1;
+    IF OBJECT_ID(N'dbo.trg_ApprovalRequest_History',N'TR') IS NOT NULL
+       AND (SELECT COUNT(*) FROM dbo.EventOutbox
+            WHERE aggregate_type='ApprovalRequest' AND aggregate_id=@request AND event_type='ApprovalChanged'
+              AND JSON_VALUE(payload,'$.status')='Rejected' AND payload NOT LIKE '%Fixture rejection reason%')<>1
+        THROW 50024,'The rejection must emit one event without its answer text.',1;
+    IF SESSION_CONTEXT(N'scms_approval_comment') IS NOT NULL
+        THROW 50024,'The decision comment must be cleared before the connection is reused.',1;
+    EXEC sys.sp_set_session_context N'app_user_id',@admin;
+    EXEC dbo.usp_RequestDiscount @booking2,@discount,N'Fixture request is above consultant authority.',@request OUTPUT;
+    EXEC sys.sp_set_session_context N'app_user_id',@alternate;
     EXEC dbo.usp_DecideApproval @request,1;
     IF NOT EXISTS(SELECT 1 FROM dbo.ApprovalRequest WHERE approval_request_id=@request AND status='Executed')
         THROW 50024,'Authorized decision did not apply the discount.',1;
@@ -270,7 +288,8 @@ BEGIN TRY
     EXEC sys.sp_set_session_context N'app_user_id',@alternate;
     -- The fixture stages an Approved request to test the separately callable execution entry point.
     UPDATE dbo.ApprovalRequest SET status='Approved',decided_at=SYSUTCDATETIME() WHERE approval_request_id=@request2;
-    INSERT dbo.ApprovalAction(approval_request_id,action,acted_by_user_id) VALUES (@request2,'Approved',@alternate);
+    IF OBJECT_ID(N'dbo.trg_ApprovalRequest_History',N'TR') IS NULL
+        INSERT dbo.ApprovalAction(approval_request_id,action,acted_by_user_id) VALUES (@request2,'Approved',@alternate);
     EXEC dbo.usp_ExecuteApproval @request2;
     BEGIN TRY
         EXEC dbo.usp_ExecuteApproval @request2;
@@ -434,7 +453,23 @@ BEGIN CATCH
     SELECT ERROR_NUMBER() AS test_error,ERROR_LINE() AS error_line,ERROR_PROCEDURE() AS error_procedure,ERROR_MESSAGE() AS message;
 END CATCH;
 
+BEGIN TRY
 BEGIN TRAN;
+DECLARE @audit_keys TABLE(table_name varchar(60),key_value varchar(100),PRIMARY KEY(table_name,key_value));
+INSERT @audit_keys
+SELECT 'FinancialTransaction',CONVERT(varchar(100),txn_id) FROM dbo.FinancialTransaction WHERE branch_id IN (@branch,@branch2)
+UNION ALL SELECT 'Payment',CONVERT(varchar(100),p.payment_id)
+    FROM dbo.Payment p JOIN dbo.Invoice i ON i.invoice_id=p.invoice_id WHERE i.branch_id IN (@branch,@branch2)
+UNION ALL SELECT 'Invoice',CONVERT(varchar(100),invoice_id) FROM dbo.Invoice WHERE branch_id IN (@branch,@branch2)
+UNION ALL SELECT 'ApprovalRequest',CONVERT(varchar(100),approval_request_id)
+    FROM dbo.ApprovalRequest WHERE branch_id IN (@branch,@branch2);
+
+-- Cleanup takes schema locks until commit. Only the disposable fixture may bypass append-only guards.
+IF OBJECT_ID(N'dbo.trg_FinancialTransaction_Audit',N'TR') IS NOT NULL
+    DISABLE TRIGGER dbo.trg_FinancialTransaction_Audit ON dbo.FinancialTransaction;
+IF OBJECT_ID(N'dbo.trg_StockMovement_Apply',N'TR') IS NOT NULL
+    DISABLE TRIGGER dbo.trg_StockMovement_Apply ON dbo.StockMovement;
+EXEC sys.sp_set_session_context N'app_user_id',NULL;
 DELETE FROM dbo.FinancialTransaction WHERE branch_id IN (@branch,@branch2);
 DELETE FROM dbo.Payment WHERE invoice_id IN (SELECT invoice_id FROM dbo.Invoice WHERE branch_id IN (@branch,@branch2));
 DELETE FROM dbo.InvoiceLine WHERE invoice_id IN (SELECT invoice_id FROM dbo.Invoice WHERE branch_id IN (@branch,@branch2));
@@ -444,7 +479,7 @@ DELETE FROM dbo.ApprovalRequest WHERE branch_id IN (@branch,@branch2);
 DELETE FROM dbo.VehicleTransfer WHERE vehicle_id IN (@vehicle,@vehicle2,@vehicle3);
 DELETE FROM dbo.Delivery WHERE booking_id IN (SELECT booking_id FROM dbo.Booking WHERE vehicle_id IN (@vehicle,@vehicle2,@vehicle3));
 DELETE FROM dbo.Booking WHERE vehicle_id IN (@vehicle,@vehicle2,@vehicle3);
-DELETE FROM dbo.SystemAlert WHERE branch_id IN (@branch,@branch2);
+DELETE FROM dbo.SystemAlert WHERE service_job_id IN (@job,@queued) OR inquiry_id IN (@lead,@other,@unassigned,@service_lead);
 DELETE FROM dbo.StockMovement WHERE branch_id IN (@branch,@branch2);
 DELETE FROM dbo.ServiceJobPart WHERE service_job_id IN (@job,@queued);
 DELETE FROM dbo.ServiceJob WHERE customer_vehicle_id=@customer_vehicle;
@@ -454,18 +489,30 @@ DELETE FROM dbo.Workshop WHERE workshop_id IN (@shop,@shop2);
 DELETE FROM dbo.BranchStock WHERE branch_id IN (@branch,@branch2);
 DELETE FROM dbo.BranchBudget WHERE branch_id IN (@branch,@branch2);
 DELETE FROM dbo.ConsultantAssignment WHERE inquiry_id IN (@lead,@other,@unassigned,@service_lead);
-DELETE FROM dbo.ConsultantStatusHistory WHERE consultant_id=@consultant;
 DELETE FROM dbo.InquiryStatusHistory WHERE inquiry_id IN (@lead,@other,@unassigned,@service_lead);
 DELETE FROM dbo.Inquiry WHERE inquiry_id IN (@lead,@other,@unassigned,@service_lead);
 DELETE FROM dbo.VehicleStatusHistory WHERE vehicle_id IN (@vehicle,@vehicle2,@vehicle3);
 DELETE FROM dbo.Vehicle WHERE vehicle_id IN (@vehicle,@vehicle2,@vehicle3);
+DELETE FROM dbo.SystemAlert WHERE branch_id IN (@branch,@branch2);
+DELETE a FROM dbo.AuditLog a JOIN @audit_keys k ON k.table_name=a.table_name AND k.key_value=a.key_value;
+DELETE FROM dbo.EventOutbox WHERE branch_id IN (@branch,@branch2);
 UPDATE dbo.TransactionLog SET app_user_id=NULL WHERE app_user_id IN (@alternate,@same_employee);
+DELETE FROM dbo.ConsultantStatusHistory WHERE consultant_id=@consultant;
 DELETE FROM dbo.AppUser WHERE app_user_id IN (@alternate,@same_employee);
 DELETE FROM dbo.SalesConsultant WHERE employee_id=@consultant;
 DELETE FROM dbo.Employee WHERE employee_id=@consultant;
 DELETE FROM dbo.Branch WHERE branch_id IN (@branch,@branch2)
   AND branch_code IN (@source_branch_code,@destination_branch_code);
+IF OBJECT_ID(N'dbo.trg_FinancialTransaction_Audit',N'TR') IS NOT NULL
+    ENABLE TRIGGER dbo.trg_FinancialTransaction_Audit ON dbo.FinancialTransaction;
+IF OBJECT_ID(N'dbo.trg_StockMovement_Apply',N'TR') IS NOT NULL
+    ENABLE TRIGGER dbo.trg_StockMovement_Apply ON dbo.StockMovement;
 COMMIT;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE()<>0 ROLLBACK;
+    THROW;
+END CATCH;
 EXEC sys.sp_set_session_context N'app_user_id',NULL;
 IF @other_error IS NOT NULL THROW 50024,'Procedure suite failed. See its recorded SQL error.',1;
 SELECT 'PASS. Fixture removed. TransactionLog outcomes retained.' AS result;
