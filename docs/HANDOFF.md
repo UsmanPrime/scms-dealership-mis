@@ -2,6 +2,16 @@
 
 This file brings a new assistant (ChatGPT or Codex) up to date on our Database Systems project. Read it fully before doing anything.
 
+## Phase 9 handoff, 21 November 2026
+
+We started from published Push 7 at `bbc561d89dde11e191ebfc68d517f2848185a445`. The contribution plan in [PLAN.md](PLAN.md) assigns indexing to Alishba Inam (24i-2036, `alishba-1805`). Push 8 awaits her approval and our manual commit and push.
+
+We added two nonclustered indexes in `db/23_indexes.sql` and copied the script to [08_Indexing/indexes.sql](../08_Indexing/indexes.sql). The composite Vehicle index supports available stock by branch and variant. The single key on FinancialTransaction supports timestamp ranges. We tested an item type index and rolled it back after the plan and logical reads stayed the same. The [indexing report](../08_Indexing/Indexing_Report.pdf) contains the exact read queries, measured plans and write results.
+
+We deployed the submission script twice on `localhost\SCMS2022` and verified the existing backup with `RESTORE VERIFYONLY WITH CHECKSUM`. We compared all read results, the 101 previous index definitions, constraints, SQL permissions and row counts across 50 tables. All 19 triggers remained enabled and all nine demo accounts matched the baseline. The existing view, booking, payment and stock checks passed. The write fixtures rolled back. SQL Server can consume identity and sequence values during rollback.
+
+We kept the raw SQL, STATISTICS outputs, actual `.sqlplan` files, catalog snapshots and run summary in `D:\SCMS_Local\temp\phase9-20261121-154552`. The existing untracked Phase 6 replay script stays outside Push 8.
+
 ## Phase 8 handoff, 21 November 2026
 
 We started from published Phase 7 at `74652841010853a6f42c2a971263f11dca8d4bff`. The contribution plan assigns Phase 8 to Alishba Inam. Push 7 awaits technical review and her approval of the contributor identity and authorship.
