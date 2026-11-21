@@ -35,3 +35,4 @@
 | 50033 | AppendOnlyLedger | trg_FinancialTransaction_Audit | The financial ledger is append only. |
 | 50034 | Phase7Assertion | Phase 7 evidence scripts | A Phase 7 assertion failed. |
 | 50035 | AppendOnlyMovement | trg_StockMovement_Apply | Stock movements are append only. Enter an adjustment. |
+| 50036 | Phase8Assertion | Phase 8 validation | A view, permission or result assertion failed. |

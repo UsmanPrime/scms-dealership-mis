@@ -91,7 +91,20 @@ The Phase 4 seed scripts load historical statuses and already include their ledg
 
 Run `db/tests/06_triggers_test.sql` and `db/tests/05_procedures_test.sql` for the trigger and procedure fixture suites on the local development database. The [Phase 6 session instructions](../05_Transactions/sessions/README.md) describe the earlier concurrency demonstrations.
 
-Application accounts are checked in the procedures. The backend must authenticate the user before setting `app_user_id` on the same SQL connection. SQL role membership must match that application role for a regular SQL principal. We reserve role-bearing SQL credentials for the trusted application or scheduler. SQL Server lets a client set its own session context, so an end user who receives those SQL credentials could impersonate another application account of the same SQL role. Protected read projections are planned for Phase 8.
+Application accounts are checked in the procedures. The backend must authenticate the user before setting `app_user_id` on the same SQL connection. SQL role membership must match that application role for a regular SQL principal. We reserve role-bearing SQL credentials for the trusted application or scheduler. SQL Server lets a client set its own session context, so an end user who receives those SQL credentials could impersonate another application account of the same SQL role.
+
+## Phase 8 views
+
+We deploy the views after the schema and roles. Run the submission copy in an ordinary SSMS window or use the commands below from the repository root. We use the existing Phase 4 data and Phase 7 triggers and procedures for validation. The workflow check rolls back its rows and can consume identity and invoice sequence values.
+
+```powershell
+. .\tools\env\Enter-SCMS.ps1
+sqlcmd -S 'localhost\SCMS2022' -E -C -I -b -i 07_Views/views.sql
+sqlcmd -S 'localhost\SCMS2022' -E -C -I -b -i db/tests/07_views_test.sql
+python tools/bench/view_latency.py
+```
+
+We edit `db/22_views.sql` first and copy it to `07_Views/views.sql` after each change. The benchmark uses the existing sqlcmd and Python standard library. Run it through a database operator connection able to read the comparison tables and capture actual plans. The workshop board requires the trusted same-connection app identity above. The [Phase 8 report](../07_Views/View_Latency_Report.pdf) contains the measured results.
 
 ## SCMS Storage Policy
 

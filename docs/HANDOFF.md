@@ -2,6 +2,16 @@
 
 This file brings a new assistant (ChatGPT or Codex) up to date on our Database Systems project. Read it fully before doing anything.
 
+## Phase 8 handoff, 21 November 2026
+
+We started from published Phase 7 at `74652841010853a6f42c2a971263f11dca8d4bff`. The contribution plan assigns Phase 8 to Alishba Inam. Push 7 awaits technical review and her approval of the contributor identity and authorship.
+
+We added five ordinary views in `db/22_views.sql` and copied that file to `07_Views/views.sql`. They cover consultant vehicle availability, a finance ledger summary, delivered sales by branch and model, branch item stock, and the branch-scoped workshop board. The [Phase 8 report](../07_Views/View_Latency_Report.pdf) records the role grants, SQL examples, actual outputs, measurement protocol and actual plan observations. See [database setup](database_setup.md#phase-8-views) for reproduction.
+
+We deployed the submission SQL twice on ScmsDB and verified the prior backup with RESTORE VERIFYONLY. All 25 role-to-view checks matched the grant matrix. All 25 direct sensitive reads were denied. The workshop board matched the branch scope. Report totals reconciled. The 42 Phase 7 EXECUTE grants still matched the SQL source across 18 public entries. Booking, payment and stock movement passed a rollback smoke test. We created no permanent benchmark fixtures. The five benchmark pairs returned equal rows and identical physical plan hashes on the loaded data. The benchmark used warm cache and ordinary views. Indexing work remains outside Phase 8.
+
+The existing untracked Phase 6 replay script remains separate from Push 7.
+
 ## Phase 7 handoff, 21 November 2026
 
 Push 5 is on `main` at `0607aae`, authored by Alishba Inam. Phase 7 has 19 triggers and 18 verified procedure entry points. We recorded the deployment and rollback checks, 29 integrity checks, five earlier role checks, 35 earlier report batches, and the two-session stock result. The [Phase 7 report](../06_Triggers/Triggers_Report.pdf) and [SQL Server evidence](../06_Triggers/SQL_Server_Evidence.txt) cover all seven Deliverable 6 behaviors from the original DOCX rubric. The original project DOCX permits AI tools and penalizes plagiarism separately. It specifies submission through Google Classroom by 28 November 2026.
