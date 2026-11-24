@@ -1,0 +1,34 @@
+SCMS Push 9 final restricted Windows SQL session
+SQL instance: localhost\SCMS2022
+
+Identity | Original login | Database | Database user | Effective access to live ScmsDB
+SQL identity | USMAN-PC\scms_web_runner_test | ScmsDB_WebVerify | scms_web_runner_test | live access 0
+SQL identity | USMAN-PC\scms_web_issuer_test | ScmsDB_WebVerify | scms_web_issuer_test | live access 0
+
+Runner check | Expected SQL error | Actual SQL error | Result
+effective live access | 0 | 0 | PASS
+admin module execution grant | 0 | 0 | PASS
+sales module execution grant | 0 | 0 | PASS
+inventory module execution grant | 0 | 0 | PASS
+workshop module execution grant | 0 | 0 | PASS
+finance module execution grant | 0 | 0 | PASS
+admin impersonation | 15517 | 15517 | PASS
+sales impersonation | 15517 | 15517 | PASS
+inventory impersonation | 15517 | 15517 | PASS
+workshop impersonation | 15517 | 15517 | PASS
+finance impersonation | 15517 | 15517 | PASS
+capability issuance | 229 | 229 | PASS
+identity verifier access | 229 | 229 | PASS
+unapproved payment procedure | 229 | 229 | PASS
+unapproved internal dispatch | 229 | 229 | PASS
+unapproved profile helper | 229 | 229 | PASS
+sensitive account read | 229 | 229 | PASS
+sensitive customer read | 229 | 229 | PASS
+direct finance view read | 229 | 229 | PASS
+capability storage read | 229 | 229 | PASS
+missing Admin capability | 50012 | 50012 | PASS
+missing Finance capability | 50012 | 50012 | PASS
+forged session actor | 50012 | 50012 | PASS
+
+Passed | Failed
+23 | 0

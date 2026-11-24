@@ -13,6 +13,10 @@ Conventions used in every section:
 - Error numbers for THROW are assigned in phase 3 and listed in db/errors.md. Here we write 50xxx.
 - `UNIQUE where not NULL` means Phase 3 must create a SQL Server filtered unique index with `WHERE column IS NOT NULL`. An ordinary UNIQUE constraint on a nullable column permits only one NULL, so it does not implement our rule. This applies to every nullable unique attribute in this dictionary, including the 1:1 foreign keys.
 
+## Web operation credentials
+
+`WebCapability` is internal SQL state for the web bridge. We store `token_hash` and `payload_hash` as SHA2-256 binary digests, `app_user_id` as the authenticated actor, `role_name` and `credential_version` as the identity at issuance, and `expires_at` in UTC. The token digest is the primary key. SQL validates the actor against AppUser, Employee, Role and Branch when issuing and consuming the credential. SQL removes the capability before the business transaction starts. The issuer and runner receive procedure permissions only. This table does not change the dealership relationships or the definitions of the existing business entities.
+
 ## 1. Changes from plan
 
 We started from the 47 items in PLAN.md B3. These are the changes, each with its reason.

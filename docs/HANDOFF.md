@@ -2,6 +2,22 @@
 
 This file brings a new assistant (ChatGPT or Codex) up to date on our Database Systems project. Read it fully before doing anything.
 
+## Push 9 application handoff
+
+We deployed the reviewed bridge only to `ScmsDB_WebVerify` and prepared `D:\SCMS-WebVerifyRuntime` after approval. Both restricted Windows accounts passed the application-file checks. The protected HTTP regression and Edge run passed all nine demo logins and the financed purchase-to-service path. The [Push 9 evidence](../09_Frontend/PUSH9-EVIDENCE.md) records the outcomes and remaining acceptance checks. The live counts matched the baseline.
+
+Finalization moved both restricted processes to the signed Node 24.22.3 binary inside the protected runtime. The runner passed 23 individual SQL checks. The final smoke passed the audited Admin edits, browser pagination and approval, and the financed purchase-to-service reconciliation. The separate Edge expiry test passed and the disposable ACL rehearsal restored the saved permissions. We retained ten genuine screenshots and left the console on loopback. We documented the unmeasured interval between capability consumption and dispatch.
+
+We installed the corrected bridge on `localhost\SCMS2022 / ScmsDB_WebVerify`. We ran the existing transaction, trigger, view and index batches through a clone-pinned connection. The clone has 19 enabled triggers, five views and both Phase 9 indexes. Its pre-existing table counts and application account fingerprint matched before and after deployment. The runner has five fixed execution entry points. The issuer has identity lookup and capability issuance. The application runs as two Windows processes, and SQL consumes operation-bound capabilities before the business transaction starts. The live database remains on Push 8. The [console guide](../09_Frontend/README.md) gives the remaining real-account security and workflow checks.
+
+We used the published Push 8 baseline at `47399b91aad996e9fe624d6d74a8abd86b5221c2`. We added a single Node web process and a separate application access script. We reused the existing SQL driver, role grants, reports and transaction procedures. The browser uses plain HTML, CSS and JavaScript. Setup, the dedicated Windows database identity, the test commands and the demo steps are in the [console guide](../09_Frontend/README.md).
+
+The application bridge delegates protected calls to the database role for the signed-in user. We tested both workshop accounts in sequence through the HTTP API on a one-connection pool. We checked the reused SQL session, the cleared context and a denied cross-branch part issue. The main workshop account has an empty board because its branch has no open jobs. The Peshawar account has seeded open work and is the better choice for the viva.
+
+On a restored copy of ScmsDB, we passed all nine demo logins, the sales-to-service lifecycle, the vehicle transfer approval cycle, parts order approval, stock transfers and part issues. A payment retry caused one ledger posting, a parts transfer retry caused two paired movements, and a part issue retry caused one issue movement. Edge verified the inquiry form, sales chart filtering and an automatic stock update. We removed the verification database after the run. Our live catalog, permission and row-count comparison matched the Push 8 evidence, including all nine accounts and all index definitions.
+
+Any future live deployment requires separate database-owner approval. The console supports Administrator edits for branch display names and employee first and last names. Staff accounts remain an inspection screen. Procurement receiving, budget screens, full MIS reporting, final rationale and packaging remain outside this push. The team assigned Push 9 to Usman based on actual work and review responsibility. We leave the separate untracked Phase 6 replay file outside Push 9.
+
 ## Phase 9 handoff, 21 November 2026
 
 We started from published Push 7 at `bbc561d89dde11e191ebfc68d517f2848185a445`. The contribution plan in [PLAN.md](PLAN.md) assigns indexing to Alishba Inam (24i-2036, `alishba-1805`). Push 8 awaits her approval and our manual commit and push.

@@ -106,6 +106,14 @@ python tools/bench/view_latency.py
 
 We edit `db/22_views.sql` first and copy it to `07_Views/views.sql` after each change. The benchmark uses the existing sqlcmd and Python standard library. Run it through a database operator connection able to read the comparison tables and capture actual plans. The workshop board requires the trusted same-connection app identity above. The [Phase 8 report](../07_Views/View_Latency_Report.pdf) contains the measured results.
 
+## Push 9 web verification
+
+We deploy the web bridge to the existing `ScmsDB_WebVerify` clone after approval. The reviewed runner targets this database explicitly and submits `db/24_web.sql` as one guarded batch. Connect to `localhost\SCMS2022` using Windows authentication. For SSMS, choose `ScmsDB_WebVerify` in the database list and execute the entire file. The first statement raises 50012 if the selected database differs. The live database keeps its earlier objects.
+
+Use the [protected runtime procedure](../09_Frontend/PROTECTED-RUNTIME.md) for the two SQL login identities. Use the [console guide](../09_Frontend/README.md) for the sequence from identity checks through browser verification, and the [recorded evidence](../09_Frontend/PUSH9-EVIDENCE.md) for the results.
+
+For the demonstration, look up the clone booking by its recorded `booking_no`. Join `Invoice` to `Payment` by `invoice_id` and `Payment` to `FinancialTransaction` by `payment_id`. The approval decision is in `ApprovalAction` and `AuditLog`. We inspect `StockMovement` by `transfer_ref`, then check both `BranchStock` balances and related `EventOutbox` events. Use the clone maintenance account for these inspection queries. Show the sanitized fields and amounts.
+
 ## SCMS Storage Policy
 
 Run `.\tools\env\Backup-SCMS.ps1` for a verified copy-only backup in `D:\SCMS_Local\sql\backups`. The SQL Server service identity needs Modify access to that folder. Connect to `localhost\SCMS2022` in SSMS 22 before checking file locations. Use the [migration report](SCMS_Storage_Migration_Report.md) for the metadata query and current verification status. See the [storage policy](SCMS_Storage_Policy.md) for process-scoped temporary paths.

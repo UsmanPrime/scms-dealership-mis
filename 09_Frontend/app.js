@@ -1,0 +1,403 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const number = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 });
+const timestamp = new Intl.DateTimeFormat('en-PK', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi' });
+const statusTone = {
+    Approved: 'positive', Paid: 'positive', Completed: 'positive', Delivered: 'positive', Received: 'positive', Executed: 'positive',
+    Pending: 'waiting', Queued: 'waiting', Requested: 'waiting', WaitingParts: 'waiting', Urgent: 'waiting',
+    Rejected: 'negative', Cancelled: 'negative', Lost: 'negative'
+};
+const state = { me: null, area: null, rows: [], offset: 0, branch: '', search: '', sort: null, active: null, selected: null, load: null };
+
+function node(tag, content, className) {
+    const element = document.createElement(tag);
+    if (content != null) element.textContent = content;
+    if (className) element.className = className;
+    return element;
+}
+
+function option(value, label) {
+    return new Option(label, value);
+}
+
+function label(key) {
+    return key.replaceAll('_', ' ').replace(/\b(pkr|id|sku)\b/gi, word => word.toUpperCase())
+        .replace(/^./, first => first.toUpperCase());
+}
+
+function message(id, content, tone) {
+    const element = $(id);
+    element.textContent = content;
+    element.dataset.tone = tone || '';
+    if (id === 'notice') element.hidden = !content;
+}
+
+async function api(url, { body, signal } = {}) {
+    const response = await fetch(url, body ? {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    } : { signal });
+    if (response.status === 401 && state.me) showLogin('Your session ended. Sign in to continue.');
+    if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error || 'The request failed. Try again.');
+    }
+    return response.json();
+}
+
+function showLogin(content = '') {
+    state.load?.abort();
+    state.me = null;
+    state.area = null;
+    state.rows = [];
+    state.selected = null;
+    state.active = null;
+    state.branches = [];
+    $('operation').close();
+    $('fields').replaceChildren();
+    $('results').replaceChildren();
+    $('summary').replaceChildren();
+    $('navigation').replaceChildren();
+    $('console').hidden = true;
+    $('login').hidden = false;
+    message('login-message', content, 'error');
+}
+
+async function showConsole() {
+    const me = await api('/api/me');
+    const branches = await api('/api/branches');
+    state.me = me;
+    state.branches = branches;
+    $('user').textContent = me.username;
+    $('branch').textContent = me.role.replace(/([a-z])([A-Z])/g, '$1 $2') + ' · ' + me.branch;
+    $('branch-filter').replaceChildren(option('', 'All branches'), ...branches.map(branch => option(branch.branch_id, branch.branch_code + ' · ' + branch.city)));
+    const groups = Map.groupBy(me.areas, area => area.group);
+    $('navigation').replaceChildren(...Array.from(groups, ([group, areas]) => {
+        const list = node('div', null, 'nav-group');
+        list.append(node('p', group));
+        for (const area of areas) {
+            const button = node('button', area.title);
+            button.dataset.area = area.key;
+            button.addEventListener('click', () => openArea(area.key));
+            list.append(button);
+        }
+        return list;
+    }));
+    $('login').hidden = true;
+    $('console').hidden = false;
+    message('notice', '');
+    await openArea(me.home);
+}
+
+function openArea(key, search = '') {
+    const area = state.me.areas.find(area => area.key === key);
+    state.area = area;
+    state.offset = 0;
+    state.sort = null;
+    state.search = search;
+    state.branch = '';
+    state.selected = null;
+    state.rows = [];
+    $('branch-filter').value = state.branch;
+    $('branch-filter').parentElement.hidden = ['approval-history', 'invoice-lines', 'variants', 'suppliers', 'audit'].includes(key) ||
+        (['jobs', 'bays'].includes(key) && state.me.role === 'WorkshopManager');
+    $('search').value = search;
+    $('search').placeholder = { 'approval-history': 'Approval ID', 'invoice-lines': 'Invoice ID', 'my-sales': 'YYYY-MM' }[key] || 'ID, status or name';
+    $('search').parentElement.hidden = key === 'variants';
+    $('group').textContent = area.group;
+    $('title').textContent = area.title;
+    for (const button of $('navigation').querySelectorAll('button')) {
+        if (button.dataset.area === key) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+    }
+    fillActions();
+    return loadData();
+}
+
+function fillActions() {
+    const groups = Map.groupBy(state.me.actions, action => action.group);
+    const all = Array.from(groups, ([group, actions]) => {
+        const choices = node('optgroup');
+        choices.label = group;
+        for (const action of actions) choices.append(option(action.key, action.title));
+        return choices;
+    });
+    $('actions').replaceChildren(option('', 'Choose an operation'), ...all);
+}
+
+function display(key, value) {
+    if (value == null) return '—';
+    if (/_at$/.test(key)) return timestamp.format(new Date(value));
+    if (key === 'month_start') return String(value).slice(0, 7);
+    if (typeof value === 'number' && !/_id$/.test(key)) return number.format(value);
+    return String(value);
+}
+
+function filterBy(branch, search) {
+    state.branch = branch;
+    state.search = search;
+    state.offset = 0;
+    $('search').value = search;
+    $('branch-filter').value = branch;
+    loadData();
+}
+
+function renderSummary() {
+    const { rows, area } = state;
+    const section = $('summary');
+    const hasStatus = rows.some(row => row.status);
+    if (!rows.length || (!area.chart && !hasStatus)) {
+        section.hidden = true;
+        return;
+    }
+    const buckets = new Map();
+    for (const row of rows) {
+        const group = area.chart ? row.branch_code : row.status;
+        const bucket = buckets.get(group) || { amount: 0, branch: String(row.branch_id ?? '') };
+        bucket.amount += area.chart ? Number(row[area.chart]) : 1;
+        buckets.set(group, bucket);
+    }
+    const top = [...buckets].sort((left, right) => right[1].amount - left[1].amount).slice(0, 6);
+    const maximum = Math.max(1, ...top.map(([, bucket]) => bucket.amount));
+    const bars = node('div', null, 'bars');
+    for (const [key, bucket] of top) {
+        const bar = node('button', null, 'bar');
+        const meter = node('meter');
+        meter.max = maximum;
+        meter.value = bucket.amount;
+        bar.append(node('span', key), meter, node('span', number.format(bucket.amount), 'number'));
+        bar.addEventListener('click', () => area.chart ? filterBy(bucket.branch, state.search) : filterBy(state.branch, key));
+        bars.append(bar);
+    }
+    section.replaceChildren(node('h2', (area.chart ? label(area.chart) + ' by branch' : 'Records by status') + ' · current page'), bars);
+    section.hidden = false;
+}
+
+function renderTable() {
+    const { area, rows, sort } = state;
+    if (!rows.length) {
+        const prompts = {
+            'approval-history': 'Enter an approval ID to see its history.',
+            'invoice-lines': 'Choose an invoice from the invoice list or enter its ID.'
+        };
+        $('results').replaceChildren(node('p', (!state.search && prompts[area.key]) || 'No records match the filters.', 'empty'));
+    } else {
+        const table = node('table');
+        const columns = Object.keys(rows[0]);
+        const header = table.createTHead().insertRow();
+        for (const key of columns) {
+            const cell = node('th');
+            cell.scope = 'col';
+            if (sort?.key === key) cell.setAttribute('aria-sort', sort.direction === 1 ? 'ascending' : 'descending');
+            const button = node('button', label(key) + (sort?.key === key ? (sort.direction === 1 ? ' ↑' : ' ↓') : ''));
+            button.addEventListener('click', () => {
+                state.sort = { key, direction: sort?.key === key ? -sort.direction : 1 };
+                renderTable();
+            });
+            cell.append(button);
+            header.append(cell);
+        }
+        const sorted = sort ? [...rows].sort((left, right) => {
+            const a = left[sort.key];
+            const b = right[sort.key];
+            const compare = typeof a === 'number' && typeof b === 'number' ? a - b :
+                String(a ?? '').localeCompare(String(b ?? ''), undefined, { numeric: true });
+            return sort.direction * compare;
+        }) : rows;
+        const body = table.createTBody();
+        for (const row of sorted) {
+            const tr = body.insertRow();
+            for (const key of columns) {
+                const cell = tr.insertCell();
+                const value = display(key, row[key]);
+                if (key === 'status' || key === 'priority') {
+                    const badge = node('span', value, 'status');
+                    badge.dataset.state = statusTone[value] || '';
+                    cell.append(badge);
+                } else if (key === columns[0] && key.endsWith('_id') && (key !== 'branch_id' || area.key === 'branch-register')) {
+                    const item = node('button', value, 'item-link number');
+                    const verb = { approvals: 'View approval ', invoices: 'View invoice ' }[area.key] || 'Select record ';
+                    item.setAttribute('aria-label', verb + value);
+                    item.addEventListener('click', () => {
+                        if (area.key === 'approvals') return openArea('approval-history', String(row[key]));
+                        if (area.key === 'invoices') return openArea('invoice-lines', String(row[key]));
+                        state.selected = row;
+                        message('notice', `Selected ${label(key).toLowerCase()} ${value}. Matching fields will be filled in the next operation.`, 'success');
+                    });
+                    cell.append(item);
+                } else {
+                    if (typeof row[key] === 'number' || key.endsWith('_id') || key.endsWith('_no')) cell.classList.add('number');
+                    cell.textContent = value;
+                }
+            }
+        }
+        $('results').replaceChildren(table);
+    }
+    const unpaged = ['approval-history', 'variants'].includes(area.key);
+    $('page-info').textContent = rows.length ? `${state.offset + 1}–${state.offset + rows.length} · sort applies to this page` : '0 records on this page';
+    $('previous').disabled = unpaged || state.offset === 0;
+    $('next').disabled = unpaged || rows.length < 50;
+}
+
+async function loadData(background = false) {
+    if (!state.area || (background && state.load)) return;
+    state.load?.abort();
+    const controller = new AbortController();
+    const area = state.area;
+    state.load = controller;
+    if (!background) {
+        $('results').setAttribute('aria-busy', 'true');
+        $('freshness').textContent = 'Loading data…';
+        $('results').replaceChildren(node('p', 'Loading records…', 'empty'));
+    }
+    try {
+        const query = new URLSearchParams({ branch: state.branch, offset: state.offset, search: state.search });
+        const { rows } = await api('/api/data/' + area.key + '?' + query, { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        if (!background || JSON.stringify(rows) !== JSON.stringify(state.rows)) {
+            state.rows = rows;
+            renderSummary();
+            renderTable();
+        }
+        $('freshness').textContent = (area.live ? 'Refreshes every 8 s · ' : 'Updated ') +
+            new Date().toLocaleTimeString('en-PK', { timeZone: 'Asia/Karachi' });
+    } catch (error) {
+        if (controller.signal.aborted || !state.me) return;
+        $('freshness').textContent = 'Could not refresh';
+        if (!background) {
+            $('summary').hidden = true;
+            $('results').replaceChildren(node('p', error.message, 'empty'));
+        }
+    } finally {
+        if (state.load === controller) {
+            state.load = null;
+            $('results').setAttribute('aria-busy', 'false');
+        }
+    }
+}
+
+function inputFor(field, action) {
+    let input;
+    if (field.type === 'choice' || field.type === 'branch') {
+        input = node('select');
+        if (field.type === 'branch') {
+            input.append(option('', 'Choose a branch'), ...state.branches.map(branch => option(branch.branch_id, branch.branch_code + ' · ' + branch.city)));
+        } else {
+            const values = state.me.role === 'WorkshopManager' && field.name === 'inquiry_type' ? ['Service'] : field.values;
+            if (field.optional) input.append(option('', 'None'));
+            input.append(...values.map(value => option(value, value.replace(/([a-z])([A-Z])/g, '$1 $2'))));
+        }
+    } else {
+        input = node('input');
+        if (field.type === 'date') input.type = 'datetime-local';
+        if (field.type === 'bit') input.type = 'checkbox';
+        if (field.type === 'secret') input.type = 'password';
+        if (field.type === 'uuid') input.type = 'hidden';
+        if (['id', 'big', 'whole', 'money'].includes(field.type)) {
+            input.inputMode = field.type === 'money' ? 'decimal' : 'numeric';
+            input.pattern = field.type === 'money' ? '[0-9]+(\\.[0-9]{1,2})?' : '[0-9]+';
+        }
+        if (field.max) input.maxLength = field.max;
+    }
+    const selected = state.selected;
+    const profileArea = { 'edit-branch': 'branch-register', 'edit-employee': 'employees' }[action.key];
+    const profileFields = action.key === 'edit-branch' ? { profile_id: 'branch_id' }
+        : { profile_id: 'employee_id', name: 'first_name' };
+    const selectedValue = (profileArea ? (state.area.key === profileArea ? selected?.[profileFields[field.name] ?? field.name] : undefined)
+        : selected?.[field.name]) ??
+        (field.name === 'agreed_price' ? selected?.offer_price_pkr : undefined) ??
+        (field.name === 'from_branch_id' ? selected?.branch_id : undefined);
+    if (field.type === 'uuid') input.value = crypto.randomUUID();
+    else if (selectedValue != null && field.name !== 'status' && field.name !== 'priority') input.value = selectedValue;
+    else if (field.type === 'branch' && field.name === 'branch_id') input.value = state.me.branchId;
+    else if (field.value != null) input.value = field.value;
+    if (field.name === 'approval_request_id' && state.area.key === 'approval-history' && /^\d+$/.test(state.search)) input.value = state.search;
+    if (action.key === 'inquiry' && state.me.role === 'WorkshopManager' && field.type === 'branch') {
+        input.value = state.me.branchId;
+        input.disabled = true;
+    }
+    input.name = field.name;
+    input.required = !field.optional && field.type !== 'bit' && field.type !== 'uuid';
+    if (field.type === 'uuid') return input;
+    const caption = node('label', field.label + (field.optional ? ' (optional)' : ''));
+    caption.append(input);
+    return caption;
+}
+
+$('actions').addEventListener('change', event => {
+    state.active = state.me.actions.find(action => action.key === event.target.value);
+    event.target.value = '';
+    if (!state.active) return;
+    $('operation-title').textContent = state.active.title;
+    $('fields').replaceChildren(...state.active.fields.map(field => inputFor(field, state.active)));
+    message('operation-message', '');
+    $('operation').showModal();
+});
+
+$('close-operation').addEventListener('click', () => $('operation').close());
+$('operation').addEventListener('close', () => $('fields').replaceChildren());
+$('operation-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const action = state.active;
+    const form = event.currentTarget;
+    const save = form.querySelector('button[type=submit]');
+    save.disabled = true;
+    message('operation-message', 'Saving…');
+    try {
+        const body = Object.fromEntries(action.fields.map(field => {
+            const input = form.elements.namedItem(field.name);
+            const value = field.type === 'bit' ? input.checked : field.type === 'date' && input.value
+                ? new Date(input.value).toISOString() : input.value;
+            return [field.name, value];
+        }));
+        const { result } = await api('/api/actions/' + action.key, { body });
+        if (!state.me) return;
+        const ids = Object.entries(result).filter(([, value]) => value != null).map(([key, value]) => label(key) + ' ' + value);
+        const success = action.key === 'assign' && !result.assignment_id ? 'No consultant was available. The database raised an unassigned lead alert.'
+            : `${action.title} saved${ids.length ? ' · ' + ids.join(' · ') : ''}.`;
+        if (state.active === action) $('operation').close();
+        message('notice', success, 'success');
+        await loadData();
+    } catch (error) {
+        if (state.active === action) message('operation-message', error.message, 'error');
+    } finally {
+        save.disabled = false;
+    }
+});
+
+$('login-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button');
+    button.disabled = true;
+    message('login-message', 'Signing in…');
+    try {
+        await api('/api/login', { body: Object.fromEntries(new FormData(form)) });
+        form.reset();
+        await showConsole();
+    } catch (error) {
+        message('login-message', error.message, 'error');
+    } finally {
+        button.disabled = false;
+    }
+});
+
+$('logout').addEventListener('click', async () => {
+    try {
+        await api('/api/logout', { body: {} });
+        showLogin();
+    } catch (error) {
+        message('notice', error.message, 'error');
+    }
+});
+$('filters').addEventListener('submit', event => {
+    event.preventDefault();
+    filterBy($('branch-filter').value, $('search').value.trim());
+});
+$('refresh').addEventListener('click', () => loadData());
+$('previous').addEventListener('click', () => { state.offset = Math.max(0, state.offset - 50); loadData(); });
+$('next').addEventListener('click', () => { state.offset += 50; loadData(); });
+setInterval(() => {
+    if (state.area?.live && document.visibilityState === 'visible' && !$('operation').open) loadData(true);
+}, 8000);
+showConsole().catch(error => showLogin(error.message === 'Sign in to continue.' ? '' : error.message));

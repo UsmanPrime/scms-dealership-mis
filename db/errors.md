@@ -36,3 +36,11 @@
 | 50034 | Phase7Assertion | Phase 7 evidence scripts | A Phase 7 assertion failed. |
 | 50035 | AppendOnlyMovement | trg_StockMovement_Apply | Stock movements are append only. Enter an adjustment. |
 | 50036 | Phase8Assertion | Phase 8 validation | A view, permission or result assertion failed. |
+
+The web bridge reuses 50011 for inactive or changed credentials, 50012 for failed deployment checks, denied operations and invalid, expired or consumed capabilities, and 50013 for malformed issuance payloads. The restricted runner test reuses 50036 for a failed authorization assertion.
+
+The web procedures reuse existing business errors. `usp_WebRead` uses 50012 and 50013. `usp_WebScheduleTestDrive` uses 50013 and 50015. `usp_WebContactInquiry` uses 50012 and the inquiry transition trigger. `usp_WebUpdateTestDrive` uses 50012, 50013 and 50026. `usp_WebDeliverBooking` uses 50022 and propagates delivery errors. `usp_WebTransferParts` uses 50013, 50022 and 50023 and propagates the stock trigger's 50030. `usp_WebCreatePartsOrder` uses 50013, 50014 and 50022. `usp_WebRequestPartsOrder` uses 50013, 50014, 50015 and 50018. Procedures that call `usp_AuthorizeOrThrow` also propagate its authorization errors.
+
+The private web helpers give their fixed procedure names to `usp_WebWriteOutcome`. This keeps audit entries attributable under scoped module execution, where SQL Server can hide a private procedure name from the caller.
+
+`usp_WebEditProfile` uses 50012 for unauthorized profile edits, 50013 for an invalid display name and 50014 for an unavailable branch or employee. Profile changes record the authenticated actor in `AuditLog`.
