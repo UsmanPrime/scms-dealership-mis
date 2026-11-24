@@ -8,7 +8,7 @@ const statusTone = {
     Pending: 'waiting', Queued: 'waiting', Requested: 'waiting', WaitingParts: 'waiting', Urgent: 'waiting',
     Rejected: 'negative', Cancelled: 'negative', Lost: 'negative'
 };
-const state = { me: null, area: null, rows: [], offset: 0, branch: '', search: '', sort: null, active: null, selected: null, load: null };
+const state = { me: null, area: null, rows: [], offset: 0, branch: '', search: '', sort: null, active: null, selected: null, load: null, mis: {} };
 
 function node(tag, content, className) {
     const element = document.createElement(tag);
@@ -53,6 +53,8 @@ function showLogin(content = '') {
     state.selected = null;
     state.active = null;
     state.branches = [];
+    state.mis = {};
+    state.catalogue = null;
     $('operation').close();
     $('fields').replaceChildren();
     $('results').replaceChildren();
@@ -111,6 +113,7 @@ function openArea(key, search = '') {
         else button.removeAttribute('aria-current');
     }
     fillActions();
+    setupMis(area);
     return loadData();
 }
 
@@ -144,6 +147,7 @@ function filterBy(branch, search) {
 
 function renderSummary() {
     const { rows, area } = state;
+    if (misReports[area.key]) return renderMisSummary();
     const section = $('summary');
     const hasStatus = rows.some(row => row.status);
     if (!rows.length || (!area.chart && !hasStatus)) {
@@ -175,6 +179,8 @@ function renderSummary() {
 
 function renderTable() {
     const { area, rows, sort } = state;
+    const isMis = !!misReports[area.key];
+    const misDetail = isMis && state.mis[area.key].detail !== '0';
     if (!rows.length) {
         const prompts = {
             'approval-history': 'Enter an approval ID to see its history.',
@@ -189,7 +195,7 @@ function renderTable() {
             const cell = node('th');
             cell.scope = 'col';
             if (sort?.key === key) cell.setAttribute('aria-sort', sort.direction === 1 ? 'ascending' : 'descending');
-            const button = node('button', label(key) + (sort?.key === key ? (sort.direction === 1 ? ' ↑' : ' ↓') : ''));
+            const button = node('button', (isMis ? misCaption(key) : label(key)) + (sort?.key === key ? (sort.direction === 1 ? ' ↑' : ' ↓') : ''));
             button.addEventListener('click', () => {
                 state.sort = { key, direction: sort?.key === key ? -sort.direction : 1 };
                 renderTable();
@@ -210,7 +216,21 @@ function renderTable() {
             for (const key of columns) {
                 const cell = tr.insertCell();
                 const value = display(key, row[key]);
-                if (key === 'status' || key === 'priority') {
+                if (isMis && key === 'label' && row.section === 'Branch') {
+                    const detail = node('button', value, 'item-link');
+                    detail.addEventListener('click', () => {
+                        const branch = state.branches.find(item => item.branch_code === row.label);
+                        if (!branch) return;
+                        $('branch-filter').value = branch.branch_id;
+                        $('mis-detail').value = '1';
+                        $('mis-detail').dispatchEvent(new Event('change'));
+                    });
+                    cell.append(detail);
+                } else if (isMis && key === 'approval_request_id') {
+                    const history = node('button', value, 'item-link number');
+                    history.addEventListener('click', () => openArea('approval-history', String(row[key])));
+                    cell.append(history);
+                } else if (key === 'status' || key === 'priority') {
                     const badge = node('span', value, 'status');
                     badge.dataset.state = statusTone[value] || '';
                     cell.append(badge);
@@ -233,10 +253,15 @@ function renderTable() {
         }
         $('results').replaceChildren(table);
     }
-    const unpaged = ['approval-history', 'variants'].includes(area.key);
+    const unpaged = ['approval-history', 'variants'].includes(area.key) || isMis && !misDetail;
     $('page-info').textContent = rows.length ? `${state.offset + 1}–${state.offset + rows.length} · sort applies to this page` : '0 records on this page';
     $('previous').disabled = unpaged || state.offset === 0;
     $('next').disabled = unpaged || rows.length < 50;
+    if (isMis) {
+        $('page-info').textContent = misDetail ? $('page-info').textContent : rows.length + ' summary rows';
+        $('mis-csv').disabled = !rows.length;
+        $('mis-print').disabled = !rows.length;
+    }
 }
 
 async function loadData(background = false) {
@@ -249,9 +274,23 @@ async function loadData(background = false) {
         $('results').setAttribute('aria-busy', 'true');
         $('freshness').textContent = 'Loading data…';
         $('results').replaceChildren(node('p', 'Loading records…', 'empty'));
+        if (misReports[area.key]) {
+            $('summary').hidden = true;
+            $('mis-csv').disabled = true;
+            $('mis-print').disabled = true;
+            $('previous').disabled = true;
+            $('next').disabled = true;
+        }
     }
     try {
         const query = new URLSearchParams({ branch: state.branch, offset: state.offset, search: state.search });
+        if (misReports[area.key]) {
+            for (const [name, value] of Object.entries(state.mis[area.key])) query.set(name, value);
+            $('mis-print-filters').textContent = Array.from($('filters').querySelectorAll('input, select'))
+                .filter(field => field.value && field.name !== 'search')
+                .map(field => label(field.name) + ' ' + (field.selectedOptions?.[0]?.textContent || field.value))
+                .join(' · ') || 'All dates and branches';
+        }
         const { rows } = await api('/api/data/' + area.key + '?' + query, { signal: controller.signal });
         if (controller.signal.aborted) return;
         if (!background || JSON.stringify(rows) !== JSON.stringify(state.rows)) {
@@ -392,6 +431,7 @@ $('logout').addEventListener('click', async () => {
 });
 $('filters').addEventListener('submit', event => {
     event.preventDefault();
+    if (misReports[state.area.key]) return applyMisFilters();
     filterBy($('branch-filter').value, $('search').value.trim());
 });
 $('refresh').addEventListener('click', () => loadData());
@@ -400,4 +440,6 @@ $('next').addEventListener('click', () => { state.offset += 50; loadData(); });
 setInterval(() => {
     if (state.area?.live && document.visibilityState === 'visible' && !$('operation').open) loadData(true);
 }, 8000);
-showConsole().catch(error => showLogin(error.message === 'Sign in to continue.' ? '' : error.message));
+document.addEventListener('DOMContentLoaded', () => {
+    showConsole().catch(error => showLogin(error.message === 'Sign in to continue.' ? '' : error.message));
+});

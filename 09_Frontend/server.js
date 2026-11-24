@@ -123,6 +123,7 @@ function createApp(db, { origin, perl, secure, sessionMs = sessionLifetime }) {
     const assets = new Map([
         ['/', ['index.html', 'text/html']],
         ['/app.js', ['app.js', 'text/javascript']],
+        ['/mis.js', ['mis.js', 'text/javascript']],
         ['/styles.css', ['styles.css', 'text/css']]
     ].map(([url, [filename, type]]) => [url, [readFileSync(join(__dirname, filename)), type]]));
 
@@ -222,6 +223,27 @@ function createApp(db, { origin, perl, secure, sessionMs = sessionLifetime }) {
                 const query = url.searchParams;
                 const branch = validate({ label: 'branch', type: 'branch', optional: true }, query.get('branch'));
                 const offset = validate({ label: 'page offset', type: 'whole' }, query.get('offset') ?? '0');
+                if (key.startsWith('mis-')) {
+                    const date = name => {
+                        const value = query.get(name);
+                        if (!value) return null;
+                        const parsed = new Date(value + 'T00:00:00Z');
+                        if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(+parsed) ||
+                            parsed.toISOString().slice(0, 10) !== value || value < '1900-01-01' || value > '9999-12-30') {
+                            throw new HttpError(422, 'Enter a valid report date.');
+                        }
+                        return Number(value.replaceAll('-', ''));
+                    };
+                    const id = name => validate({ label: name, type: 'branch', optional: true }, query.get(name));
+                    const from = date('from');
+                    const to = date('to');
+                    const detail = query.get('detail') || '0';
+                    if ((from && to && from > to) || !/^[0-3]$/.test(detail) || offset > 1000000) {
+                        throw new HttpError(422, 'Check the date range and report detail selection.');
+                    }
+                    const filters = JSON.stringify([from, to, id('make'), id('model'), id('consultant'), Number(detail)]);
+                    return send(res, 200, { rows: await db.webRead(user, key, branch, offset, filters, cancelled.signal) });
+                }
                 const search = validate({ label: 'search', type: 'text', max: 60, optional: true }, query.get('search')?.trim());
                 return send(res, 200, { rows: await db.webRead(user, key, branch, offset, search, cancelled.signal) });
             }

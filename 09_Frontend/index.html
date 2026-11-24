@@ -6,6 +6,7 @@
     <title>SCMS Dealership Console</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
+    <script src="/mis.js" defer></script>
 </head>
 <body>
     <main id="login" class="login" hidden>
@@ -52,12 +53,21 @@
                         <h2>Records</h2>
                         <span id="freshness" class="freshness" aria-live="off"></span>
                     </div>
+                    <div id="mis-toolbar" class="mis-toolbar" hidden>
+                        <p id="mis-note"></p>
+                        <label>Report view<select id="mis-detail"></select></label>
+                        <button id="mis-csv" type="button" class="quiet">Export CSV</button>
+                        <button id="mis-print" type="button" class="quiet">Print report</button>
+                        <p id="mis-dates"></p>
+                    </div>
                     <form id="filters" class="filters">
                         <label>Branch<select id="branch-filter" name="branch"><option value="">All branches</option></select></label>
                         <label>Search<input id="search" name="search" maxlength="60" type="search" placeholder="ID, status or name"></label>
+                        <div id="mis-filters" class="mis-filters"></div>
                         <button class="quiet">Apply filters</button>
                         <button id="refresh" type="button" class="quiet">Refresh</button>
                     </form>
+                    <p id="mis-print-filters" class="mis-print-filters"></p>
                     <div id="results" class="table-scroll" role="region" aria-label="Records" aria-busy="false" tabindex="0"></div>
                     <div id="paging" class="paging">
                         <span id="page-info"></span>

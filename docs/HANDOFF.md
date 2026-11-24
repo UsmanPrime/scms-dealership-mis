@@ -1,5 +1,9 @@
 # SCMS Project Handoff
 
+## Push 10 final integration
+
+We published the six reviewed frontend files in `D:\SCMS-WebVerifyRuntime` and started both restricted processes. The loopback console at `http://127.0.0.1:3080` reads and writes only `localhost\SCMS2022 / ScmsDB_WebVerify`. We matched all five live MIS responses and CSVs to clone SQL and captured five live Edge screenshots before the tagged workflow smoke. The existing verifier passed all nine accounts and five role dashboards, and the restricted runner passed 23 SQL checks and the timeout and reconnect checks. Live `ScmsDB` still has 39,000 deliveries and zero web procedures. See the [MIS guide](../11_MIS_Reports/README.md) and the [final verification record](../12_Demo/PUSH10-Verification.md).
+
 This file brings a new assistant (ChatGPT or Codex) up to date on our Database Systems project. Read it fully before doing anything.
 
 ## Push 9 application handoff

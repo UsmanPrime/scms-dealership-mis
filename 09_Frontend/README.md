@@ -31,7 +31,7 @@ The issuer verifies bcrypt passwords and checks the active account and credentia
 
 ## Demo accounts and workflows
 
-Use the nine classroom accounts from our credentials sheet. [Demo application accounts](../docs/credentials.md)
+Use the nine classroom accounts from the separately supplied private credentials sheet.
 
 - Administrator. `demo.admin`
 - Sales. `demo.sales`, `demo.sales.training`, `demo.sales.lahore`, `demo.sales.rawalpindi`
@@ -52,6 +52,8 @@ For a lifecycle demonstration, create an inquiry for a demo customer with an exi
 To demonstrate a vehicle transfer, let Inventory request it and let Administrator approve it. Dispatch and receive it with the correct branch roles or with Administrator. Parts transfers post a paired movement through the stock trigger. Inventory drafts a one-line parts order and submits the request. Finance can then approve it. Parts issued to an active job go through the existing issue procedure. The parts, vehicle and workshop tables refresh about every eight seconds while visible. Sales, ledger, stock and status charts filter the current data when a bar is selected.
 
 ## Verification and remaining work
+
+The [MIS reports](../11_MIS_Reports/README.md) use the existing read capability for five new report areas. Apply the two approved SQL definitions to the verification clone with `tools/sql/Deploy-Mis.ps1`. A fresh bridge installation uses the Push 9 deployment step first, followed by this MIS update. Include `mis.js` in the protected publication review. No new SQL grants are needed. The [final verification record](../12_Demo/PUSH10-Verification.md) separates clone SQL, Edge export preview and protected workflow results.
 
 The [Push 9 evidence](PUSH9-EVIDENCE.md) records the current bridge's protected-runtime, SQL, HTTP and Edge checks. It links the six captures from the approved clone run.
 

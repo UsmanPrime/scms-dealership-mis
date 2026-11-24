@@ -87,6 +87,11 @@ BEGIN
             WHEN ''audit'' THEN ''audit.read'' WHEN ''invoice-lines'' THEN ''invoice.read''
             WHEN ''procurement'' THEN ''procurement.read'' WHEN ''suppliers'' THEN ''supplier.read''
         END;
+    IF @area IN (''mis-sales'',''mis-inventory'',''mis-leads'',''mis-finance'',''mis-approvals'')
+    BEGIN
+        EXEC dbo.usp_MisReport @area,@branch,@offset,@search;
+        RETURN;
+    END;
     IF @permission IS NULL OR @offset<0 THROW 50013,''Invalid dashboard request.'',1;
     EXEC dbo.usp_AuthorizeOrThrow @permission,@actor OUTPUT,@employee OUTPUT,@home OUTPUT,@role OUTPUT;
     IF @area=''leads''
@@ -177,7 +182,7 @@ BEGIN
     ELSE IF @area=''branches''
         SELECT branch_id,branch_code,city FROM dbo.Branch WHERE is_active=1 ORDER BY branch_code;
     ELSE IF @area=''variants''
-        SELECT v.variant_id,k.name AS make_name,m.model_name,v.variant_name,v.list_price
+        SELECT v.variant_id,k.name AS make_name,m.model_name,v.variant_name,v.list_price,k.make_id,m.model_id
         FROM dbo.Variant v JOIN dbo.VehicleModel m ON m.model_id=v.model_id JOIN dbo.Make k ON k.make_id=m.make_id
         ORDER BY k.name,m.model_name,v.variant_name;
     ELSE IF @area=''jobs'' AND @role=''WorkshopManager''

@@ -120,3 +120,49 @@ dialog::backdrop { background: #2225; }
     .workspace { padding: 0; }
     .table-scroll { overflow: visible; max-height: none; }
 }
+.mis-toolbar, .mis-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: .65rem;
+}
+.mis-filters:empty { display: none; }
+.mis-toolbar:not([hidden]) { padding: .65rem 1rem; }
+.mis-toolbar p {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: .875rem;
+}
+.mis-toolbar label, .mis-filters label { display: grid; gap: .25rem; }
+.mis-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 1px;
+    margin: 0 0 1rem;
+    background: #ded9d0;
+}
+.mis-kpis div { padding: .65rem .8rem; background: #fbfaf7; }
+.mis-kpis dt { font-size: .8rem; }
+.mis-kpis dd { margin: .25rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.mis-bar[data-negative] meter::-webkit-meter-optimum-value { background: #a53b26; }
+.mis-print-filters { display: none; }
+@media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    .mis-page #console { display: block; }
+    .mis-page #console[hidden] { display: none; }
+    .mis-page aside, .mis-page .action-picker, .mis-page #filters, .mis-page #paging,
+    .mis-page #freshness, .mis-page .mis-toolbar button, .mis-page .mis-toolbar label {
+        display: none;
+    }
+    .mis-page .workspace, .mis-page .table-scroll {
+        margin: 0;
+        padding: 0;
+        max-height: none;
+        overflow: visible;
+    }
+    .mis-page #results table { width: 100%; min-width: 0; table-layout: auto; font-size: 8pt; }
+    .mis-page #results th, .mis-page #results td { white-space: normal; overflow-wrap: anywhere; padding: .25rem; }
+    .mis-page #results th button { font-size: inherit; }
+    .mis-page #results tr, .mis-page .mis-kpis { break-inside: avoid; }
+    .mis-page .mis-print-filters { display: block; padding: 0 1rem; }
+}
