@@ -65,7 +65,7 @@ The final Phase 2b correction resolved the two notes retained by this earlier re
 | Transfer UI step InTransit | VehicleTransfer uses Dispatched; Vehicle uses InTransit |
 | Payment method Installment | Payment.payment_type has Installment; Payment.method uses Cash, BankTransfer, Card, Cheque, PayOrder or BankLease |
 | Installment schedule preview | OQ13 leaves due-date schedules out of scope |
-| Every procedure taking an app user supplied by the client | AGENTS.md and section 4 of the handoff require the app user from SESSION_CONTEXT |
+| Every procedure taking an app user supplied by the client | The SQL authorization convention uses the app user from SESSION_CONTEXT |
 
 The Phase 6 procedure list and Phase 7 trigger list are shorter than the model's coverage and business-rule lists. Later tasks must account for the complete model rather than assume those prompt lists are exhaustive. Some procedure and trigger responsibilities also overlap in the prompts, especially payment ledger posting. BR29 assigns that posting to the Payment trigger, so later work must avoid duplicate ledger rows.
 

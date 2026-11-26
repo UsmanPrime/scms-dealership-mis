@@ -36,6 +36,9 @@
 | 50034 | Phase7Assertion | Phase 7 evidence scripts | A Phase 7 assertion failed. |
 | 50035 | AppendOnlyMovement | trg_StockMovement_Apply | Stock movements are append only. Enter an adjustment. |
 | 50036 | Phase8Assertion | Phase 8 validation | A view, permission or result assertion failed. |
+| 50037 | ReceiptChanged | usp_ReceiveProcurement | Refresh the order because the received quantity changed. |
+| 50038 | ReceiptQuantity | usp_ReceiveProcurement | The receipt is larger than the outstanding quantity. |
+| 50039 | ProcurementLedgerConflict | usp_ReceiveProcurement | Finance must reconcile the prior order posting. |
 
 The web bridge reuses 50011 for inactive or changed credentials, 50012 for failed deployment checks, denied operations and invalid, expired or consumed capabilities, and 50013 for malformed issuance payloads. The restricted runner test reuses 50036 for a failed authorization assertion.
 

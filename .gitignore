@@ -50,3 +50,14 @@ tools/diagrams/preview/
 
 # Local development encryption initialization
 db/security.local.sql
+
+# Local review, browser and submission artifacts
+.playwright-mcp/
+playwright-report/
+test-results/
+/submission-candidate/
+/academic-refinement/
+*.pfx
+*.p12
+*.key
+docs/credentials.md

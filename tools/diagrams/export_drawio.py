@@ -17,11 +17,11 @@ def main():
     parser.add_argument("--profile", default=os.environ.get("DRAWIO_PROFILE"))
     args = parser.parse_args()
     source = ROOT / "01_ERD/ERD.drawio"
-    preview = ROOT / "tools/diagrams/preview"
-    preview.mkdir(exist_ok=True)
+    preview = Path(os.environ.get("SCMS_LOCAL_ROOT", r"D:\SCMS_Local")) / "temp" / "scms-final-erd-review"
+    preview.mkdir(parents=True, exist_ok=True)
     diagrams = ET.parse(source).getroot().findall("diagram")
     commands = []
-    profile = args.profile or str(Path(args.drawio).parent / "scms-export-profile")
+    profile = args.profile or str(preview / "drawio-profile")
 
     def run(options):
         command = [args.drawio, "--disable-gpu", f"--user-data-dir={profile}", "--timeout", "60",

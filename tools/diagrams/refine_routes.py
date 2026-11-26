@@ -15,7 +15,8 @@ def refine(page):
                    for other in page.edges if other is not edge
                    for c, d in segments(other.path()))
 
-    candidates = [edge for edge in page.edges if edge.dst.kind == "rel"]
+    candidates = [edge for edge in page.edges if edge.dst.kind == "rel"
+                  or (page.index == 1 and "isa" in (edge.src.kind, edge.dst.kind))]
     for edge in sorted(candidates, key=lambda e: (-crossings(e, e.path()), e.id)):
         old = crossings(edge, edge.path())
         if old == 0:

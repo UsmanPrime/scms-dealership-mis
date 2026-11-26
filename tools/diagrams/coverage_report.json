@@ -11,7 +11,7 @@
   ],
   "specializations": 3,
   "unary": "R97 REVERSES",
-  "participation_ends_checked": 294,
+  "participation_ends_checked": 296,
   "entity_attribute_groups_checked": 371,
   "complete_tables": 50,
   "fk_constraints_and_connectors": 117,
@@ -110,6 +110,50 @@
       "column": "ApprovalRequest.procurement_order_id",
       "enforcement": "filtered unique index WHERE column IS NOT NULL"
     }
+  ],
+  "logical_pages": {
+    "7": {
+      "tables": 8,
+      "foreign_keys": 9
+    },
+    "8": {
+      "tables": 9,
+      "foreign_keys": 24
+    },
+    "9": {
+      "tables": 16,
+      "foreign_keys": 39
+    },
+    "10": {
+      "tables": 5,
+      "foreign_keys": 14
+    },
+    "11": {
+      "tables": 12,
+      "foreign_keys": 31
+    }
+  },
+  "compared_with": [
+    "db/02_tables.sql",
+    "04_SQL/ddl.sql",
+    "02_Schema/Relational_Schema.drawio"
+  ],
+  "conceptual_only_parent_minima": [
+    "FK_Employee_Branch",
+    "FK_Inquiry_Customer",
+    "FK_InquiryStatusHistory_Inquiry",
+    "FK_VehicleModel_Make",
+    "FK_Variant_VehicleModel",
+    "FK_VehicleStatusHistory_Vehicle",
+    "FK_ProcurementOrderLine_ProcurementOrder",
+    "FK_ServiceBay_Workshop",
+    "FK_ServiceJob_CustomerVehicle",
+    "FK_InvoiceLine_Invoice",
+    "FK_FinancialTransaction_Payment",
+    "FK_ApprovalRequest_VehicleTransfer",
+    "FK_ApprovalAction_ApprovalRequest",
+    "FK_RolePermission_Role",
+    "FK_RolePermission_Permission"
   ],
   "composite_fk": "ServiceJob(workshop_id,bay_no) -> ServiceBay(workshop_id,bay_no)",
   "result": "PASS"

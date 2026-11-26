@@ -4,6 +4,7 @@ Each foreign key has its own horizontal lane and a labelled reference stub.
 Composite attributes are flattened; unstored derived values remain in Chen.
 """
 import drawio as d
+from sql_keys import core_keys, ends
 
 CARD = {"(0,1)": "ERzeroToOne", "(1,1)": "ERmandOne", "(0,N)": "ERzeroToMany", "(1,N)": "ERoneToMany"}
 
@@ -97,16 +98,21 @@ MAPPED_AREAS = {
 
 
 def logical_pages(m):
-    tables = build_tables(m)
+    tables = core_keys()
+    areas = {**MAPPED_AREAS, **{name: entity.area for name, entity in m.entities.items()}}
+    logical_page = {area: index for index, area in enumerate(mdl_areas(m), 7)}
     pages = []
     for index, area in enumerate(mdl_areas(m), 7):
-        names = [n for n in tables if (m.entities[n].area if n in m.entities else MAPPED_AREAS[n]) == area]
+        names = [name for name in tables if areas[name] == area]
         panels = []
         for name in names:
             t = tables[name]
-            fkcols = {f[0] for f in t.fks}
-            heights = [100 if col in fkcols else d.ROW_H for _, col in t.rows]
-            full = d.table_box("tbl_" + name, 0, 0, name, t.rows, width=300, row_heights=heights)
+            fkcols = {col for _, fk, _, _ in t["fks"] for col in fk}
+            anchors = {fk[-1] for _, fk, _, _ in t["fks"]}
+            rows = [(",".join(mark for mark, keys in (("PK", t["pk"]), ("FK", fkcols)) if col in keys), col)
+                    for col in t["nullable"]]
+            heights = [100 if col in anchors else d.ROW_H for _, col in rows]
+            full = d.table_box("tbl_" + name, 0, 0, name, rows, width=300, row_heights=heights)
             panels.append((name, full))
         # Each column owns its complete table and nearby references. No wire leaves a panel.
         columns = 3 if len(panels) > 6 else 2
@@ -124,14 +130,18 @@ def logical_pages(m):
             placed.append((name, full))
         width = columns * col_width + 60
         height = max(column_y) + 140
-        page = d.Page(index, "Logical: " + area, width, height)
+        page = d.Page(index, "Logical ERD: " + area, width, height)
         page.add(d.text("legend", 60, 20, width - 120, 50,
-                        "Complete tables show all stored columns. [ref] boxes repeat primary keys only. "
-                        "Each connector is one FK constraint. Compound FK columns are labelled together."))
+                        f"<b>Page {index} · Logical ERD</b><br>"
+                        f"See page {index - 5} for the detailed conceptual ERD. PK = primary key; FK = foreign key. "
+                        "Circle = zero; bar = one; fork = many. Markers show SQL key enforcement. "
+                        "Each line is one FK. [ref] repeats the referenced primary key."))
         for name, full in placed:
             page.add(full)
-            for seq, (col, target, tcol, ce, pe) in enumerate(tables[name].fks):
-                pkrows = [("PK", c) for mark, c in tables[target].rows if "PK" in mark]
+            for constraint, fk, target, target_columns in tables[name]["fks"]:
+                col, tcol = fk[-1], target_columns[-1]
+                ce, pe = ends(tables[name], fk)
+                pkrows = [("PK", c) for c in tables[target]["pk"]]
                 _, source_cell = full.meta["rows"][col]
                 pk_index = next(i for i, (_, c) in enumerate(pkrows) if c == tcol)
                 sy = source_cell.cy
@@ -140,15 +150,16 @@ def logical_pages(m):
                                    pkrows, width=290, reference=True)
                 page.add(stub)
                 dst_marker, _ = stub.meta["rows"][tcol]
-                label = "(workshop_id, bay_no)" if name == "ServiceJob" and col == "bay_no" else None
+                label = "(" + ", ".join(fk) + ")" if len(fk) > 1 else None
                 style = f"startArrow={ce};endArrow={pe};startFill=0;endFill=0;startSize=12;endSize=12;"
                 edge = d.edge(source_cell, dst_marker, label=label, src_port=(1, .5), dst_port=(0, .5),
                               eid=f"fk_{name}_{col}", style_extra=style)
-                edge.properties = {"fkTable": name, "fkColumns": col, "referencedTable": target,
-                                   "referencedColumns": tcol}
-                if label:
-                    edge.properties.update(fkColumns="workshop_id,bay_no", referencedColumns="workshop_id,bay_no")
+                edge.properties = {"fkName": constraint, "fkTable": name, "fkColumns": ",".join(fk),
+                                   "referencedTable": target, "referencedColumns": ",".join(target_columns)}
                 page.add(edge)
+        area_index = " · ".join(f"{page_no} {subject}" for subject, page_no in logical_page.items())
+        page.add(d.text("page_index", 60, height - 116, width - 500, 84,
+                        "Full tables by page<br>" + area_index))
         page.add(d.title_block(page, page.name, "Crow's foot notation; [ref] = repeated primary key"))
         pages.append(page)
     return pages

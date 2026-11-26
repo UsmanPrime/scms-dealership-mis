@@ -51,6 +51,16 @@ For a lifecycle demonstration, create an inquiry for a demo customer with an exi
 
 To demonstrate a vehicle transfer, let Inventory request it and let Administrator approve it. Dispatch and receive it with the correct branch roles or with Administrator. Parts transfers post a paired movement through the stock trigger. Inventory drafts a one-line parts order and submits the request. Finance can then approve it. Parts issued to an active job go through the existing issue procedure. The parts, vehicle and workshop tables refresh about every eight seconds while visible. Sales, ledger, stock and status charts filter the current data when a bar is selected.
 
+## Receive procurement stock
+
+In **Inventory**, open **Procurement orders** and filter by the branch or the Ordered status. Each line shows the ordered, received and outstanding quantities. Administrator and the receiving branch's Inventory Manager can open the receipt action on an eligible line. Finance can inspect orders and make approval decisions. Approving a procurement request executes it and moves the order to Ordered.
+
+- For parts or accessories, select **Receive stock** and enter the quantity delivered for that line. Use a fresh line view after every receipt.
+- For an existing vehicle order, select **Receive vehicle** and enter the chassis or VIN, engine number, colour and model year for one unit. The variant and cost come from the order line. The vehicle appears in branch vehicle stock after receipt.
+- Partial receipts leave the order Ordered. After the last outstanding line is filled, the order is Received and its receipt actions disappear. Inspect purchases in **Stock movements** and the completed posting in the Finance ledger. If a quantity changed while the drawer was open, close it and refresh before recording a new delivery.
+
+Deploy the numbered core procedures with the reviewed trigger bundle before deploying the web bridge in an approved environment. The bridge uses its existing restricted entry points. See the [procurement walkthrough](../12_Demo/Procurement_Receiving.md) and [transaction notes](../05_Transactions/Procurement_Receiving.md). We validated receipt behavior with the separate restricted issuer and runner on a disposable SQL Server 2022 database. See the [receipt evidence](../05_Transactions/Procurement_Receiving_Evidence.md).
+
 ## Verification and remaining work
 
 The [MIS reports](../11_MIS_Reports/README.md) use the existing read capability for five new report areas. Apply the two approved SQL definitions to the verification clone with `tools/sql/Deploy-Mis.ps1`. A fresh bridge installation uses the Push 9 deployment step first, followed by this MIS update. Include `mis.js` in the protected publication review. No new SQL grants are needed. The [final verification record](../12_Demo/PUSH10-Verification.md) separates clone SQL, Edge export preview and protected workflow results.

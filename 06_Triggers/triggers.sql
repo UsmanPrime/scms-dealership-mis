@@ -1985,7 +1985,173 @@ BEGIN
         THROW;
     END CATCH;
 END;';
-    EXEC sys.sp_executesql N'GRANT EXECUTE ON dbo.usp_AuthorizeOrThrow TO db_role_admin,db_role_consultant,db_role_workshop,db_role_inventory,db_role_finance;
+    EXEC sys.sp_executesql N'CREATE OR ALTER PROCEDURE dbo.usp_ReceiveProcurement
+    @procurement_order_id int,
+    @line_no int,
+    @quantity int,
+    @expected_received int,
+    @chassis_no nvarchar(4000) = NULL,
+    @engine_no nvarchar(4000) = NULL,
+    @colour nvarchar(4000) = NULL,
+    @model_year int = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @started datetime2(3)=SYSUTCDATETIME(), @actor int, @branch int,
+            @supplier int, @order_type varchar(7), @status varchar(15), @ordered_at datetime2(3),
+            @ordered int, @received int, @item int, @variant int, @cost decimal(14,2),
+            @total decimal(14,2), @threshold decimal(14,2),
+            @receipt_at datetime2(3), @movement_id bigint, @vehicle_id int, @error int,
+            @ledger_category varchar(23), @postings int, @matching_postings int,
+            @details nvarchar(1000)=(
+                SELECT @procurement_order_id AS procurement_order_id,@line_no AS line_no,
+                       @quantity AS quantity,@expected_received AS expected_received
+                FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES
+            );
+
+    BEGIN TRY
+        BEGIN TRAN;
+        EXEC dbo.usp_AuthorizeOrThrow ''procurement.receive'',@actor OUTPUT;
+        IF @procurement_order_id IS NULL OR @procurement_order_id<=0
+           OR @line_no IS NULL OR @line_no NOT BETWEEN 1 AND 32767
+           OR @quantity IS NULL OR @quantity<=0 OR @expected_received IS NULL OR @expected_received<0
+            THROW 50013,''Enter an order, a line and a positive receipt quantity.'',1;
+
+        -- Every receipt and approval for this order serializes on the order header.
+        SELECT @branch=o.branch_id,@supplier=o.supplier_id,@order_type=o.order_type,
+               @status=o.status,@ordered_at=o.ordered_at
+        FROM dbo.ProcurementOrder o WITH (UPDLOCK,HOLDLOCK)
+        JOIN dbo.Branch b ON b.branch_id=o.branch_id
+        WHERE o.procurement_order_id=@procurement_order_id AND b.is_active=1;
+        IF @branch IS NULL THROW 50014,''The order or its active branch is unavailable.'',1;
+        EXEC dbo.usp_AuthorizeOrThrow ''procurement.receive'',@actor OUTPUT,@branch_id=@branch;
+        SET @receipt_at=SYSUTCDATETIME();
+        IF @status<>''Ordered'' OR @ordered_at IS NULL OR @ordered_at>@receipt_at
+            THROW 50015,''Only an executed, ordered procurement can be received.'',1;
+
+        SELECT @ordered=quantity,@received=qty_received,@item=item_id,@variant=variant_id,@cost=unit_cost
+        FROM dbo.ProcurementOrderLine WITH (UPDLOCK,HOLDLOCK)
+        WHERE procurement_order_id=@procurement_order_id AND line_no=@line_no;
+        IF @ordered IS NULL THROW 50014,''The order line is unavailable.'',1;
+        IF @received<>@expected_received THROW 50037,''The received quantity changed. Refresh the order before receiving.'',1;
+        IF @quantity>@ordered-@received THROW 50038,''The receipt is larger than the outstanding quantity.'',1;
+
+        SELECT @total=TRY_CONVERT(decimal(14,2),SUM(quantity*unit_cost))
+        FROM dbo.ProcurementOrderLine WITH (UPDLOCK,HOLDLOCK)
+        WHERE procurement_order_id=@procurement_order_id;
+        IF @total IS NULL OR @total<=0 THROW 50013,''The order total is invalid.'',1;
+
+        IF EXISTS (SELECT 1 FROM dbo.ApprovalRequest WHERE procurement_order_id=@procurement_order_id)
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM dbo.ApprovalRequest
+                WHERE procurement_order_id=@procurement_order_id AND request_type=''Procurement''
+                  AND branch_id=@branch AND requested_amount=@total AND status=''Executed''
+                  AND executed_at BETWEEN @ordered_at AND @receipt_at
+            )
+                THROW 50018,''Receive only against the matching executed procurement approval.'',1;
+        END
+        ELSE
+        BEGIN
+            SELECT @threshold=threshold_amount FROM dbo.ApprovalPolicy
+            WHERE request_type=''Procurement'' AND is_active=1;
+            IF @threshold IS NULL OR @total>@threshold
+                THROW 50018,''A matching executed procurement approval is required.'',1;
+        END;
+
+        SET @ledger_category=CASE @order_type WHEN ''Parts'' THEN ''PartsProcurement'' ELSE ''ManufacturerProcurement'' END;
+
+        IF @order_type=''Parts''
+        BEGIN
+            IF @chassis_no IS NOT NULL OR @engine_no IS NOT NULL OR @colour IS NOT NULL OR @model_year IS NOT NULL
+               OR @item IS NULL OR NOT EXISTS (
+                   SELECT 1 FROM dbo.InventoryItem i
+                   WHERE i.item_id=@item AND i.is_active=1
+                     AND (EXISTS (SELECT 1 FROM dbo.Part p WHERE p.item_id=i.item_id)
+                          OR EXISTS (SELECT 1 FROM dbo.Accessory a WHERE a.item_id=i.item_id))
+               )
+                THROW 50013,''Choose an active part or accessory on this order.'',1;
+
+            -- The existing movement trigger applies this increment to BranchStock.
+            INSERT dbo.StockMovement(item_id,branch_id,movement_type,quantity,unit_cost,moved_at,
+                                      procurement_order_id,performed_by_user_id,remarks)
+            VALUES (@item,@branch,''Purchase'',@quantity,@cost,@receipt_at,@procurement_order_id,
+                    @actor,CONCAT(N''Procurement receipt, order line '',@line_no));
+            SET @movement_id=SCOPE_IDENTITY();
+        END
+        ELSE
+        BEGIN
+            IF @order_type<>''Vehicle'' OR @quantity<>1
+               OR NOT EXISTS (SELECT 1 FROM dbo.Variant WHERE variant_id=@variant AND is_active=1)
+               OR @chassis_no IS NULL OR LEN(@chassis_no) NOT BETWEEN 11 AND 17
+               OR @chassis_no COLLATE Latin1_General_100_BIN2 LIKE N''%[^A-Z0-9]%''
+               OR NULLIF(TRIM(@engine_no),N'''') IS NULL OR DATALENGTH(@engine_no)>40
+               OR NULLIF(TRIM(@colour),N'''') IS NULL OR DATALENGTH(@colour)>60
+               OR @model_year IS NULL OR @model_year NOT BETWEEN 1990 AND 2027
+                THROW 50013,''Enter one vehicle with a valid chassis, engine, colour and model year.'',1;
+
+            INSERT dbo.Vehicle(chassis_no,engine_no,variant_id,colour,model_year,current_branch_id,
+                               purchase_cost,received_at,supplier_id,procurement_order_id,status_changed_at)
+            VALUES (@chassis_no,@engine_no,@variant,@colour,@model_year,@branch,@cost,
+                    CONVERT(date,@receipt_at),@supplier,@procurement_order_id,@receipt_at);
+            SET @vehicle_id=SCOPE_IDENTITY();
+        END;
+
+        UPDATE dbo.ProcurementOrderLine SET qty_received=@received+@quantity
+        WHERE procurement_order_id=@procurement_order_id AND line_no=@line_no;
+
+        INSERT dbo.AuditLog(table_name,operation,key_value,old_values,new_values,app_user_id)
+        VALUES (''ProcurementOrderLine'',''UPDATE'',CONCAT(@procurement_order_id,'':'',@line_no),
+                (SELECT @received AS qty_received FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),
+                (SELECT @received+@quantity AS qty_received,@movement_id AS movement_id,@vehicle_id AS vehicle_id
+                 FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),@actor);
+
+        IF NOT EXISTS (
+            SELECT 1 FROM dbo.ProcurementOrderLine
+            WHERE procurement_order_id=@procurement_order_id AND qty_received<quantity
+        )
+        BEGIN
+            -- A complete order carries one procurement posting. Preserve a matching prior posting.
+            SELECT @postings=COUNT(*),
+                   @matching_postings=COUNT(CASE WHEN branch_id=@branch AND category=''Procurement''
+                     AND sub_category=@ledger_category AND direction=''Out'' AND amount=@total
+                     AND reverses_txn_id IS NULL THEN 1 END)
+            FROM dbo.FinancialTransaction
+            WHERE procurement_order_id=@procurement_order_id;
+            IF @postings<>0 AND (@postings<>1 OR @matching_postings<>1)
+                THROW 50039,''The order ledger does not reconcile. Ask Finance to review it.'',1;
+
+            IF @postings=0
+                INSERT dbo.FinancialTransaction(branch_id,txn_at,category,sub_category,direction,amount,
+                       procurement_order_id,description,posted_by_user_id)
+                VALUES (@branch,@receipt_at,''Procurement'',@ledger_category,''Out'',@total,
+                        @procurement_order_id,N''Completed procurement receipt'',@actor);
+
+            UPDATE dbo.ProcurementOrder SET status=''Received'',received_at=@receipt_at
+            WHERE procurement_order_id=@procurement_order_id;
+            SET @status=''Received'';
+            INSERT dbo.AuditLog(table_name,operation,key_value,old_values,new_values,app_user_id)
+            VALUES (''ProcurementOrder'',''UPDATE'',CONVERT(varchar(100),@procurement_order_id),N''{"status":"Ordered"}'',
+                    (SELECT @status AS status,@receipt_at AS received_at FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),@actor);
+        END;
+
+        EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,@details,NULL;
+        COMMIT;
+        SELECT @procurement_order_id AS procurement_order_id,@line_no AS line_no,
+               @received+@quantity AS received_quantity,@ordered-@received-@quantity AS outstanding_quantity,
+               @status AS status,@movement_id AS movement_id,@vehicle_id AS vehicle_id;
+    END TRY
+    BEGIN CATCH
+        SET @error=ERROR_NUMBER();
+        IF XACT_STATE()<>0 ROLLBACK;
+        EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,@details,@error;
+        THROW;
+    END CATCH;
+END;';
+    EXEC sys.sp_executesql N'GRANT EXECUTE ON dbo.usp_ReceiveProcurement TO db_role_admin,db_role_inventory;
+GRANT EXECUTE ON dbo.usp_AuthorizeOrThrow TO db_role_admin,db_role_consultant,db_role_workshop,db_role_inventory,db_role_finance;
 GRANT EXECUTE ON dbo.usp_CreateInquiry TO db_role_admin,db_role_consultant,db_role_workshop;
 GRANT EXECUTE ON dbo.usp_AssignConsultant TO db_role_admin;
 GRANT EXECUTE ON dbo.usp_BookVehicle TO db_role_admin,db_role_consultant;

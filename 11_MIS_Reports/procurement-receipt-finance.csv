@@ -1,0 +1,8 @@
+﻿"section","label","ledger_postings","sales_receipts_pkr","expenses_pkr","refunds_pkr","refund_postings","net_receipts_pkr","net_cash_pkr","outstanding_invoices","outstanding_pkr"
+"Total","All records","11","8703900","66099","0","0","8703900","8637801","0","0"
+"Branch","ISB-01","11","8703900","66099","0","0","8703900","8637801","0","0"
+"Category","Expense","1","0","18600","0","0","0","-18600","",""
+"Category","Procurement","7","0","47499","0","0","0","-47499","",""
+"Category","Sale","3","8703900","0","0","0","8703900","8703900","",""
+"Ledger month","2026-10","5","8703900","54600","0","0","8703900","8649300","",""
+"Ledger month","2026-11","6","0","11499","0","0","0","-11499","",""

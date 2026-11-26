@@ -1,249 +1,251 @@
 {
   "pdf": "01_ERD/ERD.pdf",
-  "pdf_bytes": 879876,
+  "pdf_bytes": 892012,
+  "pdf_sha256": "ba3752574b81908fe86699a09200d5f110a70b1cb866e3b3af561cd1b22258ff",
+  "source_sha256": "6927081d72d11ec96b115a93814192f7a89286e836e38f51537e72738ddb059c",
   "pdf_pages": 11,
   "pdf_repaired": false,
   "pages": [
     {
       "page": 1,
-      "title": "Conceptual ERD Overview",
+      "title": "Main Conceptual ERD",
       "png_dimensions": [
         4536,
         3221
       ],
       "png_ink_bounds": [
         44,
-        242,
+        81,
         4487,
         3172
       ],
-      "png_sha256": "bc864720d97d8f3a268cd6aa97181deb552ed7fc2f93c992eec6bdd1d2523d7c",
-      "subpixel_channel_difference": 121,
+      "png_sha256": "60f8ad902042c7bc91c4a517a729b874f5693196b5467d80a5ca29ec0d3a7e20",
+      "subpixel_channel_difference": 124,
       "pdf_points": [
         3196.08,
-        2106.96
+        2245.92
       ],
-      "pdf_text_spans": 172,
+      "pdf_text_spans": 179,
       "result": "PASS"
     },
     {
       "page": 2,
-      "title": "Chen: Organisation and Security",
+      "title": "Detailed Conceptual ERD: Organisation and Security",
       "png_dimensions": [
         2287,
-        1629
+        1759
       ],
       "png_ink_bounds": [
-        79,
+        68,
         79,
         2244,
-        1580
+        1709
       ],
-      "png_sha256": "8a65b7f7393967f3e65a91e1868e89d88159b6b9a5be76bf3140cff087302ebc",
-      "subpixel_channel_difference": 125,
+      "png_sha256": "aa98810ae0322f2be1ce1def0aba30f35af9a2c5cf78685096d927387b55dc32",
+      "subpixel_channel_difference": 122,
       "pdf_points": [
-        1555.92,
-        1078.08
+        1571.04,
+        1170.96
       ],
-      "pdf_text_spans": 92,
+      "pdf_text_spans": 94,
       "result": "PASS"
     },
     {
       "page": 3,
-      "title": "Chen: Sales and CRM",
+      "title": "Detailed Conceptual ERD: Sales and CRM",
       "png_dimensions": [
         3221,
-        2287
+        2417
       ],
       "png_ink_bounds": [
-        260,
+        68,
         79,
         3172,
-        2247
+        2368
       ],
-      "png_sha256": "1c4e0c1d96936d6d9711ff8eb2069791f2b2ece9dc19af2dd346eaaebf5de8e7",
-      "subpixel_channel_difference": 123,
+      "png_sha256": "0257624c94f5eebb7d61741be2641fdd33190cdc8dd6d0e4002056d55b72f0d7",
+      "subpixel_channel_difference": 125,
       "pdf_points": [
-        2094.0,
-        1559.04
+        2239.92,
+        1644.96
       ],
-      "pdf_text_spans": 180,
+      "pdf_text_spans": 182,
       "result": "PASS"
     },
     {
       "page": 4,
-      "title": "Chen: Vehicles and Inventory",
+      "title": "Detailed Conceptual ERD: Vehicles and Inventory",
       "png_dimensions": [
         4536,
-        3221
+        3351
       ],
       "png_ink_bounds": [
-        238,
+        68,
         192,
         4487,
-        3193
+        3301
       ],
-      "png_sha256": "b3c69c7c04339a510e233eafa406a6168a0f814c64d2741f094ac566218069f1",
-      "subpixel_channel_difference": 121,
+      "png_sha256": "3e4796db79871a1217a89d550762d62d1c14b6317ee071788e2e812c72bde180",
+      "subpixel_channel_difference": 122,
       "pdf_points": [
-        3055.92,
-        2158.08
+        3186.96,
+        2236.08
       ],
-      "pdf_text_spans": 242,
+      "pdf_text_spans": 244,
       "result": "PASS"
     },
     {
       "page": 5,
-      "title": "Chen: Workshop",
+      "title": "Detailed Conceptual ERD: Workshop",
       "png_dimensions": [
         3221,
-        2287
+        2417
       ],
       "png_ink_bounds": [
-        276,
+        68,
         306,
         3172,
-        2237
+        2368
       ],
-      "png_sha256": "91fe37f131a06d6105b96022c9565ce9c9ebfbd70cf0f947cca50a4ba4d298cc",
-      "subpixel_channel_difference": 121,
+      "png_sha256": "418cc32068e8e612b385a7f9986f089c8f8b33c10cbcec5d79cdc4533c9c5ebe",
+      "subpixel_channel_difference": 122,
       "pdf_points": [
-        2082.0,
-        1387.92
+        2239.92,
+        1482.0
       ],
-      "pdf_text_spans": 100,
+      "pdf_text_spans": 102,
       "result": "PASS"
     },
     {
       "page": 6,
-      "title": "Chen: Finance, Approvals and Audit",
+      "title": "Detailed Conceptual ERD: Finance, Approvals and Audit",
       "png_dimensions": [
         4536,
-        3221
+        3351
       ],
       "png_ink_bounds": [
-        80,
+        68,
         102,
         4487,
-        3172
+        3301
       ],
-      "png_sha256": "8e755c35cb37af0116627b9054fcc68b6fd299ea6e05a81dccb9dcb5fa5b365b",
-      "subpixel_channel_difference": 121,
+      "png_sha256": "fc99a721907a57a2200cf65b631d17e9e24c7505e6dafc43df0c94afb77e0f43",
+      "subpixel_channel_difference": 122,
       "pdf_points": [
-        3169.92,
-        2208.0
+        3186.96,
+        2301.12
       ],
-      "pdf_text_spans": 251,
+      "pdf_text_spans": 253,
       "result": "PASS"
     },
     {
       "page": 7,
-      "title": "Logical: Organisation and Security",
+      "title": "Logical ERD: Organisation and Security",
       "png_dimensions": [
         2652,
         1372
       ],
       "png_ink_bounds": [
         77,
-        58,
+        52,
         2603,
         1322
       ],
-      "png_sha256": "e8ca96092cfc3ec506423d8936912cd65ccae3f3836adc679f3a8876232c5ac5",
+      "png_sha256": "bfae53d9babf654c492cd53ac0fdd5de8746df99641ada819d9f6508a425f041",
       "subpixel_channel_difference": 123,
       "pdf_points": [
         1816.08,
         922.08
       ],
-      "pdf_text_spans": 118,
+      "pdf_text_spans": 121,
       "result": "PASS"
     },
     {
       "page": 8,
-      "title": "Logical: Sales and CRM",
+      "title": "Logical ERD: Sales and CRM",
       "png_dimensions": [
         2652,
         2112
       ],
       "png_ink_bounds": [
         77,
-        58,
+        52,
         2603,
         2062
       ],
-      "png_sha256": "78e19218f2dee9fe1ac361f5210a809f03f86c4bdb7118cad187f2319f672736",
+      "png_sha256": "ac39f58b9b086e4b787cdea8d54b42b884847e255a642872ac47d9ca936532db",
       "subpixel_channel_difference": 120,
       "pdf_points": [
         1816.08,
         1455.12
       ],
-      "pdf_text_spans": 227,
+      "pdf_text_spans": 230,
       "result": "PASS"
     },
     {
       "page": 9,
-      "title": "Logical: Vehicles and Inventory",
+      "title": "Logical ERD: Vehicles and Inventory",
       "png_dimensions": [
         2652,
         3112
       ],
       "png_ink_bounds": [
         77,
-        58,
+        52,
         2603,
         3062
       ],
-      "png_sha256": "463032972a1e82b1a860602060233d3dc49c36d21635ea842e5f7cccc6b34365",
+      "png_sha256": "c80c5932550b0b332119158a6a3322ac6dbe0c935ad8a63a254a9051189de786",
       "subpixel_channel_difference": 124,
       "pdf_points": [
         1816.08,
         2175.12
       ],
-      "pdf_text_spans": 331,
+      "pdf_text_spans": 334,
       "result": "PASS"
     },
     {
       "page": 10,
-      "title": "Logical: Workshop",
+      "title": "Logical ERD: Workshop",
       "png_dimensions": [
         1802,
         1652
       ],
       "png_ink_bounds": [
         77,
-        58,
+        52,
         1754,
         1602
       ],
-      "png_sha256": "0a13c00328857ad8a47f90104d729c6999b194a3b72fc904cacbd5cf589e0b4a",
-      "subpixel_channel_difference": 117,
+      "png_sha256": "991e0e38846d1dce33d88ac901c7ff51019af6e8cb8a18699b822e14521d2803",
+      "subpixel_channel_difference": 118,
       "pdf_points": [
         1204.08,
         1125.12
       ],
-      "pdf_text_spans": 121,
+      "pdf_text_spans": 124,
       "result": "PASS"
     },
     {
       "page": 11,
-      "title": "Logical: Finance, Approvals and Audit",
+      "title": "Logical ERD: Finance, Approvals and Audit",
       "png_dimensions": [
         2652,
         2462
       ],
       "png_ink_bounds": [
         77,
-        58,
+        52,
         2603,
         2413
       ],
-      "png_sha256": "a4077536084c673c54aac1ea8da92ce548a04a739a297b5de0d8df8c3915db76",
+      "png_sha256": "9abc41b63a301dfce7a059744e7e0383763fb973c04b856c31d04eea07503034",
       "subpixel_channel_difference": 121,
       "pdf_points": [
         1816.08,
         1706.88
       ],
-      "pdf_text_spans": 266,
+      "pdf_text_spans": 269,
       "result": "PASS"
     }
   ],

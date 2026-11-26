@@ -117,8 +117,11 @@ function openArea(key, search = '') {
     return loadData();
 }
 
+const receiptActions = ['parts-receive', 'vehicle-receive'];
+
 function fillActions() {
-    const groups = Map.groupBy(state.me.actions, action => action.group);
+    const actions = state.me.actions.filter(action => !receiptActions.includes(action.key));
+    const groups = Map.groupBy(actions, action => action.group);
     const all = Array.from(groups, ([group, actions]) => {
         const choices = node('optgroup');
         choices.label = group;
@@ -189,7 +192,8 @@ function renderTable() {
         $('results').replaceChildren(node('p', (!state.search && prompts[area.key]) || 'No records match the filters.', 'empty'));
     } else {
         const table = node('table');
-        const columns = Object.keys(rows[0]);
+        const columns = Object.keys(rows[0]).filter(key => key !== 'can_receive');
+        const showReceipt = area.key === 'procurement' && state.me.actions.some(action => receiptActions.includes(action.key));
         const header = table.createTHead().insertRow();
         for (const key of columns) {
             const cell = node('th');
@@ -201,6 +205,11 @@ function renderTable() {
                 renderTable();
             });
             cell.append(button);
+            header.append(cell);
+        }
+        if (showReceipt) {
+            const cell = node('th', 'Receipt');
+            cell.scope = 'col';
             header.append(cell);
         }
         const sorted = sort ? [...rows].sort((left, right) => {
@@ -248,6 +257,16 @@ function renderTable() {
                 } else {
                     if (typeof row[key] === 'number' || key.endsWith('_id') || key.endsWith('_no')) cell.classList.add('number');
                     cell.textContent = value;
+                }
+            }
+            if (showReceipt) {
+                const cell = tr.insertCell();
+                const key = row.order_type === 'Vehicle' ? 'vehicle-receive' : 'parts-receive';
+                const action = state.me.actions.find(candidate => candidate.key === key);
+                if (row.can_receive && action) {
+                    const receive = node('button', action.title, 'item-link');
+                    receive.addEventListener('click', () => openOperation(action, row));
+                    cell.append(receive);
                 }
             }
         }
@@ -315,7 +334,7 @@ async function loadData(background = false) {
     }
 }
 
-function inputFor(field, action) {
+function inputFor(field, action, receiptLine) {
     let input;
     if (field.type === 'choice' || field.type === 'branch') {
         input = node('select');
@@ -338,7 +357,15 @@ function inputFor(field, action) {
         }
         if (field.max) input.maxLength = field.max;
     }
-    const selected = state.selected;
+    const selected = receiptLine ? { procurement_order_id: receiptLine.procurement_order_id,
+        line_no: receiptLine.line_no, expected_received: receiptLine.received_quantity } : state.selected;
+    if (receiptLine && Object.hasOwn(selected, field.name)) input.readOnly = true;
+    if (receiptLine && field.name === 'quantity') {
+        input.type = 'number';
+        input.min = '1';
+        input.max = String(receiptLine.outstanding_quantity);
+        input.step = '1';
+    }
     const profileArea = { 'edit-branch': 'branch-register', 'edit-employee': 'employees' }[action.key];
     const profileFields = action.key === 'edit-branch' ? { profile_id: 'branch_id' }
         : { profile_id: 'employee_id', name: 'first_name' };
@@ -363,14 +390,18 @@ function inputFor(field, action) {
     return caption;
 }
 
-$('actions').addEventListener('change', event => {
-    state.active = state.me.actions.find(action => action.key === event.target.value);
-    event.target.value = '';
-    if (!state.active) return;
-    $('operation-title').textContent = state.active.title;
-    $('fields').replaceChildren(...state.active.fields.map(field => inputFor(field, state.active)));
-    message('operation-message', '');
+function openOperation(action, receiptLine) {
+    state.active = action;
+    $('operation-title').textContent = action.title;
+    $('fields').replaceChildren(...action.fields.map(field => inputFor(field, action, receiptLine)));
+    message('operation-message', receiptLine ? 'Outstanding quantity: ' + receiptLine.outstanding_quantity : '');
     $('operation').showModal();
+}
+
+$('actions').addEventListener('change', event => {
+    const action = state.me.actions.find(candidate => candidate.key === event.target.value);
+    event.target.value = '';
+    if (action) openOperation(action);
 });
 
 $('close-operation').addEventListener('click', () => $('operation').close());

@@ -399,7 +399,7 @@ def main():
                     print("      " + it)
         total_bad += sum(len(set(rep[k])) for k in "abde")
         total_bad += len(set(rep["g"]))
-        if name.startswith("Logical:") and len(set(rep["c"])) > 3:
+        if name.startswith("Logical ERD:") and rep["c"]:
             total_bad += 1
     return 1 if total_bad else 0
 

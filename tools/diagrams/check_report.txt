@@ -1,29 +1,28 @@
-Page 1 Conceptual ERD Overview (4494x3179): 24 entities or tables, 39 relationships, 104 edges
+Page 1 Main Conceptual ERD (4494x3179): 24 entities or tables, 40 relationships, 106 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
-  (c) edge crossings: 12
-      e_21 [TestDrive - DRIVEN_IN] x e_80 [d - SalesConsultant]
+  (c) edge crossings: 9
+      e_21 [TestDrive - DRIVEN_IN] x e_82 [d - SalesConsultant]
       e_32 [Branch - BOOKED_AT] x e_40 [VehicleTransfer - MOVES]
-      e_32 [Branch - BOOKED_AT] x e_66 [ServiceJob - BILLED_ON]
-      e_36 [Variant - OF_VARIANT] x e_79 [Employee - d]
-      e_37 [Vehicle - LOCATED_AT] x e_66 [ServiceJob - BILLED_ON]
-      e_40 [VehicleTransfer - MOVES] x e_66 [ServiceJob - BILLED_ON]
-      e_45 [VehicleTransfer - SERVES_BOOKING] x e_66 [ServiceJob - BILLED_ON]
-      e_50 [Workshop - HOUSES] x e_79 [Employee - d]
-      e_55 [ServiceJob - PERFORMED_AT] x e_79 [Employee - d]
-      e_57 [ServiceJob - OCCUPIES] x e_79 [Employee - d]
-      e_59 [ServiceJob - BOOKED_FROM] x e_79 [Employee - d]
-      e_66 [ServiceJob - BILLED_ON] x e_75 [ApprovalRequest - CONCERNS_BOOKING]
+      e_36 [Variant - OF_VARIANT] x e_81 [Employee - d]
+      e_50 [Workshop - HOUSES] x e_81 [Employee - d]
+      e_55 [ServiceJob - PERFORMED_AT] x e_81 [Employee - d]
+      e_57 [ServiceJob - OCCUPIES] x e_81 [Employee - d]
+      e_59 [ServiceJob - BOOKED_FROM] x e_81 [Employee - d]
+      e_65 [Invoice - BILLED_ON] x e_71 [Payment - REFUND_AUTHORISED_BY]
+      e_66 [ServiceJob - BILLED_ON] x e_74 [Branch - RAISED_AT]
   (d) outside page: 0
   (e) colour styles: 0
-  (f) spacing warnings: 13
+  (f) spacing warnings: 15
+      a_106 workshop_id 16px from rel_R110 PERFORMS
+      a_106 workshop_id 47px from ent_AuditLog AuditLog
       e_21 passes 0px from isa_Employee d
       e_3 passes 0px from rel_R69 HOUSES
       e_30 passes 0px from rel_R30 FULFILLED_BY
       e_49 passes 0px from rel_R02 MANAGES
       e_50 passes 0px from rel_R70 MANAGES_WORKSHOP
-      e_63 passes 0px from rel_R82 BILLED_ON
-      e_67 passes 5px from rel_R88 SETTLES
+      e_65 passes 0px from rel_R102 RAISED_AT
+      e_65 passes 0px from rel_R88 SETTLES
       ent_ApprovalRequest-rel_R106 only 117px
       ent_SalesConsultant-rel_R19 only 72px
       ent_TestDrive-rel_R19 only 72px
@@ -31,7 +30,7 @@ Page 1 Conceptual ERD Overview (4494x3179): 24 entities or tables, 39 relationsh
       ent_VehicleTransfer-rel_R106 only 117px
       ent_Workshop-rel_R70 only 50px
   (g) label conflicts: 0
-Page 2 Chen: Organisation and Security (2245x1587): 7 entities or tables, 6 relationships, 75 edges
+Page 2 Detailed Conceptual ERD: Organisation and Security (2245x1717): 7 entities or tables, 6 relationships, 75 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
   (c) edge crossings: 0
@@ -40,7 +39,7 @@ Page 2 Chen: Organisation and Security (2245x1587): 7 entities or tables, 6 rela
   (f) spacing warnings: 1
       e_54 passes 7px from a_51 is_active
   (g) label conflicts: 0
-Page 3 Chen: Sales and CRM (3179x2245): 13 entities or tables, 21 relationships, 142 edges
+Page 3 Detailed Conceptual ERD: Sales and CRM (3179x2375): 13 entities or tables, 21 relationships, 142 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
   (c) edge crossings: 1
@@ -50,7 +49,7 @@ Page 3 Chen: Sales and CRM (3179x2245): 13 entities or tables, 21 relationships,
   (f) spacing warnings: 1
       e_219 passes 7px from a_161 test_drive_id
   (g) label conflicts: 0
-Page 4 Chen: Vehicles and Inventory (4494x3179): 21 entities or tables, 31 relationships, 186 edges
+Page 4 Detailed Conceptual ERD: Vehicles and Inventory (4494x3309): 21 entities or tables, 31 relationships, 186 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
   (c) edge crossings: 9
@@ -83,7 +82,7 @@ Page 4 Chen: Vehicles and Inventory (4494x3179): 21 entities or tables, 31 relat
       e_87 passes 7px from a_84 total_amount
       e_89 passes 8px from a_90 chassis_no
   (g) label conflicts: 0
-Page 5 Chen: Workshop (3179x2245): 11 entities or tables, 12 relationships, 73 edges
+Page 5 Detailed Conceptual ERD: Workshop (3179x2375): 11 entities or tables, 12 relationships, 73 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
   (c) edge crossings: 0
@@ -96,7 +95,7 @@ Page 5 Chen: Workshop (3179x2245): 11 entities or tables, 12 relationships, 73 e
       e_108 passes 4px from a_105 issued_at
       e_110 passes 4px from a_107 issued_by_user_id
   (g) label conflicts: 0
-Page 6 Chen: Finance, Approvals and Audit (4494x3179): 28 entities or tables, 38 relationships, 181 edges
+Page 6 Detailed Conceptual ERD: Finance, Approvals and Audit (4494x3309): 28 entities or tables, 38 relationships, 181 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
   (c) edge crossings: 14
@@ -141,7 +140,7 @@ Page 6 Chen: Finance, Approvals and Audit (4494x3179): 28 entities or tables, 38
       e_94 passes 5px from a_91 decided_at
       e_96 passes 4px from a_93 executed_at
   (g) label conflicts: 0
-Page 7 Logical: Organisation and Security (2610x1330): 8 entities or tables, 0 relationships, 9 edges
+Page 7 Logical ERD: Organisation and Security (2610x1330): 8 entities or tables, 0 relationships, 9 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
   (c) edge crossings: 0
@@ -149,7 +148,7 @@ Page 7 Logical: Organisation and Security (2610x1330): 8 entities or tables, 0 r
   (e) colour styles: 0
   (f) spacing warnings: 0
   (g) label conflicts: 0
-Page 8 Logical: Sales and CRM (2610x2070): 9 entities or tables, 0 relationships, 24 edges
+Page 8 Logical ERD: Sales and CRM (2610x2070): 9 entities or tables, 0 relationships, 24 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
   (c) edge crossings: 0
@@ -157,7 +156,7 @@ Page 8 Logical: Sales and CRM (2610x2070): 9 entities or tables, 0 relationships
   (e) colour styles: 0
   (f) spacing warnings: 0
   (g) label conflicts: 0
-Page 9 Logical: Vehicles and Inventory (2610x3070): 16 entities or tables, 0 relationships, 39 edges
+Page 9 Logical ERD: Vehicles and Inventory (2610x3070): 16 entities or tables, 0 relationships, 39 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
   (c) edge crossings: 0
@@ -165,7 +164,7 @@ Page 9 Logical: Vehicles and Inventory (2610x3070): 16 entities or tables, 0 rel
   (e) colour styles: 0
   (f) spacing warnings: 0
   (g) label conflicts: 0
-Page 10 Logical: Workshop (1760x1610): 5 entities or tables, 0 relationships, 14 edges
+Page 10 Logical ERD: Workshop (1760x1610): 5 entities or tables, 0 relationships, 14 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
   (c) edge crossings: 0
@@ -173,7 +172,7 @@ Page 10 Logical: Workshop (1760x1610): 5 entities or tables, 0 relationships, 14
   (e) colour styles: 0
   (f) spacing warnings: 0
   (g) label conflicts: 0
-Page 11 Logical: Finance, Approvals and Audit (2610x2420): 12 entities or tables, 0 relationships, 31 edges
+Page 11 Logical ERD: Finance, Approvals and Audit (2610x2420): 12 entities or tables, 0 relationships, 31 edges
   (a) overlapping shapes: 0
   (b) edges through shapes: 0
   (c) edge crossings: 0

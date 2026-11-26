@@ -22,7 +22,7 @@ A1 = (3179, 2245)
 
 
 def page2(m):
-    c = chen.Chen(m, 2, "Chen: Organisation and Security", *A2)
+    c = chen.Chen(m, 2, "Detailed Conceptual ERD: Organisation and Security", *A2)
     c.ent("Branch", 850, 230)
     c.ent("Employee", 850, 820)
     c.ent("SalesConsultant", 850, 1220)
@@ -48,7 +48,7 @@ def page2(m):
 
 
 def page3(m):
-    c = chen.Chen(m, 3, "Chen: Sales and CRM", *A1)
+    c = chen.Chen(m, 3, "Detailed Conceptual ERD: Sales and CRM", *A1)
     c.ent("Customer", 650, 480)
     c.ent("Inquiry", 650, 1400)
     c.ent("InquiryStatusHistory", 650, 2050)
@@ -102,7 +102,7 @@ A0 = (4494, 3179)
 
 
 def page4(m):
-    c = chen.Chen(m, 4, "Chen: Vehicles and Inventory", *A0)
+    c = chen.Chen(m, 4, "Detailed Conceptual ERD: Vehicles and Inventory", *A0)
     E = c.ent
     E("Branch", 2250, 1700, border=True)
     E("Vehicle", 1300, 1700)
@@ -177,7 +177,7 @@ def page4(m):
 
 
 def page5(m):
-    c = chen.Chen(m, 5, "Chen: Workshop", *A1)
+    c = chen.Chen(m, 5, "Detailed Conceptual ERD: Workshop", *A1)
     E = c.ent
     E("ServiceJob", 1300, 1150)
     E("Workshop", 1300, 450)
@@ -217,7 +217,7 @@ def page5(m):
 
 
 def page6(m):
-    c = chen.Chen(m, 6, "Chen: Finance, Approvals and Audit", *A0)
+    c = chen.Chen(m, 6, "Detailed Conceptual ERD: Finance, Approvals and Audit", *A0)
     E = c.ent
     E("AppUser", 2250, 2350, border=True)
     E("AuditLog", 1250, 2350)
@@ -253,7 +253,8 @@ def page6(m):
     c.rel("R81", 1250, 1350)
     c.rel("R82", 675, 1000)
     c.rel("R83", 2050, 120, a_side="T", a_tip="L", a_points=[(880, 120)])
-    c.rel("R97", 1300, 620, a_side="T", b_side="T", a_tip="R", b_tip="B")
+    c.rel("R97", 1300, 620, a_side="T", b_side="T", a_tip="R", b_tip="B",
+          roles=("reversal", "original"))
     c.rel("R96", 1650, 600)
     c.rel("R94", 1000, 640, a_side="T")
     c.rel("R92", 2050, 600)
@@ -297,7 +298,7 @@ def page6(m):
 
 
 OWNERSHIP = {"R08", "R13", "R16", "R40", "R53", "R59", "R64", "R84", "R89", "R98", "R100", "R101", "R109",
-             "R110", "R111", "R31", "R79"}
+             "R111", "R31", "R79"}
 
 
 def overview_rels(m):
@@ -312,7 +313,7 @@ def overview_rels(m):
 
 
 def page1(m):
-    c = chen.Chen(m, 1, "Conceptual ERD Overview", *A0)
+    c = chen.Chen(m, 1, "Main Conceptual ERD", *A0)
 
     def E(name, x, y):
         c.ent(name, x, y, border=True)
@@ -340,19 +341,20 @@ def page1(m):
     E("ApprovalRequest", 2400, 2650)
     E("Invoice", 2400, 3000)
     E("Payment", 1650, 2850)
-    E("AuditLog", 3700, 250)
+    E("AuditLog", 1520, 850)
     pos = {
         "R09": (2400, 475), "R10": (250, 700, dict(a_side="L", a_tip="R", b_side="T", b_tip="B")),
         "R25": (4100, 700, dict(a_side="R", a_tip="L", b_side="T", b_tip="B")),
         "R11": (2400, 975), "R34": (2400, 1525), "R35": (1300, 2000), "R26": (3250, 1950),
         "R28": (3500, 2050), "R41": (2250, 1975), "R42": (1100, 2150), "R43": (1100, 2300),
         "R44": (3000, 2200), "R106": (2150, 2500), "R102": (1100, 2500), "R105": (3250, 2400),
-        "R83": (1100, 2850), "R81": (3250, 2700), "R90": (2025, 2750), "R88": (2025, 2925),
-        "R82": (2700, 2850), "R04": (650, 1000), "R03": (900, 1075), "R01": (450, 1550),
+        "R83": (1000, 2900), "R81": (3250, 2700), "R90": (2025, 2750), "R88": (2025, 2925),
+        "R82": (725, 2440), "R04": (650, 1000), "R03": (900, 1075), "R01": (450, 1550),
         "R02": (600, 1650), "R70": (1150, 1100), "R69": (800, 1525), "R71": (1650, 1000),
         "R76": (1500, 1225), "R77": (1800, 1225), "R78": (2150, 1100), "R80": (1650, 1650),
         "R46": (650, 1950), "R17": (2650, 875), "R18": (2650, 1425), "R19": (3100, 1150),
         "R14": (2850, 750), "R15": (3300, 1025), "R27": (3700, 1650), "R30": (3900, 1775),
+        "R110": (1210, 850),
     }
     rids = overview_rels(m)
     missing = [r for r in rids if r not in pos]
@@ -364,9 +366,18 @@ def page1(m):
     c.isa("Employee", ["SalesConsultant"], 2700, 1300, "d", False)
     c.isa("InventoryItem", ["Part", "Accessory"], 1350, 1850, "d", True)
     for name in c.ents:
-        c.key(name)
+        c.key(name, "T" if name == "AuditLog" else None)
+    c.note(40, 30, 1700, 115,
+           "<b>Page 1 · Main Conceptual ERD</b><br>"
+           "Core entities and selected relationships. Detailed conceptual ERDs are on pages 2 to 6. "
+           "Logical ERDs are on pages 7 to 11, in the same subject order.<br>"
+           "Rectangle = entity; diamond = relationship; oval = attribute; underline = key. "
+           "Double rectangle/diamond = weak entity/identifying relationship; dashed underline = partial key.<br>"
+           "Double oval = multivalued; dashed oval = derived. (min,max) counts links per entity; "
+           "a double line means total participation. In a specialization, d = disjoint and o = overlapping.")
     c.note(40, A0[1] - 110, 1050, 70,
-           "Ownership: HANDS_OVER on Chen page 3; ADVISES on Chen page 5; AppUser links on Chen page 6. Logical pages 7 to 11 show the mapped foreign keys.")
+           "See page 3 for HANDS_OVER, page 5 for ADVISES and page 6 for other AppUser links. "
+           "Both the detailed audit relationship and its SQL mapping appear on pages 6 and 11.")
     return c.finish()
 
 

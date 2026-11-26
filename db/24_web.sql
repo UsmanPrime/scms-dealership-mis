@@ -234,7 +234,8 @@ BEGIN
           AND (@search IS NULL OR sku LIKE @search+''%'' OR item_name LIKE @search+''%'' OR item_type=@search OR CONVERT(varchar(20),item_id)=@search)
         ORDER BY branch_code,item_id OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY;
     ELSE IF @area=''stock-movements''
-        SELECT m.movement_id,b.branch_id,b.branch_code,m.item_id,i.sku,m.movement_type,m.quantity,m.moved_at
+        SELECT m.movement_id,b.branch_id,b.branch_code,m.item_id,i.sku,m.movement_type,m.quantity,
+               m.procurement_order_id,m.moved_at
         FROM dbo.StockMovement m JOIN dbo.Branch b ON b.branch_id=m.branch_id
         JOIN dbo.InventoryItem i ON i.item_id=m.item_id
         WHERE @role IN (''Administrator'',''InventoryManager'') AND (@branch IS NULL OR m.branch_id=@branch)
@@ -282,12 +283,20 @@ BEGIN
           AND (@search IS NULL OR category=@search OR CONVERT(varchar(10),month_start,23) LIKE @search+''%'')
         ORDER BY month_start DESC,branch_code,category OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY;
     ELSE IF @area=''procurement''
-        SELECT o.procurement_order_id,o.po_no,b.branch_code,o.supplier_id,o.status,o.created_at
+        SELECT o.procurement_order_id,o.po_no,o.order_type,b.branch_code,o.supplier_id,o.status,
+               l.line_no,l.item_id,i.sku,l.variant_id,l.quantity AS ordered_quantity,
+               l.qty_received AS received_quantity,l.quantity-l.qty_received AS outstanding_quantity,
+               o.ordered_at,o.received_at,
+               CONVERT(bit,CASE WHEN @role IN (''Administrator'',''InventoryManager'') AND b.is_active=1
+                 AND o.status=''Ordered'' AND o.ordered_at IS NOT NULL AND l.qty_received<l.quantity
+                 AND (@role=''Administrator'' OR o.branch_id=@home) THEN 1 ELSE 0 END) AS can_receive
         FROM dbo.ProcurementOrder o JOIN dbo.Branch b ON b.branch_id=o.branch_id
-        WHERE o.order_type=''Parts'' AND (@branch IS NULL OR o.branch_id=@branch)
+        JOIN dbo.ProcurementOrderLine l ON l.procurement_order_id=o.procurement_order_id
+        LEFT JOIN dbo.InventoryItem i ON i.item_id=l.item_id
+        WHERE (@branch IS NULL OR o.branch_id=@branch)
           AND (@search IS NULL OR o.status=@search OR o.po_no LIKE @search+''%''
             OR CONVERT(varchar(20),o.procurement_order_id)=@search)
-        ORDER BY o.procurement_order_id DESC OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY;
+        ORDER BY o.procurement_order_id DESC,l.line_no OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY;
     ELSE IF @area=''suppliers''
         SELECT supplier_id,name,supplier_type,city FROM dbo.Supplier
         WHERE is_active=1 AND supplier_type IN (''PartsDistributor'',''AccessoryVendor'',''Manufacturer'')
@@ -971,6 +980,25 @@ BEGIN
              @reason=@reason_parts_request,
              @approval_request_id=@out_approval_request_id_parts_request OUTPUT;
         SELECT @out_approval_request_id_parts_request AS approval_request_id;
+    END
+    ELSE IF @operation IN (''parts-receive'',''vehicle-receive'') AND @role IN (''Administrator'',''InventoryManager'')
+    BEGIN
+        DECLARE @receive_order int,@receive_line int,@receive_quantity int,@expected_received int,
+                @chassis nvarchar(4000),@engine nvarchar(4000),@colour nvarchar(4000),@model_year int;
+        SELECT @receive_order=j.procurement_order_id,@receive_line=j.line_no,
+               @receive_quantity=j.quantity,@expected_received=j.expected_received,
+               @chassis=j.chassis_no,@engine=j.engine_no,@colour=j.colour,@model_year=j.model_year
+        FROM OPENJSON(@arguments) WITH (procurement_order_id int,line_no int,quantity int,expected_received int,
+             chassis_no nvarchar(4000),engine_no nvarchar(4000),colour nvarchar(4000),model_year int) j;
+        IF @operation=''parts-receive''
+        BEGIN
+            IF @chassis IS NOT NULL OR @engine IS NOT NULL OR @colour IS NOT NULL OR @model_year IS NOT NULL
+                THROW 50013,''Vehicle details belong to the vehicle receipt operation.'',1;
+            EXEC dbo.usp_ReceiveProcurement @receive_order,@receive_line,@receive_quantity,@expected_received;
+        END
+        ELSE
+            EXEC dbo.usp_ReceiveProcurement @receive_order,@receive_line,1,@expected_received,
+                 @chassis,@engine,@colour,@model_year;
     END
     ELSE IF @operation=''service-job'' AND @role IN (''Administrator'',''WorkshopManager'')
     BEGIN

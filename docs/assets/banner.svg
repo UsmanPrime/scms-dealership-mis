@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" role="img" aria-labelledby="banner-title">
+<title id="banner-title">SCMS, Smart Car Showroom Management System</title>
+<rect width="1000" height="250" fill="#232522"/>
+<path d="M0 245h1000v5H0z M48 43h44v44H48z" fill="#a84417"/>
+<g fill="#f5f3ee" font-family="Helvetica, sans-serif">
+<text x="63" y="72" font-size="24" font-weight="bold">S</text>
+<text x="105" y="73" font-size="24" font-weight="bold">SCMS</text>
+<text x="48" y="157" font-size="48" font-weight="bold">Dealership operations</text>
+<text x="50" y="198" font-size="24">Smart Car Showroom Management System</text>
+</g>
+<g fill="none" stroke="#c7c9bf" stroke-width="2">
+<path d="M774 127h32l18-26h68l30 26h24v31h-21m-118 0h-33z M833 158h64"/>
+<circle cx="820" cy="158" r="13"/><circle cx="912" cy="158" r="13"/>
+</g></svg>

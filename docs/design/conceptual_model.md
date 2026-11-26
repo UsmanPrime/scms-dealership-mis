@@ -19,7 +19,7 @@ Conventions used in every section:
 
 ## 1. Changes from plan
 
-We started from the 47 items in PLAN.md B3. These are the changes, each with its reason.
+We started from the original 47 candidate entities and supporting objects. These are the changes, each with its reason.
 
 | # | Change | Reason |
 |---|---|---|
@@ -112,7 +112,7 @@ Each row is one numbered requirement or one sub point in docs/requirements.md. "
 | 7.a | Book a vehicle and mark it reserved | Booking, Vehicle | usp_BookVehicle | trg_Booking_ReserveVehicle |
 | 7.b | Assign a consultant and update availability | ConsultantAssignment, SalesConsultant | usp_AssignConsultant | trg_Assignment_ConsultantStatus |
 | 7.c | Record a payment and generate the invoice | Payment, Invoice, InvoiceLine | usp_RecordPayment | trg_Payment_PostLedger, trg_InvoiceLine_Total |
-| 7.d | ACID properties | all | TRY, CATCH and XACT_ABORT shape from CLAUDE.md | Phase 6 report |
+| 7.d | ACID properties | all | TRY, CATCH and XACT_ABORT in the transaction procedures | Phase 6 report |
 | 7.e | Rollback on failure | TransactionLog | every procedure | ROLLBACK when XACT_STATE() <> 0 |
 | 7.f | Proper transaction logging | TransactionLog | every procedure writes its outcome after the rollback | BR39 |
 | 8 | RBAC | AppUser, Role, Permission | | Section 7 |
@@ -1197,6 +1197,12 @@ Key: (entity_name, from_status, to_status), a natural composite key. No surrogat
 
 ## 4. Relationships
 
+The Main Conceptual ERD shows core relationships, including R110 PERFORMS. Pages 2 to 6 of the ERD give the complete conceptual relationships. Pages 7 to 11 give the corresponding logical model for the 50 core tables. The WebVerify bridge table belongs to a separate deployment.
+
+We use the conceptual minimum to describe the business rule. A foreign key enforces parent existence when the link is present. A nonnullable foreign key makes the link mandatory for the referencing row. Uniqueness limits how many rows can reference the same key. These constraints allow the referenced row to have zero children. For example, R91 requires a ledger posting for each payment in the workflow. The nullable unique payment reference limits it to one, and `trg_Payment_PostLedger` creates the posting. R106 requires an approval for a transfer in the workflow. The nullable unique transfer reference limits it to one, and `usp_RequestTransfer` creates both rows in the same transaction.
+
+The subclass PK/FKs enforce superclass existence and one row per subclass. The job title, vehicle condition and item type checks validate discriminator values on their own rows. The disjoint and total InventoryItem rule remains a conceptual rule across the three tables.
+
 How to read (min,max): the pair written next to an entity says how many relationship instances one instance of that entity takes part in, at least and at most (Elmasri and Navathe). A min of 0 means partial participation, a min of 1 or more means total participation. "Id." marks an identifying relationship (double diamond). All relationships are binary except REVERSES, which is unary (recursive). We found no true ternary relationship: the candidate (consultant, inquiry, branch) is resolved into the entity ConsultantAssignment, because it has its own attributes and history.
 
 | # | Relationship | Entity A (min,max) | Entity B (min,max) | Ratio | Justification | Rel. attributes | Id. |
@@ -1313,7 +1319,7 @@ How to read (min,max): the pair written next to an entity says how many relation
 | R110 | PERFORMS | AuditLog (0,1) | AppUser (0,N) | N:1 | Rows written by jobs or direct SSMS work have no app user. | | no |
 | R111 | RUNS | TransactionLog (0,1) | AppUser (0,N) | N:1 | Scheduled procedures run without an app user. | | no |
 
-EventOutbox and StatusTransition take part in no relationship, on purpose. EventOutbox holds soft references so that publishing never blocks a business transaction. StatusTransition is searched by value (entity name and status names), not by key.
+EventOutbox and StatusTransition take part in no relationship, on purpose. EventOutbox holds soft references so that publishing never blocks a business transaction. Status guards match StatusTransition by its composite key values (entity_name, from_status, to_status) without a foreign key.
 
 ## 5. Status machines
 
@@ -1651,6 +1657,8 @@ Why: the presence of the link is a single row fact (CHECK). The status and type 
 Enforced: usp_PlaceProcurementOrder rejects a direct order above the threshold; usp_RequestProcurement creates the request.
 Why: it needs the sum of the lines and the current policy row.
 
+For procurement receiving, we record one order line per operation. A partial receipt keeps the order Ordered. The last receipt sets Received and records the receipt time. A Purchase movement increases branch parts stock through the existing stock trigger. An ordered vehicle is entered individually with its own chassis and engine numbers and its ordered variant. The existing vehicle trigger records its opening status. We post one procurement amount for the completed order. We preserve a matching prior posting and require Finance review for a conflicting one. The database budget guard still applies to a new posting. We validated this workflow on the disposable SQL Server and restricted browser build.
+
 **BR27 Branch budget.** For each branch, month (in Pakistan time) and spending category, spent is the sum of Out ledger rows net of reversals. When a new Expense or Procurement ledger row takes spent to 90 percent of the budget or more, a BudgetWarning alert is raised. A row that would take spent above 100 percent is rejected, unless it comes from a procurement order whose Procurement approval was Executed; in that case it is accepted and a BudgetExceeded alert is raised. A branch with no budget row for that month and category cannot post such expenses.
 Enforced: trg_FinTxn_BudgetCheck; usp_RecordExpense checks first to give a friendly message.
 Why: the ledger can be written by several procedures and triggers (payments, transfers, procurement), so the check must sit on the ledger itself.
@@ -1704,7 +1712,7 @@ Enforced: one trg_<Table>_Audit per business table.
 Why: it must catch changes from any client, including SSMS.
 
 **BR39 Procedure outcomes are logged after rollback.** Every procedure writes a TransactionLog row: Committed at the end of the TRY block, RolledBack in the CATCH block after ROLLBACK.
-Enforced: procedure shape in CLAUDE.md.
+Enforced by the transaction procedures in db/20_procedures.sql.
 Why: a log row written before the rollback would be rolled back with the work.
 
 **BR41 Sensitive input is validated before encryption.** CNIC must match 5 digits, dash, 7 digits, dash, 1 digit (12345-1234567-1) and mobile numbers must match 03xx-xxxxxxx before they are encrypted and hashed. Two customers cannot share a CNIC hash.

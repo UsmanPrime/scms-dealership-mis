@@ -28,7 +28,8 @@ const job = id('service_job_id', 'Service job ID');
 const odometer = field('odometer_km', 'Odometer (km)', 'whole', { value: 0 });
 const item = id('item_id', 'Item ID');
 const quantity = id('quantity', 'Quantity');
-const order = id('procurement_order_id', 'Parts order ID');
+const order = id('procurement_order_id', 'Order ID');
+const receiptLine = [order, id('line_no', 'Line number'), field('expected_received', 'Already received', 'whole')];
 
 function action(title, roles, proc, fields, output = [], fixed = {}) {
     return { title, roles, proc, fields, output, fixed };
@@ -91,6 +92,13 @@ const actions = {
     'parts-request': action('Submit parts request for approval', [admin, inventory], 'WebRequestPartsOrder', [
         order, text('reason', 'Reason', 500)
     ], [['approval_request_id', 'id']]),
+    'parts-receive': action('Receive stock', [admin, inventory], 'ReceiveProcurement', [
+        ...receiptLine, quantity
+    ]),
+    'vehicle-receive': action('Receive vehicle', [admin, inventory], 'ReceiveProcurement', [
+        ...receiptLine, text('chassis_no', 'Chassis or VIN', 17), text('engine_no', 'Engine number', 20),
+        text('colour', 'Colour', 30), id('model_year', 'Model year')
+    ]),
     'service-job': action('Open service job', [admin, workshop], 'OpenServiceJob', [
         id('customer_vehicle_id', 'Customer vehicle ID'), branch('branch_id', 'Preferred branch'),
         text('job_no', 'Job reference (JC-…)', 20), choice('job_type', 'Job type', ['Periodic', 'Repair', 'Warranty', 'Accident']),
@@ -123,7 +131,7 @@ const areas = {
     'stock-movements': { title: 'Stock movements', roles: [admin, inventory], group: 'Inventory' },
     'stock-alerts': { title: 'Reorder alerts', roles: [admin, inventory], group: 'Inventory' },
     transfers: { title: 'Vehicle transfers', roles: [admin, sales, inventory], group: 'Inventory' },
-    procurement: { title: 'Parts orders', roles: [admin, finance, inventory], group: 'Inventory' },
+    procurement: { title: 'Procurement orders', roles: [admin, finance, inventory], group: 'Inventory' },
     suppliers: { title: 'Parts suppliers', roles: [admin, finance, inventory], group: 'Inventory' },
     leads: { title: 'Open inquiries', roles: [admin, sales, workshop], group: 'Sales' },
     bookings: { title: 'Bookings', roles: [admin, sales, inventory, finance], group: 'Sales' },
@@ -153,7 +161,7 @@ const home = { [admin]: 'sales-report', [sales]: 'leads', [inventory]: 'stock', 
 const actionGroups = {
     Administration: ['edit-branch','edit-employee'],
     Sales: ['inquiry','assign','contact','schedule','start','complete','booking','delivery','discount','refund'],
-    Inventory: ['vehicle-transfer','dispatch','receive','parts-transfer','parts-draft','parts-request'],
+    Inventory: ['vehicle-transfer','dispatch','receive','parts-transfer','parts-draft','parts-request','parts-receive','vehicle-receive'],
     Service: ['service-job','issue-part','escalate'],
     Finance: ['payment','expense'],
     Approvals: ['approve','reject','execute']

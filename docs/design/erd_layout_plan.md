@@ -1,24 +1,24 @@
 # ERD layout and validation
 
-We repaired the existing generator for Phase 2a. The source is `01_ERD/ERD.drawio`, and the submission export is `01_ERD/ERD.pdf`. The conceptual model now includes the approved account and nullable-uniqueness corrections. It must be re-uploaded to ChatGPT project sources. Push 2 has not happened.
+The source is `01_ERD/ERD.drawio`, and the submission export is `01_ERD/ERD.pdf`. See `01_ERD/ERD_Correction_Report.md` for final reconciliation with the DDL.
 
 ## Pages
 
-Dimensions below are draw.io page units, before cropping the PDF. The exported PNGs include a 20 px border and draw.io's outline allowance. PDF dimensions after cropping are recorded in `tools/diagrams/export_validation.json`.
+The export dimensions and full titles are recorded in `tools/diagrams/export_validation.json`. These are the final diagram counts.
 
-| Page | Title | Dimensions | Complete entities or tables | Reference stubs | Crossings | Validation |
-|---|---|---|---|---|---|---|
-| 1 | Conceptual ERD Overview | 4494 x 3179 | 24 core, keys only | 0 | 12 | Pass |
-| 2 | Chen: Organisation and Security | 2245 x 1587 | 7 | 0 | 0 | Pass |
-| 3 | Chen: Sales and CRM | 3179 x 2245 | 8 | 5 | 1 | Pass |
-| 4 | Chen: Vehicles and Inventory | 4494 x 3179 | 15 | 6 | 9 | Pass |
-| 5 | Chen: Workshop | 3179 x 2245 | 4 | 7 | 0 | Pass |
-| 6 | Chen: Finance, Approvals and Audit | 4494 x 3179 | 12 | 16 | 14 | Pass |
-| 7 | Logical: Organisation and Security | 2610 x 1330 | 8 | 9 | 0 | Pass |
-| 8 | Logical: Sales and CRM | 2610 x 2070 | 9 | 24 | 0 | Pass |
-| 9 | Logical: Vehicles and Inventory | 2610 x 3070 | 16 | 39 | 0 | Pass |
-| 10 | Logical: Workshop | 1760 x 1610 | 5 | 14 | 0 | Pass |
-| 11 | Logical: Finance, Approvals and Audit | 2610 x 2420 | 12 | 31 | 0 | Pass |
+| Page | Subject | Complete entities or tables | Reference stubs | Crossings |
+|---|---|---|---|---|
+| 1 | Main Conceptual ERD | 24 core, key context | 0 | 9 |
+| 2 | Detailed conceptual, Organisation and Security | 7 | 0 | 0 |
+| 3 | Detailed conceptual, Sales and CRM | 8 | 5 | 1 |
+| 4 | Detailed conceptual, Vehicles and Inventory | 15 | 6 | 9 |
+| 5 | Detailed conceptual, Workshop | 4 | 7 | 0 |
+| 6 | Detailed conceptual, Finance, Approvals and Audit | 12 | 16 | 14 |
+| 7 | Logical, Organisation and Security | 8 | 9 | 0 |
+| 8 | Logical, Sales and CRM | 9 | 24 | 0 |
+| 9 | Logical, Vehicles and Inventory | 16 | 39 | 0 |
+| 10 | Logical, Workshop | 5 | 14 | 0 |
+| 11 | Logical, Finance, Approvals and Audit | 12 | 31 | 0 |
 
 The five detailed Chen pages contain all 46 complete conceptual entities. The five logical pages contain exactly 50 complete tables. Reference boxes repeat existing entities or keys and do not add schema objects.
 
@@ -33,6 +33,7 @@ Archives and installation records stay under `D:\tools\downloads`. The validatio
 Run from the repository root in PowerShell:
 
 ```powershell
+. .\tools\env\Enter-SCMS.ps1
 python tools/diagrams/erd_layout.py
 python tools/diagrams/check_coverage.py
 python tools/diagrams/check_layout.py --verbose
@@ -41,18 +42,18 @@ python tools/diagrams/export_drawio.py
 & 'D:\tools\python-venvs\scms-diagrams\Scripts\python.exe' tools/diagrams/validate_exports.py
 ```
 
-`export_drawio.py` invokes the actual desktop exporter for every page. Its exact invocation is recorded in `tools/diagrams/preview/export_manifest.json`. The installed `--help` states that `--page-index` is **1-based**, so the script uses 1 to 11. After an export stalled with the shared desktop profile, we verified and adopted an isolated `D:\tools\drawio\scms-export-profile`, disabled GPU acceleration and set a 60 second exporter timeout. `--profile` or DRAWIO_PROFILE can override the profile path. The script removes each old PNG before exporting so a stale image cannot pass as a fresh output:
+`export_drawio.py` invokes the desktop exporter for every page. It records the commands in `D:\SCMS_Local\temp\scms-final-erd-review\export_manifest.json`. The installed CLI uses page indexes 1 to 11. The export uses an isolated profile and disables GPU acceleration. The script removes each old page PNG before exporting.
 
 ```powershell
-& $env:DRAWIO_EXE --disable-gpu --user-data-dir='D:\tools\drawio\scms-export-profile' --timeout 60 --export --format png --page-index 1 --size page --border 20 --theme light --output 'tools/diagrams/preview/erd_page_01.png' '01_ERD/ERD.drawio'
-& $env:DRAWIO_EXE --disable-gpu --user-data-dir='D:\tools\drawio\scms-export-profile' --timeout 60 --export --format pdf --all-pages --crop --border 20 --theme light --output '01_ERD/ERD.pdf' '01_ERD/ERD.drawio'
+& $env:DRAWIO_EXE --disable-gpu --user-data-dir='D:\SCMS_Local\temp\scms-final-erd-review\drawio-profile' --timeout 60 --export --format png --page-index 1 --size page --border 20 --theme light --output 'D:\SCMS_Local\temp\scms-final-erd-review\erd_page_01.png' '01_ERD/ERD.drawio'
+& $env:DRAWIO_EXE --disable-gpu --user-data-dir='D:\SCMS_Local\temp\scms-final-erd-review\drawio-profile' --timeout 60 --export --format pdf --all-pages --crop --border 20 --theme light --output '01_ERD/ERD.pdf' '01_ERD/ERD.drawio'
 ```
 
-The preview folder is ignored. `preview.py` remains an approximate SVG debugging renderer. It is not used as evidence for the final deliverables.
+`preview.py` is an approximate SVG debugging renderer. The final validation uses exports from draw.io and the actual PDF.
 
 ## Layout choices
 
-We preserved the six Chen pages and their entity positions. `erd_layout.py` holds entity and diamond coordinates. `chen_fans.json` stores explicit attribute fan specifications recovered from the original layout. This replaces repeated expensive searches and makes regeneration stable. `refine_routes.py` tries short deterministic detours on crowded relationship connectors. It reduced page 4 from 12 crossings to 9 and page 6 from 15 to 14. Participation labels are placed in free space, close to their entity ends, with explicit offsets when necessary.
+We retained the six Chen pages and adjusted the main page. `erd_layout.py` holds entity and diamond coordinates. `chen_fans.json` stores attribute fan specifications. `refine_routes.py` tries short detours on crowded connectors. We place participation labels in free space near their entity or role edge.
 
 We kept A0 for Chen pages 1, 4 and 6, A2 for page 2, and A1 for pages 3 and 5. Each detailed Chen entity needs room for its attribute fans and relationship diamonds. The logical pages use custom content-sized sheets. Page 9 is taller because it holds 16 complete tables. Forcing these pages to A3 would reduce text too far. The PDF is vector based and searchable. Digital zoom and tiled printing retain detail. A single fitted A3 print of the larger pages is an overview, not a readable attribute reference.
 
@@ -62,7 +63,7 @@ Each logical page uses two or three columns of independent table panels. A panel
 
 ## Notation and completeness
 
-We checked 111 documented conceptual relationships. There are 108 diamonds and three specialization representations. R45 is one specialization with two subclass edges. All detailed relationship diamonds appear once. R97 REVERSES has two role edges to FinancialTransaction. All endpoint cardinalities match the current model, including 294 participation labels across the overview and detailed pages.
+We checked 111 documented conceptual relationships. There are 108 detailed diamonds and three specializations. R45 is one specialization with two subclass edges. All detailed relationship diamonds appear once. R97 REVERSES labels both roles of FinancialTransaction. All endpoint cardinalities match the current model, including 296 participation labels across the overview and detailed pages.
 
 Weak entities ServiceBay, ProcurementOrderLine and InvoiceLine have double rectangles. HAS_BAY, CONTAINS and ITEMISES have double diamonds. Their partial keys have dashed underlines. Derived attributes use dashed ovals. Customer phone uses a double oval with its component attributes. Composite attributes expand into component ovals. The `transition_key` oval groups the three natural-key components of StatusTransition. It is a diagram grouping, not an added stored column.
 
@@ -72,7 +73,7 @@ We inspected actual draw.io exports. `shape=link;width=4` renders as two clean p
 
 USES now includes `issued_by_user_id` among its relationship attributes. The previous renderer filtered it out because its dictionary kind includes FK. The logical ServiceJobPart AppUser reference remains present. This is a rendering correction, not a schema change.
 
-The overview annotation now places HANDS_OVER on Chen page 3, ADVISES on Chen page 5, and AppUser ownership links on Chen page 6. Logical pages 7 to 11 show the corresponding foreign keys.
+The overview includes PERFORMS. Page 3 shows HANDS_OVER, page 5 shows ADVISES, and page 6 shows the full audit subject. Logical pages 7 to 11 draw cardinalities from the SQL keys. They show the 15 parent-side minimums that differ from conceptual participation as optional.
 
 No local Chapter 3 or Chapter 4 course reference file was present in the repository. We followed the project's documented Elmasri and Navathe conventions.
 
@@ -82,7 +83,7 @@ No local Chapter 3 or Chapter 4 course reference file was present in the reposit
 
 `check_layout.py` reports zero overlapping shapes, edges through unrelated shapes, outside-page shapes or edge points, colour violations and label conflicts. It checks page identifiers, duplicate cell identifiers and the logical-page crossing limit. It counts each total-participation link as one semantic connector, so its two strokes do not inflate crossings.
 
-The checker still reports **59 advisory spacing warnings** on the Chen pages. These include close lines inside dense attribute fans, bounding boxes near diamond outlines, and gaps below the older 60/120 px guidance. Examples include Invoice attributes 50 px from SETTLES and a StatusTransition component 24 px from ACKNOWLEDGED_BY. These are not suppressed. The separate overlap, shape-intersection and label checks pass, and we inspected all actual PNGs. We do not claim that every original spacing recommendation is met.
+The checker reports **61 advisory spacing warnings** on the Chen pages. These include close lines inside dense attribute fans, bounding boxes near diamond outlines, and gaps below the 60/120 px layout guidance. The overlap, shape intersection and label checks pass.
 
 All five logical pages have zero crossings, so no logical crossing exception is needed. The Chen pages retain 36 crossings in total. The remaining pairs are listed below. We retained the existing connected subject-area layouts rather than multiplying Chen reference entities. We do not claim that these counts are a mathematical minimum, or that K2,3 forces crossings. The earlier statement about K2,3 was incorrect because K2,3 is planar.
 
@@ -92,7 +93,7 @@ The PDF is 879876 bytes and has exactly 11 valid pages. Validation opens it with
 
 `e7a9cf47812c2579c4efdd7f76608ca091397a7303854940629be65ba824823b`
 
-The approved consistency corrections are recorded in `phase2a_review.md`. R03 now represents AppUser (1,1) to Employee (0,N), N:1. AppUser.employee_id is not UNIQUE. The four missing nullable 1:1 declarations are now UNIQUE where not NULL, and all 19 remaining 1:1 relationships pass a uniqueness audit. Phase 3 must use filtered unique indexes for nullable uniqueness. Future mapping, DDL, account seeding and authentication assumptions must use the corrected conceptual model. Re-upload `conceptual_model.md` to ChatGPT project sources. Phase 2b has not started. We visually rechecked the corrected R03 account relationship in actual exports of pages 1, 2 and 7. Employee shows (0,N), AppUser shows (1,1), and the logical connector has a crow's foot at AppUser and exactly one Employee.
+The approved consistency corrections are recorded in `phase2a_review.md`. R03 is AppUser (1,1) to Employee (0,N) under OQ2. The final DDL has a nonnullable, nonunique `AppUser.employee_id` FK. The logical connector has a crow's foot at AppUser and exactly one Employee.
 
 ## Retained Chen crossings
 

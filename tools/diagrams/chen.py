@@ -384,7 +384,7 @@ class Chen:
 
     def rel(self, rid, cx=None, cy=None, a_side=None, b_side=None, a_tip=None, b_tip=None,
             attr_side=None, attr_gap=None, attr_offset=0, a_dist=LABEL_DIST, b_dist=LABEL_DIST, ends=None,
-            a_points=None, b_points=None):
+            a_points=None, b_points=None, roles=None):
         r = self.m.rel(rid)
         A, B = self.ents[r.a], self.ents[r.b]
         if cx is None:
@@ -392,10 +392,12 @@ class Chen:
         w = d.rel_width(r.name)
         dm = d.relationship("rel_" + rid, cx - w / 2, cy - d.REL_H / 2, r.name, identifying=r.identifying)
         self.page.add(dm)
-        for ent, side, tip, mm, dist, pts in ((A, a_side, a_tip, r.amm, a_dist, a_points),
-                                              (B, b_side, b_tip, r.bmm, b_dist, b_points)):
+        endpoints = ((A, a_side, a_tip, r.amm, a_dist, a_points),
+                     (B, b_side, b_tip, r.bmm, b_dist, b_points))
+        for (ent, side, tip, mm, dist, pts), role in zip(endpoints, roles or ("", "")):
             total = mm[1] != "0"
-            self.link(ent, dm, side, tip, label=mm, total=total, label_dist=dist, points=pts)
+            label = f"{role} {mm}" if role else mm
+            self.link(ent, dm, side, tip, label=label, total=total, label_dist=dist, points=pts)
         if attr_side:
             self.fan(dm, attr_side, rel_items(r), attr_gap, attr_offset)
         return dm
@@ -470,6 +472,13 @@ class Chen:
             from refine_routes import refine
             refine(self.page)
         self.place_labels()
+        index = self.page.index
+        if 2 <= index <= 6:
+            self.page.height += 130
+            self.note(40, self.page.height - 100, self.page.width - 480, 66,
+                      f"<b>Page {index} · Detailed Conceptual ERD</b><br>"
+                      f"Main conceptual overview and legend on page 1. Logical mapping on page {index + 5}. "
+                      "Entities repeated from another subject show key context only.")
         self.page.add(d.title_block(self.page, self.page.name, self.notation))
         return self.page
 
@@ -480,7 +489,10 @@ class Chen:
             if not edge.label or edge.label in CUPS:
                 continue
             candidates = []
-            for distance in (34, 50, 70, 90, 110):
+            distances = (34, 50, 70, 90, 110)
+            if " " in edge.label:
+                distances += (130, 160, 200, 260, 320)
+            for distance in distances:
                 if distance > edge.length() - 25:
                     continue
                 edge.label_dist = distance
@@ -488,7 +500,8 @@ class Chen:
                                (-20, -18), (20, -18), (-20, 18), (20, 18), (0, -30), (0, 30)):
                     edge.label_offset = (dx, dy)
                     x, y = edge.label_center()
-                    box = (x - 18, y - 9, x + 18, y + 9)
+                    half_width = 3.1 * len(edge.label) + 2
+                    box = (x - half_width, y - 9, x + half_width, y + 9)
                     score = 0
                     for shape in self.page.shapes:
                         if _gap(box, (shape.x, shape.y, shape.x + shape.w, shape.y + shape.h)) < 3:
