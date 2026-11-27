@@ -1,14 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" role="img" aria-labelledby="banner-title">
-<title id="banner-title">SCMS, Smart Car Showroom Management System</title>
-<rect width="1000" height="250" fill="#232522"/>
-<path d="M0 245h1000v5H0z M48 43h44v44H48z" fill="#a84417"/>
-<g fill="#f5f3ee" font-family="Helvetica, sans-serif">
-<text x="63" y="72" font-size="24" font-weight="bold">S</text>
-<text x="105" y="73" font-size="24" font-weight="bold">SCMS</text>
-<text x="48" y="157" font-size="48" font-weight="bold">Dealership operations</text>
-<text x="50" y="198" font-size="24">Smart Car Showroom Management System</text>
-</g>
-<g fill="none" stroke="#c7c9bf" stroke-width="2">
-<path d="M774 127h32l18-26h68l30 26h24v31h-21m-118 0h-33z M833 158h64"/>
-<circle cx="820" cy="158" r="13"/><circle cx="912" cy="158" r="13"/>
-</g></svg>
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="280" viewBox="0 0 1240 280" role="img" aria-labelledby="title">
+<title id="title">SCMS dealership operations</title>
+<defs><linearGradient id="studio" x2="1" y2="1"><stop stop-color="#151518"/><stop offset="1" stop-color="#28232a"/></linearGradient><linearGradient id="light"><stop stop-color="#c7081b"/><stop offset="1" stop-color="#ed6c73"/></linearGradient></defs>
+<rect width="1240" height="280" rx="16" fill="url(#studio)"/>
+<path d="M1010 0h230v280H888z" fill="#c7081b" opacity=".14"/><path d="M1085 0h155v280h-277z" fill="#c7081b" opacity=".16"/>
+<path d="M0 274h1240v6H0z" fill="#c7081b"/>
+<rect x="57" y="44" width="48" height="48" rx="8" fill="#c7081b"/><path d="M90 59H77a5 5 0 0 0 0 10h8a5 5 0 0 1 0 10H71" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#fff"><text x="122" y="77" font-size="24" font-weight="700" letter-spacing="2">SCMS</text><text x="57" y="160" font-size="51" font-weight="700">Dealership operations</text><text x="60" y="208" font-size="24" fill="#e5dfe3">Smart Car Showroom Management System</text></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M775 172l29-18 49-14 43-36c19-16 33-20 56-20h63c22 2 42 11 62 27l42 33 43 13 18 18-5 25h-30m-86 0H876m-80 0h-27v-17" stroke="#f3edf0" stroke-width="3"/><circle cx="836" cy="200" r="30" stroke="#f3edf0" stroke-width="3"/><circle cx="1100" cy="200" r="30" stroke="#f3edf0" stroke-width="3"/><path d="M868 139l44-35h103l67 35H868zm-77 39 37-13m307 2 30 9" stroke="url(#light)" stroke-width="3"/><path d="M754 233h430" stroke="#f3edf0" stroke-opacity=".35" stroke-width="2"/></g>
+</svg>

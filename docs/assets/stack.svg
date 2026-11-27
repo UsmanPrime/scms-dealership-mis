@@ -1,0 +1,6 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="600" height="38" viewBox="0 0 600 38" role="img" aria-labelledby="title">
+<title id="title">Technology stack</title>
+<g fill="#2d2d2d"><rect x="0" y="3" width="137" height="32" rx="4"/><rect x="145" y="3" width="71" height="32" rx="4"/><rect x="224" y="3" width="84" height="32" rx="4"/><rect x="316" y="3" width="114" height="32" rx="4"/><rect x="438" y="3" width="158" height="32" rx="4"/></g>
+<path d="M0 29h137v6H0z M145 29h71v6h-71z M224 29h84v6h-84z M316 29h114v6H316z M438 29h158v6H438z" fill="#c7081b"/>
+<g fill="#fff" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" font-weight="600" font-size="14"><text x="68" y="23">SQL Server 2022</text><text x="180" y="23">T-SQL</text><text x="266" y="23">Node.js</text><text x="373" y="23">ODBC Driver 18</text><text x="517" y="23">Vanilla JavaScript</text></g>
+</svg>

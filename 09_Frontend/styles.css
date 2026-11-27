@@ -445,3 +445,160 @@ dialog[open] { animation: drawer-open .25s var(--motion); }
     from { transform: translateY(12px); opacity: .38; }
     to { transform: none; opacity: 1; }
 }
+
+/* The dark tint holds text contrast while the showroom remains visible underneath. */
+.login-panel form {
+    color: #fff;
+    color-scheme: dark;
+    background: linear-gradient(140deg, #15141c9e, #17121bba);
+    border: 1px solid #ffffff52;
+    border-top: 4px solid #c7081b;
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    box-shadow: 0 22px 65px #0008, inset 0 1px 0 #ffffff22;
+}
+.login-panel label, .login-panel h2 { color: #fff; text-shadow: 0 1px 4px #0009; }
+.login-panel input, .login-panel .password-row button {
+    color: #fff;
+    background: #100e17aa;
+    border-color: #ffffff65;
+}
+.login-panel input::placeholder { color: #e5dce6; }
+.login-panel input:hover, .login-panel .password-row button:hover { background: #100e17da; border-color: #ffffffa1; }
+.login-panel input:focus { background: #100e17dc; border-color: #ff909a; box-shadow: 0 0 0 3px #c7081b75; }
+.login-panel :is(input, button):focus-visible { outline-color: #ffd2d7; }
+.login-panel .message:not(:empty) { padding: 7px 9px; background: #21111de8; color: #fff; border-radius: 4px; }
+.login-panel .message[data-tone=error] { color: #ffd7dc; border-left: 3px solid #ff778c; }
+@media (max-width: 820px) {
+    .login { grid-template-rows: minmax(310px,46svh) auto; }
+    .login-brand { grid-area: 1 / 1 / 3 / 2; min-height: 0; justify-content: start; }
+    .login-brand .login-copy { margin-top: clamp(42px, 10vh, 90px); }
+    .hero-stage .login-vehicle { object-position: 47% 59%; }
+    .login-panel { grid-area: 2 / 1; align-content: end; background: transparent; padding: 14px 17px max(18px,env(safe-area-inset-bottom)); }
+    .login-panel form { background: linear-gradient(140deg, #15141ca6, #17121bc2); }
+}
+
+@media screen {
+    .console, #operation {
+        color-scheme: dark;
+        --ink: #fbf7fa;
+        --muted: #d1c7d1;
+        --line: #ffffff2b;
+        --sheet: #211a26;
+        --console-glass: linear-gradient(145deg, #211924dc, #16121bd9);
+        --console-field: #100d16b8;
+        --console-focus: #ffc2cc;
+        color: var(--ink);
+    }
+    .console {
+        background-color: #15121a;
+        background-image: linear-gradient(105deg, #100d16f2, #17131bd9 60%, #17131bc4), url('/showroom.webp');
+        background-position: center, right top;
+        background-size: cover;
+        background-attachment: fixed;
+    }
+    .console > aside {
+        background: #141019df;
+        color: var(--ink);
+        border-color: var(--line);
+        box-shadow: 8px 0 32px #08060c40;
+        backdrop-filter: blur(12px);
+        z-index: 3;
+    }
+    .console > aside .brand, .console .account { border-color: var(--line); }
+    .console .brand small, .console .nav-group p, .console .account span { color: var(--muted); }
+    .console .nav-group button, .console .account button { color: var(--ink); }
+    .console .account button { border-color: var(--line); }
+    .console .nav-group button:hover, .console .nav-group button[aria-current] {
+        background: linear-gradient(90deg, #c7081b42, #c7081b14);
+        color: #fff1f4;
+    }
+    .console .workspace > header .breadcrumb {
+        color: #ffccd4;
+        background: #c7081b35;
+        border: 1px solid #ff7a8d4c;
+    }
+    .console :is(.panel, .summary, .insight, .record-card) {
+        background: var(--console-glass);
+        border-color: var(--line);
+        box-shadow: 0 14px 40px #08050b52, inset 0 1px 0 #ffffff12;
+    }
+    .console :is(.insight, .record-card) { backdrop-filter: blur(8px); }
+    .console .insight { border-top-color: #c7081b; }
+    .console .insight:nth-child(n+2) { border-top-color: #b096a3; }
+    .console .record-card { border-left-color: #c7081b; }
+    .console :is(.insight, .record-card):is(:hover, :focus-within) {
+        border-color: #ff839659;
+        box-shadow: 0 16px 36px #07050caa, inset 0 1px 0 #ffffff20;
+    }
+    .console :is(.page-metric, .mis-kpis div) {
+        background: #150f1caa;
+        border-color: var(--line);
+    }
+    .console .page-metric { border-left-color: #c7081b; }
+    .console :is(.filters, .paging, .mis-toolbar) { background: #14101988; }
+    .console :is(input, select, .quiet, .nav-toggle),
+    #operation :is(input, select, .quiet) {
+        color: var(--ink);
+        background: var(--console-field);
+        border-color: #ffffff4d;
+    }
+    .console :is(select, input)::placeholder, #operation input::placeholder { color: var(--muted); }
+    .console select option, #operation select option { background: #231c29; color: #fbf7fa; }
+    .console .action-picker select { border-color: #ed6e80; }
+    .console :is(input, select, .quiet):hover, #operation :is(input, select, .quiet):hover {
+        border-color: #ffffff80;
+    }
+    .console :is(input, select):focus, #operation :is(input, select):focus {
+        background: #140d1a;
+        border-color: #ff90a1;
+        box-shadow: 0 0 0 3px #c7081b59;
+    }
+    .console :focus-visible, #operation :focus-visible { outline-color: var(--console-focus); }
+    .console .table-scroll:focus-visible { outline-color: var(--console-focus); }
+    .console th {
+        color: #f8e9f1;
+        background: #2a202d;
+    }
+    .console tbody tr:nth-child(even) td { background: #ffffff06; }
+    .console tbody tr:hover td { background: #ffffff10; }
+    .console tbody tr.is-selected td, .console tbody tr.is-selected:hover td { background: #c7081b35; }
+    .console .item-link { color: #ffbcc7; }
+    .console .item-link:hover, .console .bar:hover { color: #fff; }
+    .console .bar { background: transparent; }
+    .console .bar:is(:hover, :focus-visible) { background: #fff1; }
+    .console .bar[data-tooltip]:is(:hover, :focus-visible)::after { border: 1px solid var(--line); }
+    .console meter::-webkit-meter-bar { background: #422e42; border-color: #ffffff24; }
+    .console meter::-webkit-meter-optimum-value { background: #ea4c65; }
+    .console .mis-bar[data-negative] meter::-webkit-meter-optimum-value { background: #ee9d70; }
+    .console meter::-moz-meter-bar { background: #ea4c65; }
+    .console .status { background: #4b4050; color: #f8edf6; }
+    .console .status[data-state=positive] { background: #173c32; color: #b8f2d8; }
+    .console .status[data-state=waiting] { background: #4b371e; color: #ffe098; }
+    .console .status[data-state=negative], .console .status.attention { background: #53282e; color: #ffc5cf; }
+    .console #notice:not([hidden]) { color: #c1f3da; background: #19352eea; border-color: #4ba784; }
+    .console .table-skeleton span {
+        background: linear-gradient(90deg, #231a2b, #37283c, #231a2b);
+        background-size: 200% 100%;
+    }
+    #operation {
+        background: linear-gradient(145deg, #261e2be8, #17121cf2);
+        border-left: 1px solid #ffffff44;
+        box-shadow: -18px 0 70px #08050ba0;
+        backdrop-filter: blur(12px);
+    }
+    #operation::backdrop { background: #0b070fc2; }
+    #operation .drawer .panel-head { border-bottom-color: #c7081b; }
+    #operation #operation-message[data-tone=error] { color: #ffd1d9; }
+    #operation #operation-message[data-tone=success] { color: #c1f3da; }
+}
+@media screen and (max-width: 820px) {
+    .console { background-attachment: scroll; background-size: cover, auto 760px; background-repeat: no-repeat; }
+    .console > aside nav {
+        color: var(--ink);
+        background: #1c1623f5;
+        border-color: var(--line);
+        border-top-color: #c7081b;
+        backdrop-filter: blur(12px);
+    }
+}

@@ -1,55 +1,147 @@
 # Smart Car Showroom Management System
 
-We built SCMS for the FAST-NUCES Database Systems course. A dealership needs to carry one inquiry through vehicle reservation, payment, delivery and aftersales service. SCMS links those operations in SQL Server so staff can share the same records across branches and managers can reconcile stock and receipts.
-
 ![SCMS dealership operations banner](docs/assets/banner.svg)
 
-![Sales dashboard from the SQL-backed console](09_Frontend/screenshots/push9-sales-dashboard.png)
+![Technology stack including SQL Server 2022, T-SQL, Node.js and vanilla JavaScript](docs/assets/stack.svg)
+
+We built SCMS for the FAST-NUCES Database Systems course. It follows a customer from inquiry and test drive through vehicle reservation, payment, delivery and workshop service. Staff work from the same SQL Server records, with permissions scoped to their roles and branches.
+
+## The console
+
+| Desktop sign-in | Mobile sign-in |
+| --- | --- |
+| [![Desktop sign-in with the glass panel](09_Frontend/screenshots/final-login-desktop.png)](09_Frontend/screenshots/final-login-desktop.png) | [![Mobile sign-in](09_Frontend/screenshots/final-login-mobile.png)](09_Frontend/screenshots/final-login-mobile.png) |
+
+| Role | Main workflows | Live screenshot |
+| --- | --- | --- |
+| Administrator | Assign consultants, review branch performance, decide approvals and inspect audit history | [Administrator](09_Frontend/screenshots/final-dashboard-desktop.png) |
+| Sales consultant | Score and track leads, schedule test drives, record trade-in valuations, make bookings and deliver settled vehicles | [Sales](09_Frontend/screenshots/final-sales-desktop.png) |
+| Inventory manager | Inspect stock and reorder alerts, transfer vehicles and parts, accept trade-ins and receive approved orders | [Inventory](09_Frontend/screenshots/final-inventory-dashboard.png) |
+| Workshop manager | Route jobs by bay capacity, handle urgent and overdue work, issue parts and reconcile consumption and returns | [Workshop](09_Frontend/screenshots/final-workshop-desktop.png) |
+| Finance officer | Record advances, settlements and expenses, inspect invoices and ledger entries, and review financial approvals | [Finance](09_Frontend/screenshots/final-finance-dashboard.png) |
+
+![Finance MIS with branch filters and drill-down](09_Frontend/screenshots/final-mis-desktop.png)
+
+The five MIS reports cover sales performance, inventory and ageing, lead response and delivery, financial management, and approvals. Users can filter reports, open detail views and export CSV. The coursework also covers consultant workload, warranty jobs, trade-in intake, branch budgets, financial audit trails, and discount, stock transfer, refund and procurement approvals. [Report guide](11_MIS_Reports/README.md) · [Requirements coverage](10_Design_Rationale/Final_Requirements.md) · [Mobile stock receipt](09_Frontend/screenshots/final-receipt-mobile.png)
+
+## Architecture and authorization
+
+~~~mermaid
+flowchart LR
+    Browser["Browser · HTML, CSS and JavaScript"]
+    Issuer["Node.js issuer · sessions and API"]
+    Runner["Node.js runner · restricted SQL execution"]
+    DB[("SQL Server 2022")]
+    Browser <-->|"Loopback HTTP and JSON"| Issuer
+    Issuer <-->|"Authenticated local TLS"| Runner
+    Issuer -->|"ODBC · identity and capability issuance"| DB
+    Runner -->|"ODBC · parameterized role entry point"| DB
+~~~
+
+The issuer and runner use separate restricted Windows identities. SQL validates the application role, branch and operation. Each capability is short lived, bound to the actor and exact payload, and redeemed once. Passwords use bcrypt, and designated sensitive fields use SQL Server encryption. [Security and deployment guide](09_Frontend/SECURITY-VERIFY.md)
+
+~~~mermaid
+sequenceDiagram
+    actor Staff
+    participant Issuer as Node issuer
+    participant Runner as Node runner
+    participant SQL as SQL Server
+    Staff->>Issuer: Submit sign-in form
+    Issuer->>SQL: Look up active account
+    SQL-->>Issuer: Identity and password hash
+    Issuer->>Issuer: Verify bcrypt and create session
+    Issuer-->>Staff: Set HTTP-only session cookie
+    Staff->>Issuer: Request report or business operation
+    Issuer->>SQL: Recheck account and issue payload-bound capability
+    SQL-->>Issuer: Single-use capability
+    Issuer->>Runner: Send capability and payload over local TLS
+    Runner->>SQL: Call fixed role entry point
+    SQL->>SQL: Redeem capability and run authorized SQL
+    SQL-->>Runner: Rows or business error
+    Runner-->>Issuer: Result
+    Issuer-->>Staff: JSON response
+~~~
 
 ## Dealership workflows
 
-| Role | Work in the console |
+~~~mermaid
+flowchart LR
+    A["Inquiry and lead score"] --> B["Consultant assignment"]
+    B --> C["Contact or test drive"]
+    C --> D["Negotiation"]
+    D --> E["Book and reserve vehicle"]
+    D --> L["Close as Lost with reason"]
+    E --> F["Record payment and invoice"]
+    F --> G["Deliver settled vehicle"]
+    G --> H["Vehicle eligible for aftersales service"]
+~~~
+
+~~~mermaid
+flowchart TD
+    subgraph Procurement
+        P["Draft parts or accessory order"] --> Q["Request approval"]
+        Q --> R["Approve and execute order"]
+        R --> S["Receive stock against ordered line"]
+        S --> T["Update stock and ledger"]
+    end
+    subgraph Workshop
+        U["Open service job"] --> V["Route to free bay or queue job"]
+        V --> W["Escalate urgent or overdue job"]
+        V --> X["Issue workshop parts"]
+        W --> X
+        X --> Y["Record consumed and returned parts"]
+        Y --> Z["Return unused units to branch stock"]
+    end
+~~~
+
+## Database design and evidence
+
+The core schema has **50 tables, 472 columns and 117 foreign keys**. We mapped the ERD to relational keys and analyzed functional dependencies through BCNF. The query catalog contains **35 queries**. Booking, assignment and payment use transactions. A filtered unique index protects active vehicle bookings, and set-based triggers apply stock movements and audit financial postings. [ERD](01_ERD/ERD.pdf) · [Relational schema](02_Schema/Relational_Schema.pdf) · [Normalization](03_Normalization/Normalization.pdf) · [Query catalog](04_SQL/Query_Catalog.md) · [Trigger report](06_Triggers/Triggers_Report.pdf)
+
+| Check | Observed result |
 | --- | --- |
-| Administrator | Assign leads, review approvals, maintain display details, inspect audits and open management reports. |
-| Sales consultant | Contact leads, schedule test drives, reserve a vehicle by chassis, request discounts and deliver settled bookings. |
-| Inventory manager | Inspect stock and reorder alerts, request transfers and procurement, and process approved transfers. |
-| Workshop manager | Inspect branch jobs and bays, open service work and issue parts. |
-| Finance officer | Review invoices, post advances and settlements, record expenses and review financial approvals. |
+| Browser and SQL workflow acceptance | Nine classroom accounts across five roles. SQL readback matched trade-in, inquiry, workshop and receiving changes. [Acceptance](10_Design_Rationale/Browser_Acceptance.md) |
+| Booking concurrency | Two runs with 50 clients targeting the same vehicle each left one active booking. [Transaction report](05_Transactions/Transactions_Report.pdf) |
+| Ledger indexing | A warm-cache one-day query dropped from 53 ms to 3 ms and from 10,107 to 13 logical reads. A 120-row insert logged 14% more bytes with the index. [Indexing report](08_Indexing/Indexing_Report.pdf) |
+| View comparison | Five ordinary views returned the same rows and plan hashes as the corresponding table queries in the recorded runs. [View report](07_Views/View_Latency_Report.pdf) |
 
-Five management reports cover sales by branch and model, inventory utilization and ageing, lead response and delivery times, finance, and approvals. Each report supports summary and detail views. Filters and CSV export use data returned by the backend. [Live report evidence](11_MIS_Reports/README.md)
+The benchmark figures describe one local SQL Server instance with generated data. The protected runtime was verified on one workstation. Workshop escalation is staff-triggered.
 
-## Database and application
+## Local setup
 
-The browser uses HTML, CSS and JavaScript. Node.js serves the application and JSON API and checks the staff session before requesting SQL work. A separate Node.js runner sends parameterized SQL requests using ODBC Driver 18 through the native mssql/msnodesqlv8 adapter. During booking the SQL procedure checks the actor and vehicle. A trigger reserves the vehicle in the same transaction. The browser refreshes from the committed database state. The verified academic runtime uses two restricted Windows identities and a local authenticated TLS channel.
+Use Windows, SQL Server 2022 Developer, ODBC Driver 18, SSMS or `sqlcmd`, and Node.js x64 with the locked dependencies. The web layer uses `mssql` and `msnodesqlv8`. The browser uses HTML, CSS and vanilla JavaScript.
 
-SQL Server 2022 Developer stores the business data. Our [ERD](01_ERD/ERD.pdf) shows the dealership entities and relationships. The [relational schema](02_Schema/Relational_Schema.pdf) maps those relationships to keys. The [typed table reference](02_Schema/Relational_Schema_Tables.pdf) and the [normalization report](03_Normalization/Normalization.pdf) explain the physical design and dependencies.
+1. Provision the local database master key and use the numbered installation order. [Database setup](docs/database_setup.md)
+2. On an approved development instance, run the schema scripts, load sample data, deploy procedures and triggers, then install views and indexes.
 
-- [SQL source](db) defines tables, constraints, seed data, 35 queries, functions and stored procedures. Booking, consultant assignment and payment commit their dependent updates together. A filtered unique index backs up the booking check for one active reservation per vehicle.
-- [Triggers](06_Triggers/Triggers_Report.pdf) propagate operational status and stock changes and audit selected financial events. [Role views](07_Views/View_Latency_Report.pdf) give roles access to the appropriate rows and columns.
-- The issuer authenticates staff with salted bcrypt password hashes. SQL capabilities bind the signed-in actor, role and exact operation to a short-lived, single-use token. The runner invokes a fixed SQL entry point. Database grants and scope checks limit what each role can do. Selected identity and lease fields use database encryption.
-- Our [design rationale](10_Design_Rationale/Design_Rationale.pdf) explains the choices and their costs.
+   ~~~powershell
+   .\db\run_all.cmd
+   .\db\load_data.cmd sample
+   .\db\deploy_procedures.cmd
+   sqlcmd -S 'localhost\SCMS2022' -E -C -I -b -i db/22_views.sql
+   sqlcmd -S 'localhost\SCMS2022' -E -C -I -b -i db/23_indexes.sql
+   ~~~
 
-## Procurement receiving
+3. Prepare a separate verification database and two restricted Windows identities. Install the locked dependencies with `npm ci` in `tools/bench`. Follow the console guide for bridge deployment and startup. Start the runner first, then the issuer, and open the issuer's printed loopback URL. [Console setup](09_Frontend/README.md#approved-clone-verification-order) · [Protected runtime](09_Frontend/PROTECTED-RUNTIME.md)
+4. For the classroom build, use the separately supplied classroom credentials and the disposable demonstration runtime. [Classroom walkthrough](09_Frontend/Classroom_Launch.md) · [Viva demo](12_Demo/Demo_Script.md)
 
-The isolated receiving revision adds partial parts and accessory receipts and VIN-by-VIN receipt for existing vehicle orders. SQL keeps the order, inventory, audit and final procurement posting in one transaction. We validated receiving on the disposable SQL Server and restricted browser build. See the [procurement evidence](05_Transactions/Procurement_Receiving_Evidence.md). The earlier measurements and protected console acceptance describe their original test runs.
+## Repository map
 
-## Saved measurements
+| Path | Purpose |
+| --- | --- |
+| [01_ERD](01_ERD), [02_Schema](02_Schema), [03_Normalization](03_Normalization) | Conceptual and relational design |
+| [04_SQL](04_SQL), [05_Transactions](05_Transactions), [06_Triggers](06_Triggers) | SQL, transaction and automation deliverables |
+| [07_Views](07_Views), [08_Indexing](08_Indexing) | Views, execution plans and performance evidence |
+| [09_Frontend](09_Frontend), [11_MIS_Reports](11_MIS_Reports), [12_Demo](12_Demo) | Console, management reports and walkthrough |
+| [db](db), [tools](tools), [docs](docs) | Canonical SQL, build utilities and implementation notes |
 
-- Two 50-client tests attempted to book the same synthetic vehicle. Each produced one active reservation and 49 expected rejections. [Transaction report](05_Transactions/Transactions_Report.pdf)
-- Five ordinary views returned the same rows and plan hashes as equivalent base-table queries in 11 warmed runs per form. The small timing differences varied by query. [View report](07_Views/View_Latency_Report.pdf)
-- The one-day ledger query fell from 53 to 3 ms in median server elapsed time and from 10,107 to 13 logical reads. A separate 120-row ledger insert test logged 14% more bytes. These are local warm-cache measurements for one dataset and filter. [Indexing report](08_Indexing/Indexing_Report.pdf)
-- The protected console verification covered nine demo accounts, five role homes and five reports reconciled against SQL and browser CSV output. [Acceptance record](12_Demo/PUSH10-Verification.md)
+## Academic credits
 
-## Run locally
+**FAST-NUCES Islamabad · Database Systems semester project**
 
-Use a dedicated Windows course instance with SQL Server 2022, SSMS or sqlcmd, and ODBC Driver 18. Set the intended server, provision the local database master-key secret and follow the numbered setup order. Load sample or bulk data before deploying the operational triggers. [Database setup](docs/database_setup.md)
+| Team member | Contributions |
+| --- | --- |
+| Usman Ibrahim · 24i-2038 | Conceptual model, ERD, triggers, auditing, frontend and MIS integration |
+| Alishba Inam · 24i-2036 | Relational mapping, normalization, DDL, DML, queries, transactions, views and indexing |
 
-For the web console, use the approved verification clone and restricted Windows accounts described in the [console guide](09_Frontend/README.md). The locked Node dependencies are in tools/bench. The protected launch also requires a reviewed Node x64 and Perl runtime and a separately provisioned TLS key. Obtain the role demo credentials from the team through the private academic handoff. The [live demo script](12_Demo/Demo_Script.md) follows the inquiry through service.
-
-The optional browser-only showcase is a separate local artifact. It uses JavaScript fixtures and simulates a smaller workflow. The screenshots and SQL measurements above come from the academic implementation.
-
-## Limits and credits
-
-The browser refreshes operational screens by polling. The database records outbox events for future delivery. Budget editing and historical stock snapshots are outside the browser interface. The saved protected acceptance predates the receipt operation. The protected Windows setup was verified on the team machine. A clean installation on a second machine and the Azure SQL port remain unverified.
-
-Usman Ibrahim (24i-2038) and Alishba Inam (24i-2036) built SCMS for FAST-NUCES. Usman led modelling, DDL and trigger work and reviewed the protected console integration. Alishba led data generation, queries, transactions, views and indexing. We both explain the full system. We used AI assistance during development and portfolio preparation under the course allowance.
+We shared final integration, testing and viva preparation. The two original showroom photographs were generated for SCMS with OpenAI ImageGen. [Design rationale](10_Design_Rationale/Design_Rationale.pdf)
