@@ -124,6 +124,10 @@ function issuerClient({ key, port }) {
     }
     return {
         identify,
+        auditAuth: (event, user) => query('issuer', 'EXEC dbo.usp_WebAuditAuth @event,@actor,@version;', request => request
+            .input('event', sql.VarChar(12), event)
+            .input('actor', sql.Int, user?.app_user_id ?? null)
+            .input('version', sql.VarChar(23), user?.credential_version ?? null)),
         webRead: (user, area, branch, offset, search, signal) => execute(user, 'read', { area, branch, offset, search }, signal),
         mutate: (user, key, values, signal) => execute(user, key, values, signal)
     };

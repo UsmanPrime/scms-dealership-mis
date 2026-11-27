@@ -36,6 +36,23 @@ function action(title, roles, proc, fields, output = [], fixed = {}) {
 }
 
 const actions = {
+    'tradein-valuation': action('Record trade-in valuation', [admin, sales], 'RecordTradeInValuation', [
+        inquiry, text('registration_no', 'Registration number (e.g. ABC-1234)', 15), text('chassis_no', 'Chassis number (11 to 17 characters)', 17),
+        id('model_year', 'Model year'), odometer, choice('condition_grade', 'Condition grade', ['A','B','C','D']),
+        money('offered_price', 'Offered price (PKR)'), money('internal_market_value', 'Internal valuation (PKR)'),
+        date('valid_until', 'Offer expiry')
+    ], [['valuation_id', 'id']]),
+    'tradein-accept': action('Accept trade-in into stock', [admin, inventory], 'AcceptTradeIn', [
+        id('valuation_id', 'Valuation ID'), text('engine_no', 'Engine number', 20), text('colour', 'Colour', 30),
+        text('registration_city', 'Registration city', 40), money('asking_price', 'Asking price (PKR)')
+    ], [['vehicle_id', 'id']]),
+    negotiate: action('Start negotiation', [admin, sales], 'UpdateInquiryStatus', [inquiry]),
+    'lose-lead': action('Mark inquiry lost', [admin, sales], 'UpdateInquiryStatus', [
+        inquiry, choice('lost_reason', 'Lost reason', ['PriceTooHigh','BoughtElsewhere','FinancingRejected','NoResponse','ChangedMind','StockUnavailable','Other'])
+    ]),
+    'reconcile-part': action('Record consumed and returned parts', [admin, workshop], 'ReconcileJobPart', [
+        job, item, field('consumed', 'Consumed quantity', 'whole', {value: 0}), field('returned', 'Returned quantity', 'whole', {value: 0})
+    ]),
     'edit-branch': action('Edit branch name', [admin], 'WebEditProfile', [
         id('profile_id', 'Branch ID'), text('name', 'Branch name', 100)
     ]),
@@ -67,7 +84,7 @@ const actions = {
         field('lease_bank', 'Lease bank', 'choice', { optional: true, values: ['Meezan', 'HBL', 'MCB', 'BankAlfalah', 'UBL'] })
     ], [['booking_id', 'id']]),
     delivery: action('Deliver vehicle', [admin, sales], 'WebDeliverBooking', [
-        booking, bit('documents_handed', 'Documents handed over'), odometer, text('registration_no', 'Registration number', 15, true)
+        booking, bit('documents_handed', 'Documents handed over'), odometer, text('registration_no', 'Registration number (e.g. ABC-1234)', 15, true)
     ], [['delivery_id', 'id'], ['customer_vehicle_id', 'id']]),
     discount: action('Request a discount', [admin, sales], 'RequestDiscount', [
         booking, money('discount_amount', 'Discount (PKR)'), text('reason', 'Reason', 500)
@@ -126,6 +143,8 @@ const actions = {
 };
 
 const areas = {
+    tradeins: { title: 'Trade-in valuations', roles: [admin, sales, inventory], group: 'Sales' },
+    'job-parts': { title: 'Job parts', roles: [admin, workshop], group: 'Service' },
     vehicles: { title: 'Available vehicles', roles: all, group: 'Inventory', live: true },
     stock: { title: 'Parts and accessories', roles: [admin, inventory, workshop], group: 'Inventory', live: true, chart: 'available_qty' },
     'stock-movements': { title: 'Stock movements', roles: [admin, inventory], group: 'Inventory' },
@@ -160,9 +179,9 @@ const areas = {
 const home = { [admin]: 'sales-report', [sales]: 'leads', [inventory]: 'stock', [workshop]: 'jobs', [finance]: 'ledger' };
 const actionGroups = {
     Administration: ['edit-branch','edit-employee'],
-    Sales: ['inquiry','assign','contact','schedule','start','complete','booking','delivery','discount','refund'],
+    Sales: ['inquiry','assign','contact','schedule','start','complete','booking','delivery','discount','refund','negotiate','lose-lead','tradein-valuation','tradein-accept'],
     Inventory: ['vehicle-transfer','dispatch','receive','parts-transfer','parts-draft','parts-request','parts-receive','vehicle-receive'],
-    Service: ['service-job','issue-part','escalate'],
+    Service: ['service-job','issue-part','reconcile-part','escalate'],
     Finance: ['payment','expense'],
     Approvals: ['approve','reject','execute']
 };

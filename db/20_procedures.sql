@@ -989,6 +989,7 @@ BEGIN
         WHERE customer_vehicle_id=@customer_vehicle_id;
         SELECT @city=city FROM dbo.Branch WHERE branch_id=@branch_id AND is_active=1;
         IF @customer IS NULL OR @city IS NULL THROW 50014,'Customer vehicle or branch is unavailable.',1;
+        EXEC dbo.usp_AuthorizeOrThrow 'servicejob.create',@actor OUTPUT,@branch_id=@branch_id;
         IF @job_type='Warranty' AND (@warranty IS NULL OR @warranty<CONVERT(date,DATEADD(hour,5,@started)))
             THROW 50015,'The customer vehicle is outside warranty.',1;
         IF @inquiry_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.Inquiry WITH (UPDLOCK,HOLDLOCK)
@@ -1132,8 +1133,13 @@ BEGIN
           AND (@role='Administrator' OR w.branch_id=@actor_branch)
           AND (@service_job_id IS NULL OR j.service_job_id=@service_job_id);
         DECLARE queued CURSOR LOCAL FAST_FORWARD FOR
-            SELECT c.job,b.city,c.workshop FROM @changes c JOIN dbo.Branch b ON b.branch_id=c.branch
-            WHERE c.level>=2 AND c.status='Queued' ORDER BY c.level DESC,c.job;
+            SELECT j.service_job_id,b.city,w.workshop_id
+            FROM dbo.ServiceJob j JOIN dbo.Workshop w ON w.workshop_id=j.workshop_id
+            JOIN dbo.Branch b ON b.branch_id=w.branch_id
+            WHERE j.escalation_level>=2 AND j.status='Queued'
+              AND (@role='Administrator' OR w.branch_id=@actor_branch)
+              AND (@service_job_id IS NULL OR j.service_job_id=@service_job_id)
+            ORDER BY j.escalation_level DESC,j.promised_at,j.service_job_id;
         OPEN queued;
         FETCH NEXT FROM queued INTO @job,@city,@old_workshop;
         WHILE @@FETCH_STATUS=0
@@ -1146,7 +1152,7 @@ BEGIN
                         WHERE bs.workshop_id=w.workshop_id AND bs.bay_status<>'OutOfService') capacity
             CROSS APPLY(SELECT COUNT(*) active_jobs FROM dbo.ServiceJob j
                         WHERE j.workshop_id=w.workshop_id AND j.status IN ('InProgress','WaitingParts')) workload
-            WHERE w.workshop_id<>@old_workshop AND b.city=@city AND b.is_active=1 AND w.is_active=1 AND s.bay_status='Free'
+            WHERE b.city=@city AND b.is_active=1 AND w.is_active=1 AND s.bay_status='Free'
               AND NOT EXISTS(SELECT 1 FROM dbo.ServiceJob j WHERE j.workshop_id=s.workshop_id AND j.bay_no=s.bay_no
                              AND j.status IN ('InProgress','WaitingParts'))
             ORDER BY 1.0*workload.active_jobs/NULLIF(capacity.usable,0),w.workshop_id,s.bay_no;
@@ -1416,6 +1422,240 @@ BEGIN
 END;
 GO
 
+CREATE OR ALTER PROCEDURE dbo.usp_ReconcileJobPart
+    @service_job_id int, @item_id int, @consumed int, @returned int
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @started datetime2(3)=SYSUTCDATETIME(),@actor int,@branch int,@state varchar(12),
+            @issued int,@used_before int,@returned_before int,@issued_at datetime2(3),
+            @warranty bit,@cost decimal(14,2),@posting bigint,@posting_count int,@error int;
+    BEGIN TRY
+        BEGIN TRAN;
+        EXEC dbo.usp_AuthorizeOrThrow 'servicejob.update',@actor OUTPUT;
+        SELECT @branch=w.branch_id,@state=j.status
+        FROM dbo.ServiceJob j WITH (UPDLOCK,HOLDLOCK) JOIN dbo.Workshop w ON w.workshop_id=j.workshop_id
+        WHERE j.service_job_id=@service_job_id;
+        IF @branch IS NULL THROW 50014,'Service job is unavailable.',1;
+        EXEC dbo.usp_AuthorizeOrThrow 'servicejob.update',@actor OUTPUT,@branch_id=@branch;
+        IF @state NOT IN ('InProgress','WaitingParts') THROW 50015,'Reconcile parts on an active job.',1;
+
+        SELECT @issued=qty_issued,@used_before=qty_consumed,@returned_before=qty_returned,
+               @issued_at=issued_at,@warranty=is_warranty_claim
+        FROM dbo.ServiceJobPart WITH (UPDLOCK,HOLDLOCK)
+        WHERE service_job_id=@service_job_id AND item_id=@item_id;
+        IF @issued IS NULL THROW 50014,'This part was not issued to the job.',1;
+        IF @consumed IS NULL OR @returned IS NULL OR @consumed<@used_before OR @returned<@returned_before
+           OR CONVERT(bigint,@consumed)+@returned<>@issued
+            THROW 50013,'Final consumed and returned quantities must account for every issued unit.',1;
+
+        IF @consumed<>@used_before OR @returned<>@returned_before
+        BEGIN
+            IF @returned>@returned_before
+            BEGIN
+                SELECT @cost=MAX(unit_cost)
+                FROM dbo.StockMovement
+                WHERE service_job_id=@service_job_id AND item_id=@item_id AND branch_id=@branch
+                  AND movement_type='Issue' AND moved_at=@issued_at;
+                IF @warranty=1 AND @cost IS NULL
+                    THROW 50015,'The warranty issue does not have a traceable cost.',1;
+                IF @warranty=1 AND @cost>0
+                BEGIN
+                    SELECT @posting=MAX(txn_id),@posting_count=COUNT(*)
+                    FROM dbo.FinancialTransaction
+                    WHERE service_job_id=@service_job_id AND branch_id=@branch AND category='Expense'
+                      AND sub_category='WorkshopCost' AND direction='Out' AND txn_at=@issued_at AND amount=@issued*@cost;
+                    IF @posting_count<>1 THROW 50015,'The warranty issue needs an identifiable ledger posting.',1;
+                    INSERT dbo.FinancialTransaction(branch_id,category,sub_category,direction,amount,service_job_id,
+                           reverses_txn_id,description,posted_by_user_id,txn_at)
+                    VALUES(@branch,'Expense','WorkshopCost','In',(@returned-@returned_before)*@cost,@service_job_id,
+                           @posting,N'Unused warranty parts returned.',@actor,@started);
+                END;
+                INSERT dbo.StockMovement(item_id,branch_id,movement_type,quantity,unit_cost,service_job_id,
+                                          performed_by_user_id,moved_at)
+                VALUES (@item_id,@branch,'Return',@returned-@returned_before,@cost,@service_job_id,@actor,@started);
+            END;
+            UPDATE dbo.ServiceJobPart SET qty_consumed=@consumed,qty_returned=@returned
+            WHERE service_job_id=@service_job_id AND item_id=@item_id;
+            INSERT dbo.AuditLog(table_name,operation,key_value,old_values,new_values,app_user_id)
+            VALUES ('ServiceJobPart','UPDATE',CONCAT(@service_job_id,':',@item_id),
+                    (SELECT @used_before AS qty_consumed,@returned_before AS qty_returned FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),
+                    (SELECT @consumed AS qty_consumed,@returned AS qty_returned FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),@actor);
+        END;
+        EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,NULL,NULL;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        SET @error=ERROR_NUMBER();
+        IF XACT_STATE()<>0 ROLLBACK;
+        EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,NULL,@error;
+        THROW;
+    END CATCH;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_RecordTradeInValuation
+    @inquiry_id bigint, @registration_no varchar(15), @chassis_no varchar(17),
+    @model_year smallint, @mileage_km int, @condition_grade char(1),
+    @offered_price decimal(14,2), @internal_market_value decimal(14,2), @valid_until date,
+    @valuation_id int OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @started datetime2(3)=SYSUTCDATETIME(),@actor int,@employee int,@role varchar(30),
+            @customer int,@branch int,@variant int,@error int;
+    SET @valuation_id=NULL;
+    BEGIN TRY
+        BEGIN TRAN;
+        EXEC dbo.usp_AuthorizeOrThrow 'tradein.create',@actor OUTPUT,@employee OUTPUT,@role=@role OUTPUT;
+        SELECT @customer=customer_id,@branch=preferred_branch_id,@variant=variant_id
+        FROM dbo.Inquiry WITH (UPDLOCK,HOLDLOCK)
+        WHERE inquiry_id=@inquiry_id AND inquiry_type='TradeIn' AND status IN ('Contacted','Negotiation');
+        IF @branch IS NULL THROW 50014,'A contacted trade-in inquiry is required.',1;
+        EXEC dbo.usp_AuthorizeOrThrow 'tradein.create',@actor OUTPUT,@branch_id=@branch;
+        IF @role='SalesConsultant' AND NOT EXISTS (
+            SELECT 1 FROM dbo.ConsultantAssignment
+            WHERE inquiry_id=@inquiry_id AND consultant_id=@employee AND ended_at IS NULL
+        )
+            THROW 50012,'Only the assigned consultant can record this valuation.',1;
+        IF @valid_until IS NULL OR @valid_until<CONVERT(date,DATEADD(hour,5,@started))
+            THROW 50013,'The valuation must be valid through today or later.',1;
+
+        INSERT dbo.TradeInValuation(customer_id,inquiry_id,evaluator_employee_id,variant_id,
+               registration_no,chassis_no,model_year,mileage_km,condition_grade,
+               offered_price,internal_market_value,valued_at,valid_until)
+        VALUES(@customer,@inquiry_id,@employee,@variant,@registration_no,@chassis_no,
+               @model_year,@mileage_km,@condition_grade,@offered_price,@internal_market_value,@started,@valid_until);
+        SET @valuation_id=SCOPE_IDENTITY();
+        INSERT dbo.AuditLog(table_name,operation,key_value,app_user_id)
+        VALUES('TradeInValuation','INSERT',CONVERT(varchar(100),@valuation_id),@actor);
+        EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,NULL,NULL;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        SET @error=ERROR_NUMBER();
+        IF XACT_STATE()<>0 ROLLBACK;
+        EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@started,@actor,NULL,@error;
+        THROW;
+    END CATCH;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_AcceptTradeIn
+    @valuation_id int, @engine_no varchar(20), @colour varchar(30),
+    @registration_city varchar(40), @asking_price decimal(14,2), @vehicle_id int OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @now datetime2(3)=SYSUTCDATETIME(),@actor int,@employee int,@branch int,@variant int,
+            @chassis varchar(17),@registration varchar(15),@mileage int,@year smallint,
+            @grade char(1),@state varchar(8),@until date,@offer decimal(14,2),@error int;
+    SET @vehicle_id=NULL;
+    BEGIN TRY
+        BEGIN TRAN;
+        EXEC dbo.usp_AuthorizeOrThrow 'procurement.create',@actor OUTPUT,@employee OUTPUT;
+        SELECT @branch=i.preferred_branch_id,@variant=v.variant_id,@chassis=v.chassis_no,
+               @registration=v.registration_no,@mileage=v.mileage_km,@year=v.model_year,
+               @grade=v.condition_grade,@state=v.status,@until=v.valid_until,@offer=v.offered_price
+        FROM dbo.TradeInValuation v WITH (UPDLOCK,HOLDLOCK)
+        JOIN dbo.Inquiry i ON i.inquiry_id=v.inquiry_id
+        JOIN dbo.Branch b ON b.branch_id=i.preferred_branch_id AND b.is_active=1
+        WHERE v.valuation_id=@valuation_id AND i.inquiry_type='TradeIn' AND i.status<>'Lost';
+        IF @branch IS NULL THROW 50014,'An eligible trade-in valuation is unavailable.',1;
+        EXEC dbo.usp_AuthorizeOrThrow 'procurement.create',@actor OUTPUT,@branch_id=@branch;
+        IF @state<>'Offered' OR @until<CONVERT(date,DATEADD(hour,5,@now))
+            THROW 50015,'Only an unexpired offer can be accepted.',1;
+        IF @asking_price IS NULL OR @asking_price<=0 OR NULLIF(TRIM(@engine_no),'') IS NULL
+           OR NULLIF(TRIM(@colour),'') IS NULL OR NULLIF(TRIM(@registration_city),'') IS NULL
+           OR NOT EXISTS (SELECT 1 FROM dbo.Variant WHERE variant_id=@variant AND is_active=1)
+            THROW 50013,'Vehicle details and a positive asking price are required.',1;
+
+        EXEC dbo.usp_CheckExpenseBudget @branch,'Procurement',@offer,@now;
+        INSERT dbo.Vehicle(chassis_no,engine_no,variant_id,colour,model_year,condition,
+               current_branch_id,purchase_cost,asking_price,received_at,status_changed_at)
+        VALUES(@chassis,@engine_no,@variant,@colour,@year,'TradeIn',@branch,@offer,@asking_price,
+               CONVERT(date,DATEADD(hour,5,@now)),@now);
+        SET @vehicle_id=SCOPE_IDENTITY();
+        INSERT dbo.UsedVehicleDetail(vehicle_id,registration_no,registration_city,mileage_km,
+               inspection_grade,inspected_on,inspected_by_employee_id)
+        VALUES(@vehicle_id,@registration,@registration_city,@mileage,@grade,
+               CONVERT(date,DATEADD(hour,5,@now)),@employee);
+        UPDATE dbo.TradeInValuation SET status='Accepted',resulting_vehicle_id=@vehicle_id
+        WHERE valuation_id=@valuation_id;
+        INSERT dbo.FinancialTransaction(branch_id,txn_at,category,sub_category,direction,amount,description,posted_by_user_id)
+        VALUES(@branch,@now,'Procurement','TradeInPurchase','Out',@offer,CONCAT(N'Trade-in valuation ',@valuation_id),@actor);
+        INSERT dbo.AuditLog(table_name,operation,key_value,old_values,new_values,app_user_id)
+        VALUES('TradeInValuation','UPDATE',CONVERT(varchar(100),@valuation_id),N'{"status":"Offered"}',
+               (SELECT 'Accepted' AS status,@vehicle_id AS vehicle_id FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),@actor);
+        EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@now,@actor,NULL,NULL;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        SET @error=ERROR_NUMBER();
+        IF XACT_STATE()<>0 ROLLBACK;
+        EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@now,@actor,NULL,@error;
+        THROW;
+    END CATCH;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_UpdateInquiryStatus
+    @inquiry_id bigint, @status varchar(14), @lost_reason varchar(20)=NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @now datetime2(3)=SYSUTCDATETIME(),@actor int,@employee int,@role varchar(30),
+            @branch int,@before varchar(14),@error int;
+    BEGIN TRY
+        BEGIN TRAN;
+        EXEC dbo.usp_AuthorizeOrThrow 'inquiry.update',@actor OUTPUT,@employee OUTPUT,@role=@role OUTPUT;
+        SELECT @branch=preferred_branch_id,@before=status FROM dbo.Inquiry WITH (UPDLOCK,HOLDLOCK)
+        WHERE inquiry_id=@inquiry_id AND inquiry_type<>'Service';
+        IF @branch IS NULL THROW 50014,'Sales inquiry is unavailable.',1;
+        EXEC dbo.usp_AuthorizeOrThrow 'inquiry.update',@actor OUTPUT,@branch_id=@branch;
+        IF @role='SalesConsultant' AND NOT EXISTS (
+            SELECT 1 FROM dbo.ConsultantAssignment WITH (UPDLOCK,HOLDLOCK)
+            WHERE inquiry_id=@inquiry_id AND consultant_id=@employee AND ended_at IS NULL
+        ) THROW 50012,'The inquiry is outside your work queue.',1;
+        IF @status IS NULL OR @status NOT IN ('Negotiation','Lost')
+           OR (@status='Lost' AND @lost_reason IS NULL) OR (@status='Negotiation' AND @lost_reason IS NOT NULL)
+             THROW 50013,'Supply a lost reason only when closing a lead as lost.',1;
+        IF NOT EXISTS (SELECT 1 FROM dbo.StatusTransition WHERE entity_name='Inquiry' AND from_status=@before AND to_status=@status)
+             THROW 50026,'Invalid Inquiry status transition.',1;
+        IF EXISTS (SELECT 1 FROM dbo.TestDrive WITH (UPDLOCK,HOLDLOCK)
+                   WHERE inquiry_id=@inquiry_id AND status='InProgress')
+             THROW 50015,'Complete the active test drive before changing the inquiry status.',1;
+        IF @status='Lost'
+        BEGIN
+            UPDATE dbo.TestDrive SET status='Cancelled' WHERE inquiry_id=@inquiry_id AND status='Scheduled';
+        END;
+        UPDATE dbo.Inquiry SET status=@status,lost_reason=@lost_reason,status_changed_at=@now WHERE inquiry_id=@inquiry_id;
+        IF @status='Lost'
+            UPDATE dbo.ConsultantAssignment SET ended_at=@now,outcome='Lost' WHERE inquiry_id=@inquiry_id AND ended_at IS NULL;
+        INSERT dbo.AuditLog(table_name,operation,key_value,old_values,new_values,app_user_id)
+        VALUES('Inquiry','UPDATE',CONVERT(varchar(100),@inquiry_id),
+               (SELECT @before AS status FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),
+               (SELECT @status AS status,@lost_reason AS lost_reason FOR JSON PATH,WITHOUT_ARRAY_WRAPPER),@actor);
+        EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@now,@actor,NULL,NULL;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        SET @error=ERROR_NUMBER();
+        IF XACT_STATE()<>0 ROLLBACK;
+        EXEC dbo.usp_WriteTransactionOutcome @@PROCID,@now,@actor,NULL,@error;
+        THROW;
+    END CATCH;
+END;
+GO
+
+GRANT EXECUTE ON dbo.usp_AcceptTradeIn TO db_role_admin,db_role_inventory;
+GRANT EXECUTE ON dbo.usp_UpdateInquiryStatus TO db_role_admin,db_role_consultant;
+GRANT EXECUTE ON dbo.usp_ReconcileJobPart TO db_role_admin,db_role_workshop;
+GRANT EXECUTE ON dbo.usp_RecordTradeInValuation TO db_role_admin,db_role_consultant;
 GRANT EXECUTE ON dbo.usp_ReceiveProcurement TO db_role_admin,db_role_inventory;
 GRANT EXECUTE ON dbo.usp_AuthorizeOrThrow TO db_role_admin,db_role_consultant,db_role_workshop,db_role_inventory,db_role_finance;
 GRANT EXECUTE ON dbo.usp_CreateInquiry TO db_role_admin,db_role_consultant,db_role_workshop;

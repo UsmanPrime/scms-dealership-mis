@@ -5,29 +5,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SCMS Dealership Console</title>
     <link rel="stylesheet" href="/styles.css">
+    <link rel="icon" href="/mark.svg" type="image/svg+xml">
     <script src="/app.js" defer></script>
+    <script src="/experience.js" defer></script>
     <script src="/mis.js" defer></script>
 </head>
 <body>
     <main id="login" class="login" hidden>
         <section class="login-brand">
             <div class="brand"><span class="mark">S</span> SCMS</div>
-            <h1>Dealership<br>operations</h1>
-            <p>Smart Car Showroom Management System</p>
+            <div class="login-copy"><h1>Dealership operations</h1><p>Smart Car Showroom Management System</p></div><div class="hero-stage" aria-hidden="true">
+                <img class="login-vehicle is-active" src="/showroom.webp" alt="" fetchpriority="high" width="1440" height="960">
+                <img class="login-vehicle" src="/showroom-red.webp" alt="" width="1440" height="960" decoding="async">
+                <span class="hero-light"></span>
+            </div>
+            <div class="hero-controls" aria-label="Showroom photographs">
+                <button type="button" data-slide="0" aria-label="Graphite coupe" aria-pressed="true"></button>
+                <button type="button" data-slide="1" aria-label="Red coupe" aria-pressed="false"></button>
+                <button type="button" id="hero-play" aria-label="Pause slideshow">Pause</button>
+            </div>
+
         </section>
         <section class="login-panel">
             <form id="login-form">
                 <h2>Staff sign in</h2>
                 <label>Username <input name="username" autocomplete="username" required maxlength="40"></label>
-                <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-                <button class="primary">Sign in</button>
+                <label for="login-password">Password</label>
+                <div class="password-row">
+                    <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+                    <button type="button" id="password-toggle" aria-controls="login-password" aria-pressed="false">Show</button>
+                </div>
+                <button type="submit" class="primary">Sign in <span aria-hidden="true">→</span></button>
                 <p id="login-message" role="status" class="message"></p>
             </form>
         </section>
     </main>
     <div id="console" class="console" hidden>
         <aside>
-            <div class="brand"><span class="mark">S</span><span>SCMS <small>Dealership console</small></span></div>
+            <div class="brand"><span class="mark">S</span><span>SCMS <small>Dealership console</small></span><button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="navigation">Menu</button></div>
             <nav id="navigation" aria-label="Operations"></nav>
             <div class="account">
                 <strong id="user"></strong>
@@ -47,6 +62,8 @@
             </header>
             <p id="notice" role="status" class="message" hidden></p>
             <div id="dashboard">
+                <section id="insights" class="insights" aria-label="Current page overview" hidden></section>
+                <section id="highlights" class="highlights" aria-label="Record highlights" hidden></section>
                 <section id="summary" class="summary" aria-label="Page summary" hidden></section>
                 <section class="panel">
                     <div class="panel-head">

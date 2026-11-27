@@ -85,6 +85,7 @@ BEGIN
             WHEN ''staff'' THEN ''user.read'' WHEN ''branch-register'' THEN ''branch.read''
             WHEN ''employees'' THEN ''employee.read''
             WHEN ''audit'' THEN ''audit.read'' WHEN ''invoice-lines'' THEN ''invoice.read''
+            WHEN ''tradeins'' THEN ''tradein.read'' WHEN ''job-parts'' THEN ''servicejob.read''
             WHEN ''procurement'' THEN ''procurement.read'' WHEN ''suppliers'' THEN ''supplier.read''
         END;
     IF @area IN (''mis-sales'',''mis-inventory'',''mis-leads'',''mis-finance'',''mis-approvals'')
@@ -282,6 +283,26 @@ BEGIN
         WHERE (@branch IS NULL OR branch_id=@branch)
           AND (@search IS NULL OR category=@search OR CONVERT(varchar(10),month_start,23) LIKE @search+''%'')
         ORDER BY month_start DESC,branch_code,category OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY;
+    ELSE IF @area=''tradeins''
+        SELECT v.valuation_id,v.inquiry_id,b.branch_code,v.registration_no,v.model_year,v.status,
+               v.offered_price AS offered_pkr,v.valid_until,v.resulting_vehicle_id
+        FROM dbo.TradeInValuation v JOIN dbo.Inquiry i ON i.inquiry_id=v.inquiry_id
+        JOIN dbo.Branch b ON b.branch_id=i.preferred_branch_id
+        WHERE (@role=''Administrator'' OR @role=''InventoryManager'' AND i.preferred_branch_id=@home
+               OR @role=''SalesConsultant'' AND v.evaluator_employee_id=@employee)
+          AND (@branch IS NULL OR @branch=i.preferred_branch_id)
+          AND (@search IS NULL OR @search=v.status OR v.valuation_id=TRY_CONVERT(int,@search))
+        ORDER BY v.valuation_id DESC OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY;
+    ELSE IF @area=''job-parts''
+        SELECT p.service_job_id,p.item_id,i.sku,b.branch_code,p.qty_issued,p.qty_consumed,p.qty_returned,
+               p.qty_issued-p.qty_consumed-p.qty_returned AS outstanding_quantity
+        FROM dbo.ServiceJobPart p JOIN dbo.InventoryItem i ON i.item_id=p.item_id
+        JOIN dbo.ServiceJob j ON j.service_job_id=p.service_job_id JOIN dbo.Workshop w ON w.workshop_id=j.workshop_id
+        JOIN dbo.Branch b ON b.branch_id=w.branch_id
+        WHERE (@role=''Administrator'' OR @role=''WorkshopManager'' AND w.branch_id=@home)
+          AND (@branch IS NULL OR @branch=w.branch_id)
+          AND (@search IS NULL OR p.service_job_id=TRY_CONVERT(int,@search) OR i.sku=@search)
+        ORDER BY p.service_job_id DESC,p.item_id OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY;
     ELSE IF @area=''procurement''
         SELECT o.procurement_order_id,o.po_no,o.order_type,b.branch_code,o.supplier_id,o.status,
                l.line_no,l.item_id,i.sku,l.variant_id,l.quantity AS ordered_quantity,
@@ -1150,6 +1171,42 @@ BEGIN
         EXEC dbo.usp_ExecuteApproval
              @approval_request_id=@approval_request_id_execute;
     END
+    ELSE IF @operation=''tradein-valuation'' AND @role IN (''Administrator'',''SalesConsultant'')
+    BEGIN
+        DECLARE @vi bigint,@reg varchar(15),@vin varchar(17),@gap_model_year smallint,@km int,@gap_grade char(1),
+                @gap_offer decimal(14,2),@gap_market decimal(14,2),@gap_expiry date,@gap_valuation int;
+        SELECT @vi=j.inquiry_id,@reg=j.registration_no,@vin=j.chassis_no,@gap_model_year=j.model_year,
+               @km=j.odometer_km,@gap_grade=j.condition_grade,@gap_offer=j.offered_price,@gap_market=j.internal_market_value,
+               @gap_expiry=CONVERT(date,j.valid_until)
+        FROM OPENJSON(@arguments) WITH (inquiry_id bigint,registration_no varchar(15),chassis_no varchar(17),
+             model_year smallint,odometer_km int,condition_grade char(1),offered_price decimal(14,2),
+             internal_market_value decimal(14,2),valid_until datetime2(3)) j;
+        EXEC dbo.usp_RecordTradeInValuation @vi,@reg,@vin,@gap_model_year,@km,@gap_grade,@gap_offer,@gap_market,@gap_expiry,@gap_valuation OUTPUT;
+        SELECT @gap_valuation AS valuation_id;
+    END
+    ELSE IF @operation=''tradein-accept'' AND @role IN (''Administrator'',''InventoryManager'')
+    BEGIN
+        DECLARE @va int,@gap_engine varchar(20),@gap_colour varchar(30),@gap_city varchar(40),@gap_price decimal(14,2),@car int;
+        SELECT @va=j.valuation_id,@gap_engine=j.engine_no,@gap_colour=j.colour,@gap_city=j.registration_city,@gap_price=j.asking_price
+        FROM OPENJSON(@arguments) WITH (valuation_id int,engine_no varchar(20),colour varchar(30),
+             registration_city varchar(40),asking_price decimal(14,2)) j;
+        EXEC dbo.usp_AcceptTradeIn @va,@gap_engine,@gap_colour,@gap_city,@gap_price,@car OUTPUT;
+        SELECT @car AS vehicle_id;
+    END
+    ELSE IF @operation IN (''negotiate'',''lose-lead'') AND @role IN (''Administrator'',''SalesConsultant'')
+    BEGIN
+        DECLARE @gap_lead bigint,@gap_reason varchar(20),@gap_next varchar(14)=CASE @operation WHEN ''negotiate'' THEN ''Negotiation'' ELSE ''Lost'' END;
+        SELECT @gap_lead=j.inquiry_id,@gap_reason=j.lost_reason
+        FROM OPENJSON(@arguments) WITH(inquiry_id bigint,lost_reason varchar(20)) j;
+        EXEC dbo.usp_UpdateInquiryStatus @gap_lead,@gap_next,@gap_reason;
+    END
+    ELSE IF @operation=''reconcile-part'' AND @role IN (''Administrator'',''WorkshopManager'')
+    BEGIN
+        DECLARE @rjob int,@ritem int,@gap_used int,@gap_returned int;
+        SELECT @rjob=j.service_job_id,@ritem=j.item_id,@gap_used=j.consumed,@gap_returned=j.returned
+        FROM OPENJSON(@arguments) WITH(service_job_id int,item_id int,consumed int,returned int) j;
+        EXEC dbo.usp_ReconcileJobPart @rjob,@ritem,@gap_used,@gap_returned;
+    END
     ELSE THROW 50012,''The role cannot execute this operation.'',1;
 END;';
 
@@ -1186,6 +1243,9 @@ BEGIN
     BEGIN TRY
         EXEC sys.sp_set_session_context N''scms_approval_comment'',NULL;
         EXEC sys.sp_set_session_context N''app_user_id'',@actor;
+        IF @operation<>''read''
+            INSERT dbo.AuditLog(table_name,operation,key_value,app_user_id)
+            VALUES (''WebAction'',''UPDATE'',@operation,@actor);
         EXEC dbo.usp_WebDispatch @role,@operation,@arguments;
         EXEC sys.sp_set_session_context N''app_user_id'',NULL;
         EXEC sys.sp_set_session_context N''scms_approval_comment'',NULL;
@@ -1278,6 +1338,22 @@ BEGIN
     EXEC dbo.usp_WebUseCapability ''FinanceOfficer'',@token,@payload;
 END;';
 
+    EXEC sys.sp_executesql N'CREATE OR ALTER PROCEDURE dbo.usp_WebAuditAuth
+    @event varchar(12), @user_id int=NULL, @version varchar(23)=NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF @event=''LOGIN_FAILED'' AND @user_id IS NULL AND @version IS NULL
+        INSERT dbo.AuditLog(table_name,operation) VALUES (''WebSession'',''LOGIN_FAILED'');
+    ELSE IF @event IN (''LOGIN'',''LOGOUT'') AND EXISTS (
+        SELECT 1 FROM dbo.AppUser WHERE app_user_id=@user_id AND is_active=1
+          AND password_changed_at=TRY_CONVERT(datetime2(3),@version,121)
+    )
+        INSERT dbo.AuditLog(table_name,operation,app_user_id) VALUES (''WebSession'',@event,@user_id);
+    ELSE
+        THROW 50012,''This authentication event is outside the issuer scope.'',1;
+END;';
+    GRANT EXECUTE ON dbo.usp_WebAuditAuth TO scms_web_issuer_test;
     GRANT EXECUTE ON dbo.usp_WebIdentity TO scms_web_issuer_test;
     GRANT EXECUTE ON dbo.usp_WebIssueCapability TO scms_web_issuer_test;
     GRANT EXECUTE ON dbo.usp_WebRunAdmin TO scms_web_runner_test;

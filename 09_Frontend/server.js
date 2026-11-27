@@ -127,7 +127,11 @@ function createApp(db, { origin, perl, secure, sessionMs = sessionLifetime }) {
         ['/', ['index.html', 'text/html']],
         ['/app.js', ['app.js', 'text/javascript']],
         ['/mis.js', ['mis.js', 'text/javascript']],
-        ['/styles.css', ['styles.css', 'text/css']]
+        ['/styles.css', ['styles.css', 'text/css']],
+        ['/showroom.webp', ['showroom.webp', 'image/webp']],
+        ['/showroom-red.webp', ['showroom-red.webp', 'image/webp']],
+        ['/experience.js', ['experience.js', 'text/javascript']],
+        ['/mark.svg', ['mark.svg', 'image/svg+xml']]
     ].map(([url, [filename, type]]) => [url, [readFileSync(join(__dirname, filename)), type]]));
 
     function setCookie(res, value, seconds) {
@@ -167,7 +171,11 @@ function createApp(db, { origin, perl, secure, sessionMs = sessionLifetime }) {
             const hash = user?.password_hash;
             const usableHash = typeof hash === 'string' && /^\$2[aby]\$12\$[./A-Za-z0-9]{53}$/.test(hash);
             const valid = await verifyPassword(perl, password, usableHash ? hash : dummyHash);
-            if (!user || !usableHash || !valid) throw new HttpError(401, 'The username or password is incorrect.');
+            if (!user || !usableHash || !valid) {
+                await db.auditAuth('LOGIN_FAILED');
+                throw new HttpError(401, 'The username or password is incorrect.');
+            }
+            await db.auditAuth('LOGIN', user);
         } finally {
             pendingLogins--;
         }
@@ -200,8 +208,13 @@ function createApp(db, { origin, perl, secure, sessionMs = sessionLifetime }) {
             if (url.pathname === '/api/login' && req.method === 'POST') return await login(req, res);
             const sessionId = token(req);
             if (url.pathname === '/api/logout' && req.method === 'POST') {
+                const ending = sessions.get(sessionId);
                 sessions.delete(sessionId);
                 setCookie(res, '', 0);
+                if (ending && ending.until > Date.now()) {
+                    const user = await db.identify(null, ending.id);
+                    if (user?.credential_version === ending.credential) await db.auditAuth('LOGOUT', user);
+                }
                 return send(res, 200, { signedOut: true });
             }
             const session = sessions.get(sessionId);

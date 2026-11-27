@@ -114,6 +114,7 @@ function openArea(key, search = '') {
     }
     fillActions();
     setupMis(area);
+    document.dispatchEvent(new CustomEvent('scms:area', {detail: key}));
     return loadData();
 }
 
@@ -172,11 +173,19 @@ function renderSummary() {
         const meter = node('meter');
         meter.max = maximum;
         meter.value = bucket.amount;
+        const tip = key + ': ' + number.format(bucket.amount);
+        meter.setAttribute('aria-label', tip);
+        bar.dataset.tooltip = tip;
+        bar.title = tip;
         bar.append(node('span', key), meter, node('span', number.format(bucket.amount), 'number'));
         bar.addEventListener('click', () => area.chart ? filterBy(bucket.branch, state.search) : filterBy(state.branch, key));
         bars.append(bar);
     }
-    section.replaceChildren(node('h2', (area.chart ? label(area.chart) + ' by branch' : 'Records by status') + ' · current page'), bars);
+    const overview = node('div', null, 'summary-overview');
+    const metric = node('div', null, 'page-metric');
+    metric.append(node('strong', number.format(rows.length)), node('span', 'Records on this page'));
+    overview.append(metric, bars);
+    section.replaceChildren(node('h2', area.chart ? label(area.chart) + ' by branch' : 'Records by status'), overview);
     section.hidden = false;
 }
 
@@ -222,6 +231,7 @@ function renderTable() {
         const body = table.createTBody();
         for (const row of sorted) {
             const tr = body.insertRow();
+            tr.classList.toggle('is-selected', state.selected === row);
             for (const key of columns) {
                 const cell = tr.insertCell();
                 const value = display(key, row[key]);
@@ -242,6 +252,7 @@ function renderTable() {
                 } else if (key === 'status' || key === 'priority') {
                     const badge = node('span', value, 'status');
                     badge.dataset.state = statusTone[value] || '';
+                    if (value === 'Urgent' || value === 'Overdue') badge.classList.add('attention');
                     cell.append(badge);
                 } else if (key === columns[0] && key.endsWith('_id') && (key !== 'branch_id' || area.key === 'branch-register')) {
                     const item = node('button', value, 'item-link number');
@@ -251,6 +262,8 @@ function renderTable() {
                         if (area.key === 'approvals') return openArea('approval-history', String(row[key]));
                         if (area.key === 'invoices') return openArea('invoice-lines', String(row[key]));
                         state.selected = row;
+                        table.querySelector('.is-selected')?.classList.remove('is-selected');
+                        tr.classList.add('is-selected');
                         message('notice', `Selected ${label(key).toLowerCase()} ${value}. Matching fields will be filled in the next operation.`, 'success');
                     });
                     cell.append(item);
@@ -292,7 +305,10 @@ async function loadData(background = false) {
     if (!background) {
         $('results').setAttribute('aria-busy', 'true');
         $('freshness').textContent = 'Loading data…';
-        $('results').replaceChildren(node('p', 'Loading records…', 'empty'));
+        const frame = node('div', null, 'table-skeleton');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.append(...Array.from({length: 4}, () => node('span')));
+        $('results').replaceChildren(node('p', 'Loading records…', 'sr-only'), frame);
         if (misReports[area.key]) {
             $('summary').hidden = true;
             $('mis-csv').disabled = true;
@@ -316,6 +332,7 @@ async function loadData(background = false) {
             state.rows = rows;
             renderSummary();
             renderTable();
+            document.dispatchEvent(new CustomEvent('scms:records', {detail: {area, rows, background}}));
         }
         $('freshness').textContent = (area.live ? 'Refreshes every 8 s · ' : 'Updated ') +
             new Date().toLocaleTimeString('en-PK', { timeZone: 'Asia/Karachi' });
@@ -427,6 +444,8 @@ $('operation-form').addEventListener('submit', async event => {
             : `${action.title} saved${ids.length ? ' · ' + ids.join(' · ') : ''}.`;
         if (state.active === action) $('operation').close();
         message('notice', success, 'success');
+        $('notice').classList.remove('toast-in');
+        requestAnimationFrame(() => $('notice').classList.add('toast-in'));
         await loadData();
     } catch (error) {
         if (state.active === action) message('operation-message', error.message, 'error');
@@ -435,15 +454,25 @@ $('operation-form').addEventListener('submit', async event => {
     }
 });
 
+const loginPassword = $('login-password');
+const passwordToggle = $('password-toggle');
+function showLoginPassword(visible) {
+    loginPassword.type = visible ? 'text' : 'password';
+    passwordToggle.setAttribute('aria-pressed', String(visible));
+    passwordToggle.textContent = visible ? 'Hide' : 'Show';
+}
+passwordToggle.addEventListener('click', () => showLoginPassword(loginPassword.type === 'password'));
+
 $('login-form').addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.currentTarget;
-    const button = form.querySelector('button');
+    const button = form.querySelector('button[type=submit]');
     button.disabled = true;
     message('login-message', 'Signing in…');
     try {
         await api('/api/login', { body: Object.fromEntries(new FormData(form)) });
         form.reset();
+        showLoginPassword(false);
         await showConsole();
     } catch (error) {
         message('login-message', error.message, 'error');
@@ -473,4 +502,19 @@ setInterval(() => {
 }, 8000);
 document.addEventListener('DOMContentLoaded', () => {
     showConsole().catch(error => showLogin(error.message === 'Sign in to continue.' ? '' : error.message));
+});
+
+
+const navToggle = $('nav-toggle');
+const sidebar = navToggle.closest('aside');
+function setNavigation(open) {
+    sidebar.classList.toggle('nav-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+}
+navToggle.addEventListener('click', () => setNavigation(!sidebar.classList.contains('nav-open')));
+$('navigation').addEventListener('click', event => {
+    if (event.target.closest('button') && getComputedStyle(navToggle).display !== 'none') {
+        setNavigation(false);
+        navToggle.focus();
+    }
 });
