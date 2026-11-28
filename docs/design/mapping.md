@@ -304,4 +304,4 @@ R97 REVERSES maps FinancialTransaction.reverses_txn_id to FinancialTransaction.t
 | ServiceJobPart | 5: USES | service_job_id, item_id | service_job_id to ServiceJob.service_job_id; item_id to Part.item_id; issued_by_user_id to AppUser.app_user_id | PK only |
 ## Atomic permission mapping and constraint layers
 
-Permission is keyed by permission_id. GRANTS maps to RolePermission(role_id, permission_id, granted_at). [Permission seeds](../../db/03_lookup_data.sql) · [Authorization scopes](authorization_scopes.md) · [Enforcement map](phase3_enforcement.json)
+Permission is keyed by permission_id. GRANTS maps to RolePermission(role_id, permission_id, granted_at). [Permission seeds](../../db/03_lookup_data.sql) · [Authorization scopes](authorization_scopes.md) · [Enforcement map](Constraint_Enforcement_Map.json)

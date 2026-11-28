@@ -1,6 +1,6 @@
 # Database setup
 
-We use SSMS 22 as the query editor and SQL Server 2022 Developer as the engine. These have separate version numbers. The intended instance is `localhost\SCMS2022`. Our separate `SQLEXPRESS` lab instance is left untouched.
+This guide covers the standalone SQL exercises on a dedicated SQL Server 2022 Developer instance, with SSMS as the editor. For an end-to-end console installation, use the [fresh classroom guide](../09_Frontend/Classroom_Launch.md). The historical examples use `localhost\SCMS2022`; substitute the authorized exercise instance.
 
 We keep installation media, engine files and data under `D:\tools`. SQL Server shared components and installer logs also use Microsoft's system locations.
 
@@ -38,7 +38,7 @@ The masking helpers reveal only the last CNIC digit or the last four digits of a
 
 The five SQL database roles are separate from the five rows in Role. All five have catalogue reads and harmless masking/hash/scoring helper execution. All five deny direct business-table writes and reads, with catalogue read exceptions. This includes the application Administrator. No test user has a login or db_owner membership. A consultant also has an explicit column DENY on Vehicle.purchase_cost. Views and procedures receive individual grants. We do not grant blanket table access to stand in for those objects.
 
-The [enforcement map](design/phase3_enforcement.json) ties the dictionary conditions to the installed checks and layered rules. Transactions, constraints and triggers enforce the remaining cross-row and security behavior.
+The [enforcement map](design/Constraint_Enforcement_Map.json) ties the dictionary conditions to the installed checks and layered rules. Transactions, constraints and triggers enforce the remaining cross-row and security behavior.
 
 The backend must authenticate the caller, set SESSION_CONTEXT('app_user_id') on the same connection, and apply the exact manifest scope predicates. Procedures and views apply the own, branch and masked scopes. Guard triggers enforce the moves listed in StatusTransition.
 
@@ -62,7 +62,7 @@ From PowerShell in the repository root, deploy the schema if needed and then cho
 sqlcmd -S 'localhost\SCMS2022' -E -C -I -b -d ScmsDB -i db/tests/02_data_validation.sql
 ```
 
-In SSMS 22, run `db/10_sample_data.sql` for the demo only. For the 1 percent rehearsal, run `db/tests/phase4_small.sql`, then `db/11_bulk_data.sql`, then `db/tests/02_data_validation.sql` on the same connection. In a new connection, run `04_SQL/dml.sql` for the sample and full load. Use an ordinary Query Editor window with SQLCMD mode off. To reuse the rehearsal connection for a full load, first execute `EXEC sys.sp_set_session_context @key=N'scms_bulk_percent', @value=NULL;`.
+In SSMS 22, run `db/10_sample_data.sql` for the demo only. For the 1 percent rehearsal, run `db/tests/Small_Dataset_Config.sql`, then `db/11_bulk_data.sql`, then `db/tests/02_data_validation.sql` on the same connection. In a new connection, run `04_SQL/dml.sql` for the sample and full load. Use an ordinary Query Editor window with SQLCMD mode off. To reuse the rehearsal connection for a full load, first execute `EXEC sys.sp_set_session_context @key=N'scms_bulk_percent', @value=NULL;`.
 
 We rebuild the submission DML by concatenating the two numbered data scripts in order with their section comments. See the [generation report](../04_SQL/Data_Generation_Report.md) for the verification steps and the [demo login list](Classroom_Accounts.md) for application credentials.
 
@@ -74,7 +74,7 @@ From PowerShell at the repository root, we rebuild the submission copy from the 
 
 ```powershell
 Copy-Item -LiteralPath db/12_queries.sql -Destination 04_SQL/queries.sql
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/sql/Run-Phase5.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/sql/Run_Query_Benchmark.ps1
 ```
 
 To run the submission as one script from the command line, use the installed sqlcmd.
@@ -85,7 +85,7 @@ sqlcmd -S 'localhost\SCMS2022' -E -C -b -I -d master -i 04_SQL/queries.sql
 
 ## Trigger and procedure deployment
 
-We install the schema and permission seed and load the data before deploying the triggers and procedures. We run `db\deploy_procedures.cmd` or open `06_Triggers/triggers.sql` in a fresh SSMS Query Editor connection. Both run one deployment transaction for the triggers and procedures and preserve the invoice sequence. We regenerate the bundle with `python -B tools/database/build_phase7.py` after changes to the numbered SQL sources.
+We install the schema and permission seed and load the data before deploying the triggers and procedures. We run `db\deploy_procedures.cmd` or open `06_Triggers/triggers.sql` in a fresh SSMS Query Editor connection. Both run one deployment transaction for the triggers and procedures and preserve the invoice sequence. We regenerate the bundle with `python -B tools/database/build_trigger_bundle.py` after changes to the numbered SQL sources.
 
 The seed scripts load historical statuses and already include their ledger, movements and history. The loader command checks for the triggers before starting. In SSMS, run historical scripts such as `04_SQL/dml.sql` and `05_Transactions/transactions.sql` only on the earlier schema and procedure baseline. To check data already loaded in ScmsDB, run `db/tests/02_data_validation.sql`.
 
@@ -106,14 +106,6 @@ python tools/bench/view_latency.py
 
 We edit `db/22_views.sql` first and copy it to `07_Views/views.sql` after each change. The benchmark uses the existing sqlcmd and Python standard library. Run it through a database operator connection able to read the comparison tables and capture actual plans. The workshop board requires the trusted same-connection app identity above. The [view report](../07_Views/View_Latency_Report.pdf) contains the measured results.
 
-## Web verification
+## Classroom console database
 
-We deploy the web bridge to the `ScmsDB_WebVerify` clone. The runner targets this database explicitly and submits `db/24_web.sql` as one guarded batch. Connect to `localhost\SCMS2022` using Windows authentication. For SSMS, choose `ScmsDB_WebVerify` in the database list and execute the entire file. The first statement raises 50012 if the selected database differs. The live database keeps its earlier objects.
-
-Use the [protected runtime guide](../09_Frontend/PROTECTED-RUNTIME.md), [console setup](../09_Frontend/README.md) and [acceptance record](../10_Design_Rationale/Browser_Acceptance.md).
-
-For the demonstration, look up the clone booking by its recorded `booking_no`. Join `Invoice` to `Payment` by `invoice_id` and `Payment` to `FinancialTransaction` by `payment_id`. The approval decision is in `ApprovalAction` and `AuditLog`. We inspect `StockMovement` by `transfer_ref`, then check both `BranchStock` balances and related `EventOutbox` events. Use the clone maintenance account for these inspection queries. Show the sanitized fields and amounts.
-
-## Final reporting deployment
-
-Install the guarded web bridge and MIS definitions in the reviewed order. The decision-support procedures compile in the bridge. This addition needs no new tables or grants. Use the approved disposable classroom environment for synthetic sign-ins and writable demonstrations. [Classroom accounts](Classroom_Accounts.md) · [Console setup](../09_Frontend/README.md#clone-verification-order)
+The [classroom installation guide](../09_Frontend/Classroom_Launch.md) provisions a fresh `ScmsDB_Classroom` from the numbered sources, including the guarded bridge and MIS procedures, with two restricted Windows identities. This section's `ScmsDB` examples are standalone academic SQL exercises. The earlier `ScmsDB_WebVerify` and `ScmsDB_ReceiptTest` names identify historical verification environments.

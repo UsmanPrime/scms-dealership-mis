@@ -19,7 +19,7 @@ if errorlevel 1 (
 if /i "%~1"=="sample" (
     sqlcmd %OPTIONS% -i 10_sample_data.sql
 ) else if /i "%~1"=="small" (
-    sqlcmd %OPTIONS% -i tests\phase4_small.sql,10_sample_data.sql,11_bulk_data.sql,tests\02_data_validation.sql
+    sqlcmd %OPTIONS% -i tests\Small_Dataset_Config.sql,10_sample_data.sql,11_bulk_data.sql,tests\02_data_validation.sql
 ) else if /i "%~1"=="full" (
     sqlcmd %OPTIONS% -i 10_sample_data.sql,11_bulk_data.sql,tests\02_data_validation.sql
 )

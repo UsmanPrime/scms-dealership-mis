@@ -1,6 +1,6 @@
 -- Keep deployment in one batch so a failed guard stops clients that continue after errors.
-IF DB_NAME() <> N'ScmsDB_WebVerify'
-    THROW 50012,'Select ScmsDB_WebVerify before deploying the web bridge.',1;
+IF DB_NAME() NOT IN (N'ScmsDB_Classroom',N'ScmsDB_WebVerify')
+    THROW 50012,'Select the classroom database or approved verification clone before deploying the web bridge.',1;
 IF @@TRANCOUNT <> 0 OR (@@OPTIONS & 2) <> 0
     THROW 50012,'Deploy the web bridge in autocommit mode.',1;
 IF DATABASE_PRINCIPAL_ID(N'scms_web_runner_test') IS NULL

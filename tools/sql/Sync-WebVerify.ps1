@@ -1,3 +1,4 @@
+# Historical verification clone maintenance. Use Install-Classroom.ps1 for a new classroom database.
 param([switch]$Bridge)
 
 $ErrorActionPreference = 'Stop'

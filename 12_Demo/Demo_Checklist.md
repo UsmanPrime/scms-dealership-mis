@@ -2,7 +2,7 @@
 
 ## Before opening the console
 
-- [ ] Confirm the approved disposable demo database is online. Confirm the runner and issuer started from the approved protected copy and that both startup messages identify the clone.
+- [ ] Confirm `ScmsDB_Classroom` is online. Confirm the runner and issuer started from the protected copy and that both startup messages identify the same classroom database.
 - [ ] Open the console on loopback. Sign in privately. Confirm the expected role and branch.
 - [ ] Choose a seeded customer, available vehicle, eligible consultant and branch with workshop staff. Keep a second independently assigned inquiry for the duplicate attempt.
 - [ ] Reserve references and record returned IDs. Do not reuse a reference for a different action.
@@ -10,7 +10,7 @@
 
 ## Reconcile a completed trace
 
-Connect a reviewer-authorized SQL session directly to the clone. Set the booking reference to the trace chosen for review. The documented trace is `BK-2026-80efb699` with invoice `INV-ISB-01-2026-000016` and job `JC-80efb699`.
+Connect a reviewer-authorized SQL session to the classroom database and use the booking reference from this demonstration. The example shows the saved verification trace `BK-2026-80efb699` with invoice `INV-ISB-01-2026-000016` and job `JC-80efb699`.
 
 ```sql
 DECLARE @booking_no varchar(20) = 'BK-2026-80efb699';

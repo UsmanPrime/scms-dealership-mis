@@ -22,11 +22,11 @@ We ran these reports in the SQL Server 2022 verification clone on 24 November 20
 
 We compared additive summary fields against the branch partitions and independent base-table queries. Sales invoice totals, counts by vehicle status, inquiry volume, signed ledger amounts, outstanding balances and approval counts reconciled. We ran branch, date, make and model, and consultant filter cases and all drill-down types on the clone. Our `ISB-01` November 2026 date sample returned 155 bookings and 154 deliveries between 1 and 24 November inclusive.
 
-Connect a reviewer-authorized SQL session to `ScmsDB_WebVerify` and run [Verify_Clone.sql](Verify_Clone.sql). It reads source tables and catalogs and checks that a scoped consultant receives error 50012 when requesting company sales. The independently executed report reads use `dbo.usp_WebRead` through the SQL audit connection with the active report actor in `SESSION_CONTEXT('app_user_id')`. The app uses the short-lived capability path for that actor.
+For the historical `ScmsDB_WebVerify` environment, the reviewer used [Verify_Clone.sql](Verify_Clone.sql). It reads source tables and catalogs and checks that a scoped consultant receives error 50012 when requesting company sales. The independently executed report reads use `dbo.usp_WebRead` through the SQL audit connection with the active report actor in `SESSION_CONTEXT('app_user_id')`. The app uses the short-lived capability path for that actor.
 
 ## Live acceptance
 
-We signed in as Administrator at `http://127.0.0.1:3080/`. The protected issuer and runner sent each read to `ScmsDB_WebVerify`. We compared the entire live response and the browser-generated CSV for each report with a direct query of `dbo.usp_WebRead` and its MIS source in [db/25_mis.sql](../db/25_mis.sql). All five live captures and PDF figures use the all-branch, all-date snapshot taken before the tagged workflow smoke.
+For these saved MIS figures, we signed in as Administrator at `http://127.0.0.1:3080/`. The protected issuer and runner sent each read to `ScmsDB_WebVerify`. We compared the entire live response and the browser-generated CSV for each report with a direct query of `dbo.usp_WebRead` and its MIS source in [db/25_mis.sql](../db/25_mis.sql). All five live captures and PDF figures use the all-branch, all-date snapshot taken before the tagged workflow smoke.
 
 | Report | Protected GET route | All-branch CSV rows | ISB-01 summary rows | Live screenshot |
 | --- | --- | ---: | ---: | --- |

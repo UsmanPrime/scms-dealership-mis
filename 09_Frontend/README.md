@@ -1,33 +1,10 @@
 # SCMS dealership console
 
-We serve the browser and JSON API from the Windows issuer process. A separate Windows runner calls SQL Server. Both programs use `localhost\SCMS2022 / ScmsDB_WebVerify` and check their own Windows login and SQL user.
+The Windows issuer serves the loopback browser and JSON API. A separate Windows runner executes SQL under restricted permissions. Both processes check the configured database and their mapped security identities.
 
-## Clone verification order
+## Classroom setup
 
-1. Review and approve the source and candidate inventory. Prepare the [protected runtime](PROTECTED-RUNTIME.md) and check effective file access using both real Windows accounts. Use the existing accounts and clone.
-2. Run the [SQL identity checks](SECURITY-VERIFY.md#verify-the-real-identities-before-installing-the-corrected-bridge) from both account sessions. Confirm the server and clone identity and the absence of elevated or live database access before continuing.
-3. With SQL administrator approval, run the following from the reviewed maintenance copy. The bridge sends one guarded batch on a connection pinned to `ScmsDB_WebVerify`. If SSMS is used, select `ScmsDB_WebVerify` and execute the whole `db/24_web.sql` file in one request. The batch checks the selected database before any persistent statement and rolls back on deployment errors. Any live release needs a separate reviewed migration and approval. The existing clone already has the Phase 6 to 9 objects.
-
-```powershell
-powershell -NoProfile -File .\tools\sql\Sync-WebVerify.ps1 -Bridge
-```
-
-4. From the real runner session, use the approved SQLCMD path and reviewed `verify-runner.sql`. Then run `verify-cancellation.js` with the protected Node command. Check the expected SQL denials and restricted reconnections after cancellation and timeout.
-
-```powershell
-& $sqlcmd -S 'lpc:localhost\SCMS2022' -d ScmsDB_WebVerify -E -C -I -b -i $reviewedRunnerSql
-if ($LASTEXITCODE -ne 0) { throw 'Runner SQL verification failed.' }
-& $node --no-global-search-paths .\09_Frontend\verify-cancellation.js
-if ($LASTEXITCODE -ne 0) { throw 'Cancellation verification failed.' }
-```
-
-5. Start the protected runner. Use the real issuer identity in a separate protected shell to run `verify-bridge.js` with Node and the same shared key. It checks actual capability issuance and rejection, including unauthorized Admin and Finance entry, expiry, payload substitution, forgery, replay, concurrent redemption, a business failure after consumption and workshop branch scope. The bridge probe writes capability rows on the clone. Start the issuer after this check succeeds.
-6. Open `http://127.0.0.1:3080`. From the reviewed maintenance copy as the clone maintenance user, run `verify.ps1` with `SCMS_BROWSER_TEST=0`. It tests all nine demo accounts, role restrictions, the financed purchase and service workflow, transfer and approval flows, and stock and ledger consistency. It writes tagged fixtures. Its short-lived `verify.*` application logins are separate from the nine `demo.*` logins. The verifier disables them after use and keeps the rows for audit references. Review active `verify.*` logins before resuming an interrupted run.
-7. For approved browser evidence, run the browser portion with the existing Playwright and Edge tools from the reviewed maintenance location. Use `SCMS_BROWSER_TEST=1` and a screenshot output directory under `D:\SCMS_Local` when running the combined regression. It performs additional clone writes. Check the output against SQL afterwards.
-
-Use Node x64, ODBC Driver 18 and the locked benchmark dependencies. Perl uses the reviewed sibling `perl\usr\bin` copy. The two application ports default to `3080` and `3082` and bind only to `127.0.0.1`. Verification uses those defaults. Both processes use the same fresh `SCMS_WORKER_KEY`, provisioned as described in the protected runtime guide.
-
-The issuer verifies bcrypt passwords and checks the active account and credential version on protected requests. SQL issues a 30-second capability bound to that actor, role, credential version and exact operation payload. The runner redeems it through a fixed role module. The module commits single-use consumption before invoking the business procedure and clears actor context on normal exit and caught errors. The adapter closes the operation pool after each request. A disconnect can occur after the business transaction commits. The local issuer and runner authenticate their channel with a shared TLS key. This boundary depends on the integrity of both Windows process environments and the issuer-only authority.
+For a fresh workstation, follow [Classroom installation and launch](Classroom_Launch.md) and the [protected runtime instructions](PROTECTED-RUNTIME.md). The newly seeded database is `ScmsDB_Classroom` and the normal console port is 3380. The [recorded verification](SECURITY-VERIFY.md) and historical probe scripts describe the earlier clone. The acceptance evidence identifies the configuration used for each capture.
 
 ## Demo accounts and workflows
 
@@ -61,15 +38,8 @@ In **Inventory**, open **Procurement orders** and filter by the branch or the Or
 
 Deploy the numbered core procedures with the reviewed trigger bundle before deploying the web bridge in an approved environment. The bridge uses its existing restricted entry points. See the [procurement walkthrough](../12_Demo/Procurement_Receiving.md) and [transaction notes](../05_Transactions/Procurement_Receiving.md). We validated receipt behavior with the separate restricted issuer and runner on a disposable SQL Server 2022 database. See the [receipt evidence](../05_Transactions/Procurement_Receiving_Evidence.md).
 
-## Report deployment and verification
+## Reports and decision support
 
-The [MIS reports](../11_MIS_Reports/README.md) use the existing read capability. Apply the guarded web bridge and then the MIS definitions with tools/sql/Deploy-Mis.ps1. Include mis.js in the protected runtime. [Release acceptance](../10_Design_Rationale/Browser_Acceptance.md)
+The fresh installation deploys the guarded bridge and MIS definitions. The bridge installs both DSS procedures. [MIS reports](../11_MIS_Reports/README.md) · [DSS design and evidence](../11_MIS_Reports/Decision_Support.md) · [Architecture](../docs/Architecture_and_Workflows.md)
 
-
-To edit a branch display name or an employee's first and last names, select the row in the appropriate register. Choose the matching edit in **New operation**, confirm the record ID, and save. The register reloads the saved name. **Audit history** records the changed record ID and signed-in Administrator. Staff accounts remain an inspection screen. Account credentials, roles, employee assignments, branch identifiers and historical relationships remain protected.
-
-The demo starts with the [protected launch procedure](PROTECTED-RUNTIME.md#3-start-after-access-review). The separate expiry verification listener uses port 3081 for a short session test. The normal console uses the two-hour session configuration on port 3080.
-
-## Final report and decision support paths
-
-The five MIS reports use the existing report deployment. The two read-only DSS procedures compile in the guarded bridge in db/24_web.sql. The final browser evidence uses the separate receipt-test environment. The optional browser verifier uses an installed Playwright Core module, which can be selected through SCMS_PLAYWRIGHT. [Classroom setup](Classroom_Launch.md) · [Architecture](../docs/Architecture_and_Workflows.md) · [DSS report](../11_MIS_Reports/Decision_Support.md)
+To edit a branch display name or an employee's first and last names, select the row in the relevant register. Choose the matching edit in **New operation**, confirm the record ID, and save. **Audit history** records the changed ID and signed-in Administrator. Staff accounts remain an inspection screen.

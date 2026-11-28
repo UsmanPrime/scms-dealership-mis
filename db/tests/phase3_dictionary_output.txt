@@ -1,6 +1,0 @@
-PASS: all 50 tables, 472 columns, data types, lengths, precision, scale, nullability and identities match the dictionary.
-PASS: all 50 primary keys and 117 trusted enabled foreign keys match, including composite keys and NO ACTION referential actions.
-PASS: all 102 permission definitions and 234 exact role grants match the manifest.
-PASS: all 202 trusted CHECK definitions and 101 DEFAULT definitions match generated SQL; 24 filtered unique indexes exist.
-PASS: SQL Server major version 16, snapshot isolation ON and read committed snapshot OFF.
-Server: localhost\SCMS2022

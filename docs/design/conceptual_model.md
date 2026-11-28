@@ -1727,7 +1727,7 @@ Why: views give the abstraction the rubric asks for, and DENY makes sure a role 
 
 **BR43 Row level sanity checks.** Amounts and quantities follow their field-specific signs and bounds. InvoiceLine.unit_price is negative for Discount and TradeInCredit, and StockMovement.quantity may be negative for Adjustment. Refund Payment.amount remains positive. Dates follow their order with explicit NULL guards, transfer branches differ, exclusive invoice/procurement sources are enforced, and conditional values use the stated when, only when or exactly when semantics.
 Enforced: NOT NULL and same-row CHECK constraints only for row-local facts. UNIQUE, filtered unique indexes and FKs enforce keys and references separately. Cross-row sums, status transitions, approval authority, source meaning, specialization membership and encrypted-input correctness need the procedures/triggers in BR01 to BR42, not cross-table CHECK expressions.
-The [enforcement map](phase3_enforcement.json) gives the implemented database checks. Guarded procedures and triggers enforce the rules that require another row or table.
+The [enforcement map](Constraint_Enforcement_Map.json) gives the implemented database checks. Guarded procedures and triggers enforce the rules that require another row or table.
 
 ## 7. Roles and permissions
 

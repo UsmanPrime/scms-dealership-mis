@@ -57,7 +57,7 @@ ServiceBay uses (workshop_id,bay_no), InvoiceLine uses (invoice_id,line_no), and
 
 Other filtered indexes cover optional natural keys and 1:1 FKs, primary customer phones, open consultant assignments, active service bays, active booking approvals and open LowStock/LowVehicleStock alerts. The complete actual names, ordered key columns and predicates are in section D of [the SSMS verification output](../db/tests/SSMS_Verification_output.txt). These are integrity indexes. Performance indexes are covered separately in 08_Indexing.
 
-The 224 audited conditions do not imply 224 CHECK objects. Some conditions share one same-row CHECK; others need keys, procedures or triggers. [phase3_enforcement.json](../docs/design/phase3_enforcement.json) maps every condition to concrete CHECK names and records remaining mixed-layer work. No same-row condition is left without a mapped predicate.
+The 224 audited conditions do not imply 224 CHECK objects. Some conditions share one same-row CHECK; others need keys, procedures or triggers. [Constraint_Enforcement_Map.json](../docs/design/Constraint_Enforcement_Map.json) maps every condition to concrete CHECK names and records remaining mixed-layer work. No same-row condition is left without a mapped predicate.
 
 ## Execution evidence
 
@@ -65,14 +65,14 @@ The deployment used the ordinary SQL runner and sqlcmd. The submitted SQL runs w
 
 | Execution | Exit code | Evidence |
 |---|---:|---|
-| Engine diagnostic and major-version assertion | 0 | [Engine](../db/tests/phase3_engine_output.txt) |
-| First complete deployment | 0 | [First run](../db/tests/phase3_run1_output.txt) |
-| Second complete deployment | 0 | [Second run](../db/tests/phase3_run2_output.txt) |
+| Engine diagnostic and major-version assertion | 0 | [Engine](Schema_Installation_Evidence.txt) |
+| First complete deployment | 0 | [First run](Schema_Installation_Evidence.txt) |
+| Second complete deployment | 0 | [Second run](Schema_Installation_Evidence.txt) |
 | Constraint suite | 0 | [24 of 24 passed](../db/tests/01_constraints_output.txt) |
 | Catalog, seed and baseline security checks | 0 | [Catalog](../db/tests/02_catalog_security_output.txt) |
 | Encryption, masking, hashing and scoring | 0 | [Helpers](../db/tests/03_helpers_output.txt) |
 | Explicit impersonated role operations | 0 | [Roles](../db/tests/04_roles_output.txt) |
-| Full dictionary and manifest comparison | 0 | [Dictionary](../db/tests/phase3_dictionary_output.txt) |
+| Full dictionary and manifest comparison | 0 | [Dictionary](Schema_Installation_Evidence.txt) |
 | SSMS-compatible verification script through sqlcmd | 0 | [Lab script output](../db/tests/SSMS_Verification_output.txt) |
 
 Both deployments succeeded on SQL Server 2022. The second preserved the database and keys and did not duplicate the lookup, permission or grant rows. Test fixtures were rolled back.

@@ -1,5 +1,5 @@
-IF DB_NAME() <> N'ScmsDB_WebVerify'
-    THROW 50012,'Select ScmsDB_WebVerify before deploying the MIS procedure.',1;
+IF DB_NAME() NOT IN (N'ScmsDB_Classroom',N'ScmsDB_WebVerify')
+    THROW 50012,'Select the classroom database or approved verification clone before deploying MIS.',1;
 
 EXEC sys.sp_executesql N'CREATE OR ALTER PROCEDURE dbo.usp_MisReport
     @area varchar(20), @branch int, @offset int, @filters nvarchar(60)

@@ -1,6 +1,6 @@
 # Architecture and workflows
 
-The SQL-backed console uses the same guarded read path for MIS and DSS. Write operations use separately authorized paths. [ERD](../01_ERD/ERD.pdf) · [Design rationale](../10_Design_Rationale/Design_Rationale.pdf) · [Application setup](../09_Frontend/README.md#clone-verification-order)
+The SQL-backed console uses the same guarded read path for MIS and DSS. Write operations use separately authorized paths. [ERD](../01_ERD/ERD.pdf) · [Design rationale](../10_Design_Rationale/Design_Rationale.pdf) · [Application setup](../09_Frontend/Classroom_Launch.md)
 
 ## Runtime and request path
 

@@ -1,3 +1,4 @@
+# Historical receipt-test maintenance. The classroom sample seed already sets the nine sign-ins.
 param([switch]$Apply)
 $ErrorActionPreference='Stop'
 if(-not $Apply){throw 'Pass -Apply to set the synthetic accounts in ScmsDB_ReceiptTest.'}

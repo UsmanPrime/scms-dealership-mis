@@ -1,3 +1,17 @@
+Historical schema installation evidence
+
+The following are saved outputs from the original schema deployment. The operator sign-in name is redacted.
+
+SQL Server version and instance diagnostic
+==========================================
+server_name edition product_version major_version instance_name login_name current_database
+----------- ------- --------------- ------------- ------------- ---------- ----------------
+Usman-Pc\SCMS2022 Developer Edition (64-bit) 16.0.1000.6 16 SCMS2022 [operator identity redacted] master
+
+(1 rows affected)
+
+Initial deployment
+==================
 Running 00_create_database.sql
 Changed database context to 'master'.
 ScmsDB created.
@@ -906,3 +920,35 @@ Running 05_db_roles.sql
 Changed database context to 'ScmsDB'.
 
 Done. 6 script(s) ran without errors.
+
+Repeat deployment
+=================
+Running 00_create_database.sql
+Changed database context to 'master'.
+ScmsDB already exists. Existing records are preserved.
+name                                                                                                                             snapshot_isolation_state_desc                                is_read_committed_snapshot_on
+-------------------------------------------------------------------------------------------------------------------------------- ------------------------------------------------------------ -----------------------------
+ScmsDB                                                                                                                           ON                                                                                       0
+
+(1 rows affected)
+Running 01_security_setup.sql
+Changed database context to 'ScmsDB'.
+Running 02_tables.sql
+Changed database context to 'ScmsDB'.
+Running 03_lookup_data.sql
+Changed database context to 'ScmsDB'.
+Running 04_functions.sql
+Changed database context to 'ScmsDB'.
+Running 05_db_roles.sql
+Changed database context to 'ScmsDB'.
+
+Done. 6 script(s) ran without errors.
+
+Dictionary and constraint comparison
+====================================
+PASS: all 50 tables, 472 columns, data types, lengths, precision, scale, nullability and identities match the dictionary.
+PASS: all 50 primary keys and 117 trusted enabled foreign keys match, including composite keys and NO ACTION referential actions.
+PASS: all 102 permission definitions and 234 exact role grants match the manifest.
+PASS: all 202 trusted CHECK definitions and 101 DEFAULT definitions match generated SQL; 24 filtered unique indexes exist.
+PASS: SQL Server major version 16, snapshot isolation ON and read committed snapshot OFF.
+Server: localhost\SCMS2022

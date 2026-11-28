@@ -1,6 +1,6 @@
 # SCMS live demonstration
 
-We use the protected verification clone. The [walkthrough](Demo_Script.md) covers the recorded workflow and the final MIS review. The [checklist](Demo_Checklist.md) contains the go/no-go checks and evidence lookups.
+Use the protected classroom installation for the live demo. The [walkthrough](Demo_Script.md) covers the recorded workflow and the final MIS review. The [checklist](Demo_Checklist.md) contains startup checks and evidence lookups.
 
 The [acceptance record](../10_Design_Rationale/Browser_Acceptance.md) and the [MIS evidence](../11_MIS_Reports/README.md) contain the verified workflow and reporting results.
 

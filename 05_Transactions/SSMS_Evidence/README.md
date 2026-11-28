@@ -14,3 +14,5 @@ The isolation and blocking tests ran on independent SQL Server connections. Thei
 | One booking survives | The final Reserved result with one active booking. Run `T5_Index.sql` before cleanup to capture 2601 from the filtered index. |
 
 Follow [the session guide](../sessions/README.md) for timing, setup and cleanup. The two-query-editor replay is separate from the 50-client Node benchmark.
+
+The transaction report cites the original data integrity output under its historical filename. The saved transcript is now [Data_Integrity_Regression_Evidence.txt](../Data_Integrity_Regression_Evidence.txt).

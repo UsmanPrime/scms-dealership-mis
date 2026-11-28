@@ -26,6 +26,15 @@ We treated the additional requirements and enhancements as mandatory. We checked
 
 The handouts require budget tracking, stock ageing, lead priority and approval history. They do not call for a budget editor, historical stock snapshots, or an approval-priority field. They ask for vehicle and parts request and transfer forms and records of manufacturer and parts procurement. They do not specifically name a vehicle procurement draft form.
 
+## Final rubric interpretation
+
+| Handout scope | What the release establishes |
+| --- | --- |
+| User actions, data changes and approval decisions | Mutation and authentication audit coverage is implemented. Dashboard reads and requests rejected before authentication lack full action auditing. The broad user-action traceability requirement is partially met. |
+| High-frequency concurrent operations | The 50-client same-chassis race demonstrates booking conflict prevention. A four-client mixed test demonstrates simultaneous commits across four operations. Sustained, high-volume mixed throughput was not measured, so there is a material evidence gap for that requirement. |
+| Workshop escalation handling | Authorized staff can escalate urgent or overdue work, and the SQL procedure reroutes it when capacity allows. This meets the stated escalation-handling requirement. The handout requires automated assignment and does not explicitly require scheduled escalation. |
+| Procurement | Vehicle and parts requests or transfers and receipt of eligible orders are covered; the web procurement draft form creates parts orders only. Vehicle purchase-order creation in the console is a scope limitation. The handout calls for manufacturer procurement records and approval handling but does not explicitly require a vehicle purchase-order draft form. |
+
 We used the established course conventions in the new procedures. Our Lab 9 procedure exercises use parameters and explicit error handling. The Lab 10 trigger exercises use inserted and deleted as rowsets. Lab 11 uses BEGIN TRAN, COMMIT and ROLLBACK. Lab 12 uses joins and grouped views. We kept the SQL Server row and range locks because a second receipt, return or concurrent edit must observe a consistent state. We kept the existing capability-bound, parameterized web bridge. No unrelated SQL was rewritten.
 
 See [final browser acceptance](Browser_Acceptance.md).

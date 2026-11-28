@@ -29,7 +29,7 @@ Parts, usage, returns and stock levels now support workshop joins, low-stock and
 ## SSMS 22 verification
 
 1. Connect to `localhost\SCMS2022` with Windows Authentication. Expand **Databases**, **ScmsDB**, then **Tables**. Capture the server and table list in Object Explorer.
-2. Open and run `tools/data/phase4_summary.sql` in Query Editor. Capture the engine and target counts, then the branch, sales and workshop summaries.
+2. Open and run `tools/data/Data_Load_Summary.sql` in Query Editor. Capture the engine and target counts, then the branch, sales and workshop summaries.
 3. Open and run `db/tests/02_data_validation.sql` as the deployment owner in a fresh window. Capture the two sales, the Karachi lead, the transfer and the Peshawar warranty job from the result grids.
 4. Capture the application role list and the final PASS rows for DBCC, the schema, encryption and bcrypt format. The script prints verification outcomes without displaying hashes, ciphertext or plaintext identifiers.
 

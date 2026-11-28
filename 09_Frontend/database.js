@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('node:path');
+const { hostname } = require('node:os');
 const sql = require(path.join(__dirname, '../tools/bench/node_modules/mssql/msnodesqlv8'));
 const { callWorker } = require('./worker-transport');
 
@@ -15,14 +16,24 @@ const expected = {
     issuer: 'scms_web_issuer_test',
     runner: 'scms_web_runner_test'
 };
+const database = process.env.SCMS_DATABASE || 'ScmsDB_Classroom';
+const server = process.env.SCMS_SQL_SERVER || 'lpc:localhost\\SCMS2022';
+if (!['ScmsDB_Classroom', 'ScmsDB_WebVerify', 'ScmsDB_ReceiptTest'].includes(database)) {
+    throw new Error('SCMS_DATABASE must name an approved disposable SCMS database.');
+}
+if (!/^lpc:localhost(?:\\[a-z][a-z0-9_]{0,15})?$/i.test(server)) {
+    throw new Error('SCMS_SQL_SERVER must be lpc:localhost or lpc:localhost\\INSTANCE.');
+}
+const computer = hostname().split('.')[0];
+const classroom = database === 'ScmsDB_Classroom';
 
 async function connection(kind, run, signal, timeout = 25000) {
     const name = expected[kind];
     if (!name) throw new Error('Unknown database identity.');
     signal?.throwIfAborted();
     const pool = new sql.ConnectionPool({
-        connectionString: 'Driver={ODBC Driver 18 for SQL Server};Server=lpc:localhost\\SCMS2022;' +
-            'Database=ScmsDB_WebVerify;Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes',
+        connectionString: `Driver={ODBC Driver 18 for SQL Server};Server=${server};` +
+            `Database=${database};Trusted_Connection=Yes;Encrypt=Yes;TrustServerCertificate=Yes`,
         connectionTimeout: 8000,
         requestTimeout: timeout,
         pool: { min: 0, max: 1 }
@@ -49,11 +60,12 @@ async function connection(kind, run, signal, timeout = 25000) {
 function query(kind, sqlBody, bind, signal, timeout) {
     return connection(kind, async (request, name) => {
         request.input('expected_user', sql.NVarChar(128), name)
-            .input('expected_login', sql.NVarChar(128), 'USMAN-PC\\' + name);
+            .input('expected_login', sql.NVarChar(128), computer + '\\' + (classroom ? 'scms_class_' + kind : name))
+            .input('expected_database', sql.NVarChar(128), database);
         bind?.(request);
         const result = await request.query(`
             SET NOCOUNT ON;
-            IF DB_NAME()<>N'ScmsDB_WebVerify' OR USER_NAME()<>@expected_user OR ORIGINAL_LOGIN()<>@expected_login
+            IF DB_NAME()<>@expected_database OR USER_NAME()<>@expected_user OR ORIGINAL_LOGIN()<>@expected_login
                OR ISNULL(IS_SRVROLEMEMBER(N'sysadmin'),1)<>0 OR ISNULL(IS_MEMBER(N'db_owner'),1)<>0
                OR ISNULL(IS_MEMBER(N'db_securityadmin'),1)<>0 OR ISNULL(HAS_DBACCESS(N'ScmsDB'),0)<>0
                OR ISNULL(HAS_PERMS_BY_NAME(NULL,NULL,N'CONTROL SERVER'),1)<>0
@@ -68,8 +80,14 @@ function query(kind, sqlBody, bind, signal, timeout) {
 function verifyIdentity(kind) {
     const issuer = kind === 'issuer' ? 1 : 0;
     return query(kind, `
-        IF ISNULL(HAS_PERMS_BY_NAME(N'dbo.usp_WebIssueCapability',N'OBJECT',N'EXECUTE'),0)<> ${issuer}
+        IF ISNULL(HAS_PERMS_BY_NAME(N'dbo.usp_WebIdentity',N'OBJECT',N'EXECUTE'),0)<> ${issuer}
+           OR ISNULL(HAS_PERMS_BY_NAME(N'dbo.usp_WebAuditAuth',N'OBJECT',N'EXECUTE'),0)<> ${issuer}
+           OR ISNULL(HAS_PERMS_BY_NAME(N'dbo.usp_WebIssueCapability',N'OBJECT',N'EXECUTE'),0)<> ${issuer}
            OR ISNULL(HAS_PERMS_BY_NAME(N'dbo.usp_WebRunAdmin',N'OBJECT',N'EXECUTE'),0)<> ${1 - issuer}
+           OR ISNULL(HAS_PERMS_BY_NAME(N'dbo.usp_WebRunSales',N'OBJECT',N'EXECUTE'),0)<> ${1 - issuer}
+           OR ISNULL(HAS_PERMS_BY_NAME(N'dbo.usp_WebRunWorkshop',N'OBJECT',N'EXECUTE'),0)<> ${1 - issuer}
+           OR ISNULL(HAS_PERMS_BY_NAME(N'dbo.usp_WebRunInventory',N'OBJECT',N'EXECUTE'),0)<> ${1 - issuer}
+           OR ISNULL(HAS_PERMS_BY_NAME(N'dbo.usp_WebRunFinance',N'OBJECT',N'EXECUTE'),0)<> ${1 - issuer}
            OR ISNULL(HAS_PERMS_BY_NAME(N'dbo.AppUser',N'OBJECT',N'SELECT'),0)<>0
            OR ISNULL(HAS_PERMS_BY_NAME(N'scms_web_admin',N'USER',N'IMPERSONATE'),0)<>0
             THROW 50012,'The bridge grants do not match this process.',1;
@@ -106,7 +124,7 @@ function run(role, token, payload, signal) {
 
 function workerSettings() {
     const key = process.env.SCMS_WORKER_KEY || '';
-    const port = Number(process.env.SCMS_WORKER_PORT || 3082);
+    const port = Number(process.env.SCMS_WORKER_PORT || (database === 'ScmsDB_WebVerify' ? 3082 : 3182));
     delete process.env.SCMS_WORKER_KEY;
     if (!/^[0-9a-f]{64}$/i.test(key) || !Number.isInteger(port) || port < 1024 || port > 65535) {
         throw new Error('Set a 32-byte random SCMS_WORKER_KEY and a valid SCMS_WORKER_PORT.');

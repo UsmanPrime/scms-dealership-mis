@@ -1016,6 +1016,6 @@ The monetary precision and permission decisions are recorded in the [conceptual 
 
 ## Atomic permissions and enforcement audit
 
-The atomic permission seeds are in [db/03_lookup_data.sql](../db/03_lookup_data.sql). Procedures and views apply the resource scope in the [authorization guide](../docs/design/authorization_scopes.md). The [enforcement map](../docs/design/phase3_enforcement.json) documents how the dictionary rules are enforced.
+The atomic permission seeds are in [db/03_lookup_data.sql](../db/03_lookup_data.sql). Procedures and views apply the resource scope in the [authorization guide](../docs/design/authorization_scopes.md). The [enforcement map](../docs/design/Constraint_Enforcement_Map.json) documents how the dictionary rules are enforced.
 
 CHECK rejects FALSE but accepts UNKNOWN. Conditional required values need explicit IS NOT NULL guards. For example an optional end after a nullable start requires end IS NULL OR (start IS NOT NULL AND end >= start). InvoiceLine discount/credit prices are negative; refunds are positive Payment amounts. ServiceJobPart consumed quantity is nonnegative in addition to the sum bound. Plaintext CNIC/phone/licence format is checked before encryption. UNIQUE and FK declarations remain key/index mechanisms; payment sums, stock propagation, approval matching and status transitions need trusted procedures and set based triggers. No table-reading CHECK is proposed.

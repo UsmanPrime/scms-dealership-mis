@@ -1,6 +1,9 @@
 [CmdletBinding()]
 param(
+    [ValidatePattern('(?i)\Alpc:localhost(?:\\[a-z][a-z0-9_]{0,15})?\z')]
     [string]$Server = 'lpc:localhost\SCMS2022',
+    [ValidateSet('ScmsDB_Classroom','ScmsDB_WebVerify')]
+    [string]$Database = 'ScmsDB_Classroom',
     [switch]$CheckOnly
 )
 
@@ -16,7 +19,7 @@ $batch = @"
 SET XACT_ABORT ON;
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
-IF DB_NAME()<>N'ScmsDB_WebVerify' OR OBJECT_ID(N'dbo.usp_WebRead',N'P') IS NULL
+IF DB_NAME()<>N'$Database' OR OBJECT_ID(N'dbo.usp_WebRead',N'P') IS NULL
    OR DATABASE_PRINCIPAL_ID(N'scms_web_issuer_test') IS NULL
    OR DATABASE_PRINCIPAL_ID(N'scms_web_runner_test') IS NULL
    THROW 50012,'The corrected web bridge must already be installed in the verification clone.',1;
@@ -32,5 +35,5 @@ BEGIN CATCH
 END CATCH;
 GO
 "@
-$batch | & sqlcmd -S $Server -E -C -d ScmsDB_WebVerify -b -I -r 1 -f 65001
+$batch | & sqlcmd -S $Server -E -C -d $Database -b -I -r 1 -f 65001
 if ($LASTEXITCODE -ne 0) { throw "MIS deployment exited with code $LASTEXITCODE." }

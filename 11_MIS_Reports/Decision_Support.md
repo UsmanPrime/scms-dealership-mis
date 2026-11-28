@@ -35,7 +35,7 @@ On the disposable verification database, rollback-only SQL fixtures exercised no
 
 The browser showed six shortages and 38 eligible, reconciled financial checks with zero exceptions in the settled dataset. The exception detection cases existed only inside the rollback fixture. Live tests passed date and category filters, an authorized drill-down, CSV export, mobile navigation, and role and branch denials. Stock, movement and ledger fingerprints matched across the browser reads. [Replenishment](../09_Frontend/screenshots/dss-replenishment.png) · [Financial reconciliation](../09_Frontend/screenshots/dss-reconciliation.png) · [Mobile](../09_Frontend/screenshots/dss-mobile.png)
 
-The companion fixture is pinned to the approved disposable database and uses the previously accepted synthetic receipt dataset. It cannot run against the protected databases. [Focused SQL fixture](../db/tests/09_decision_support_fixture.sql)
+The saved results use a fixture pinned to the historical `ScmsDB_ReceiptTest` database and its synthetic receipt dataset. The fixture requires that dataset and is outside the fresh-install path. It cannot run against the protected databases. [Focused SQL fixture](../db/tests/09_decision_support_fixture.sql)
 
 ## Viva walkthrough
 

@@ -138,21 +138,7 @@ The benchmark figures describe one local SQL Server instance with generated data
 
 ## Local setup
 
-Use Windows, SQL Server 2022 Developer, ODBC Driver 18, SSMS or `sqlcmd`, and Node.js x64 with the locked dependencies. The web layer uses `mssql` and `msnodesqlv8`. The browser uses HTML, CSS and vanilla JavaScript.
-
-1. Provision the local database master key and use the numbered installation order. [Database setup](docs/database_setup.md)
-2. On an approved development instance, run the schema scripts, load sample data, deploy procedures and triggers, then install views and indexes.
-
-   ~~~powershell
-   .\db\run_all.cmd
-   .\db\load_data.cmd sample
-   .\db\deploy_procedures.cmd
-   sqlcmd -S 'localhost\SCMS2022' -E -C -I -b -i db/22_views.sql
-   sqlcmd -S 'localhost\SCMS2022' -E -C -I -b -i db/23_indexes.sql
-   ~~~
-
-3. Prepare a separate verification database and two restricted Windows identities. Install the locked dependencies with `npm ci` in `tools/bench`. Follow the console guide for bridge deployment and startup. Start the runner first, then the issuer, and open the issuer's printed loopback URL. [Console setup](09_Frontend/README.md#clone-verification-order) · [Protected runtime](09_Frontend/PROTECTED-RUNTIME.md)
-4. For the classroom build, use the separately supplied classroom credentials and the disposable demonstration runtime. [Classroom walkthrough](09_Frontend/Classroom_Launch.md) · [Viva demo](12_Demo/Demo_Script.md)
+Use Windows x64, SQL Server 2022 Developer, ODBC Driver 18 and Node.js with the locked dependencies. [Install and launch the classroom console](09_Frontend/Classroom_Launch.md) to seed `ScmsDB_Classroom`, prepare the protected issuer and runner, and open the console at port 3380. For standalone SQL exercises, see the [database guide](docs/database_setup.md). [Live demo](12_Demo/Demo_Script.md)
 
 The private Classroom ZIP includes the synthetic sign-in sheet. [Classroom accounts](docs/Classroom_Accounts.md) · [Release contents](docs/Release_Contents.md)
 

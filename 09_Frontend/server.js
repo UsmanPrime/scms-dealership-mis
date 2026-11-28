@@ -295,7 +295,7 @@ function createApp(db, { origin, perl, secure, sessionMs = sessionLifetime }) {
 }
 
 async function main() {
-    const port = Number(process.env.SCMS_PORT || 3080);
+    const port = Number(process.env.SCMS_PORT || (process.env.SCMS_DATABASE === 'ScmsDB_WebVerify' ? 3080 : 3380));
     if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid SCMS_PORT.');
     const host = '127.0.0.1';
     const origin = `http://${host}:${port}`;

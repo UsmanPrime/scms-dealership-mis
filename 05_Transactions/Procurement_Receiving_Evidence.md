@@ -8,7 +8,7 @@ We installed the canonical schema and receiving revision on a separate disposabl
 | Vehicle | Order 12 created two individual Available vehicles and history rows with one PKR 2,000 manufacturer posting. Duplicate chassis, duplicate engine and blank engine attempts were denied. |
 | Rollback | Order 8 hit the missing budget rule and retained prior order, line, stock, audit and ledger state. Order 11 rejected a conflicting prior posting. |
 | Concurrent receipt | With five outstanding, two clients each offered four. One committed and the other returned 50037. Branch stock rose from 11 to 15. One movement and zero final postings were recorded. |
-| Scoped security | We observed matching capability acceptance, altered payload and wrong role denial, replay denial, context cleanup and the seven restricted SQL grants. In the console, Finance and cross-branch receipt attempts were denied. |
+| Scoped security | We observed matching capability acceptance, altered payload and wrong role denial, replay denial, context cleanup and the seven restricted SQL grants available during that earlier receiving run. In the console, Finance and cross-branch receipt attempts were denied. |
 | Targeted regression | Order draft, approve, execute and reject, paired inventory transfer, workshop issue, finance posting, inventory report and CSV export passed in their recorded test environments. |
 | Restricted browser | Order 17 moved stock from 20 to 22 and 25. A stale submit left stock unchanged. The finance report increased by PKR 2,500 and SQL independently matched the order, inventory and finance totals. No unexpected browser error was observed. |
 

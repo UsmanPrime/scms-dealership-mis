@@ -7,7 +7,7 @@
 
 Both members collaborated on database integration, business workflows, testing, debugging and final project validation.
 
-The proposed academic allocation is **50% for each contributor**, subject to confirmation by both members. The roles describe proposed final responsibilities. The historical contribution record remains unchanged.
+The proposed academic allocation is **50% for each contributor**, subject to confirmation by both members. The roles describe proposed final responsibilities. The proposal is a division of final responsibilities. The earlier publication record is summarized below.
 
 ## Earlier contribution record
 
