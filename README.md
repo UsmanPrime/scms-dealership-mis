@@ -40,8 +40,6 @@ flowchart LR
 | --- | --- |
 | [![Inventory replenishment recommendations](09_Frontend/screenshots/dss-replenishment.png)](09_Frontend/screenshots/dss-replenishment.png) | [![Financial reconciliation detail](09_Frontend/screenshots/dss-reconciliation.png)](09_Frontend/screenshots/dss-reconciliation.png) |
 
-
-
 ## Architecture and authorization
 
 ~~~mermaid
@@ -112,11 +110,22 @@ flowchart TD
     end
 ~~~
 
-The detailed diagram set covers role scope, trade-in, receiving, workshop routing, approvals and the shared MIS/DSS read path. [Architecture and workflows](docs/Architecture_and_Workflows.md)
+The detailed diagram set covers role scope, trade-in, receiving, workshop routing, approvals and the shared MIS/DSS read path. [System architecture and business workflow diagrams](docs/Architecture_and_Workflows.md)
 
 ## Database design and evidence
 
-The core schema has **50 tables, 472 columns and 117 foreign keys**. We mapped the ERD to relational keys and analyzed functional dependencies through BCNF. The query catalog contains **35 queries**. Booking, assignment and payment use transactions. A filtered unique index protects active vehicle bookings, and set-based triggers apply stock movements and audit financial postings. [ERD](01_ERD/ERD.pdf) · [Relational schema](02_Schema/Relational_Schema.pdf) · [Normalization](03_Normalization/Normalization.pdf) · [Query catalog](04_SQL/Query_Catalog.md) · [Trigger report](06_Triggers/Triggers_Report.pdf)
+The core schema has **50 tables, 472 columns and 117 foreign keys**. We mapped the ERD to relational keys and analyzed functional dependencies through BCNF. The query catalog contains **35 queries**. Booking, assignment and payment use transactions. A filtered unique index protects active vehicle bookings, and set-based triggers apply stock movements and audit financial postings. [Normalization](03_Normalization/Normalization.pdf) · [Query catalog](04_SQL/Query_Catalog.md) · [Trigger report](06_Triggers/Triggers_Report.pdf)
+
+
+[Combined ERD PDF](01_ERD/ERD.pdf) · [Editable ERD master](01_ERD/ERD.drawio) · [Main conceptual ERD](01_ERD/01_Main_Conceptual_ERD.drawio) · [Relational schema PDF](02_Schema/Relational_Schema.pdf) · [Table dictionary PDF](02_Schema/Relational_Schema_Tables.pdf)
+
+| Subject | Conceptual ERD | Logical ERD | Relational diagram |
+| --- | --- | --- | --- |
+| Organisation and security | [Conceptual](01_ERD/02_Organisation_and_Security.drawio) | [Logical](02_Schema/01_Logical_Organisation_and_Security.drawio) | [Tables](02_Schema/Relational_Tables/01_Organisation_and_Security.drawio) |
+| Sales and CRM | [Conceptual](01_ERD/03_Sales_and_CRM.drawio) | [Logical](02_Schema/02_Logical_Sales_and_CRM.drawio) | [Tables](02_Schema/Relational_Tables/02_Sales_and_CRM.drawio) |
+| Vehicles and inventory | [Conceptual](01_ERD/04_Vehicles_and_Inventory.drawio) | [Logical](02_Schema/03_Logical_Vehicles_and_Inventory.drawio) | [Tables](02_Schema/Relational_Tables/03_Vehicles_and_Inventory.drawio) |
+| Workshop | [Conceptual](01_ERD/05_Workshop.drawio) | [Logical](02_Schema/04_Logical_Workshop.drawio) | [Tables](02_Schema/Relational_Tables/04_Workshop.drawio) |
+| Finance, approvals and audit | [Conceptual](01_ERD/06_Finance_Approvals_and_Audit.drawio) | [Logical](02_Schema/05_Logical_Finance_Approvals_and_Audit.drawio) | [Tables](02_Schema/Relational_Tables/05_Finance_Approvals_and_Audit.drawio) |
 
 | Check | Observed result |
 | --- | --- |
@@ -154,16 +163,13 @@ The private Classroom ZIP includes the synthetic sign-in sheet. [Classroom accou
 | [01_ERD](01_ERD), [02_Schema](02_Schema), [03_Normalization](03_Normalization) | Conceptual and relational design |
 | [04_SQL](04_SQL), [05_Transactions](05_Transactions), [06_Triggers](06_Triggers) | SQL, transaction and automation deliverables |
 | [07_Views](07_Views), [08_Indexing](08_Indexing) | Views, execution plans and performance evidence |
-| [09_Frontend](09_Frontend), [11_MIS_Reports](11_MIS_Reports), [12_Demo](12_Demo) | Console, management reports and walkthrough |
-| [db](db), [tools](tools), [docs](docs) | Canonical SQL, build utilities and implementation notes |
+| [09_Frontend](09_Frontend), [10_Design_Rationale](10_Design_Rationale), [11_MIS_Reports](11_MIS_Reports), [12_Demo](12_Demo) | Console and screenshots, design rationale, reports and live demo |
+| [db](db), [tools](tools), [docs](docs) | Numbered SQL, setup and benchmark tools, architecture and classroom guides |
 
 ## Academic credits
 
 **FAST-NUCES Islamabad · Database Systems semester project**
 
-| Team member | Contributions |
-| --- | --- |
-| Usman Ibrahim · 24i-2038 | Conceptual model, ERD, triggers, auditing, frontend and MIS integration |
-| Alishba Inam · 24i-2036 | Relational mapping, normalization, DDL, DML, queries, transactions, views and indexing |
+**Usman Ibrahim (24i-2038)** and **Alishba Inam (24i-2036)**. [Contribution record and proposed allocation](docs/Contributions.md)
 
-We shared final integration, testing and viva preparation. The two original showroom photographs were generated for SCMS with OpenAI ImageGen. [Design rationale](10_Design_Rationale/Design_Rationale.pdf)
+We used AI assistance under the course allowance. The two original showroom photographs were generated for SCMS with OpenAI ImageGen. [Design rationale](10_Design_Rationale/Design_Rationale.pdf)

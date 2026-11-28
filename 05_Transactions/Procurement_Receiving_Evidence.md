@@ -12,6 +12,6 @@ We installed the canonical schema and receiving revision on a separate disposabl
 | Targeted regression | Order draft, approve, execute and reject, paired inventory transfer, workshop issue, finance posting, inventory report and CSV export passed in their recorded test environments. |
 | Restricted browser | Order 17 moved stock from 20 to 22 and 25. A stale submit left stock unchanged. The finance report increased by PKR 2,500 and SQL independently matched the order, inventory and finance totals. No unexpected browser error was observed. |
 
-[Ordered desktop](../09_Frontend/screenshots/receipt-ordered-desktop.png) · [Receipt drawer mobile](../09_Frontend/screenshots/receipt-drawer-mobile.png) · [Completed desktop](../09_Frontend/screenshots/receipt-complete-desktop.png) · [Finance CSV](../11_MIS_Reports/procurement-receipt-finance.csv)
+[Ordered desktop](../09_Frontend/screenshots/receipt-ordered-desktop.png) · [Receipt drawer mobile](../09_Frontend/screenshots/final-receipt-mobile.png) · [Completed desktop](../09_Frontend/screenshots/receipt-complete-desktop.png) · [Finance CSV](../11_MIS_Reports/procurement-receipt-finance.csv)
 
 The corrected ERD, normalization and schema remain unchanged. We measured 50 core tables, 472 columns, 117 foreign keys, 19 triggers, five views and 47 procedures, including the bridge and MIS modules. The receiving procedure and web module differ from the baseline. Earlier index and view timings apply to their original workload.

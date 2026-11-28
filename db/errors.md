@@ -1,6 +1,5 @@
 | number | name | raised by | message |
 |---|---|---|---|
-| 50000 | StorageBackupGuard | tools/env/Backup-SCMS.ps1 | The backup requires SCMS2022 and an online ScmsDB. |
 | 50001 | MissingDevelopmentKeyPassword | 01_security_setup.sql | Initialize the development key password on this connection. |
 | 50002 | ConstraintTestFailure | db/tests/01_constraints_test.sql | Phase 3 constraint test failure. |
 | 50003 | VerificationFailure | db/tests/03_helpers_test.sql, db/tests/04_roles_test.sql, 04_SQL/SSMS_Verification.sql | Phase 3 verification failed. |

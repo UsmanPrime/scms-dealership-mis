@@ -1727,7 +1727,7 @@ Why: views give the abstraction the rubric asks for, and DENY makes sure a role 
 
 **BR43 Row level sanity checks.** Amounts and quantities follow their field-specific signs and bounds. InvoiceLine.unit_price is negative for Discount and TradeInCredit, and StockMovement.quantity may be negative for Adjustment. Refund Payment.amount remains positive. Dates follow their order with explicit NULL guards, transfer branches differ, exclusive invoice/procurement sources are enforced, and conditional values use the stated when, only when or exactly when semantics.
 Enforced: NOT NULL and same-row CHECK constraints only for row-local facts. UNIQUE, filtered unique indexes and FKs enforce keys and references separately. Cross-row sums, status transitions, approval authority, source meaning, specialization membership and encrypted-input correctness need the procedures/triggers in BR01 to BR42, not cross-table CHECK expressions.
-Why: SQL Server CHECK accepts UNKNOWN as well as TRUE. Conditional presence and chronology therefore need explicit IS NULL/IS NOT NULL arms. Optional values may remain NULL only where intended. The complete inventory, NULL-safe predicate specifications and deferred enforcement stages are in docs/design/constraint_audit.md. Every nonempty physical dictionary condition is classified there. Treat descriptive CHECK-column text as a business specification, not automatically as executable T-SQL.
+The [enforcement map](phase3_enforcement.json) gives the implemented database checks. Guarded procedures and triggers enforce the rules that require another row or table.
 
 ## 7. Roles and permissions
 
@@ -1735,7 +1735,7 @@ Each AppUser has exactly one Employee and one Role (OQ2). An Employee may have z
 
 The following table is the exact atomic seed catalogue. CRUD is one classification per Permission row. Each role cell is its permitted scope; an empty cell means no grant. The word all removes only the row-scope restriction for that action, not column masking, business rules or approval policy. Compound manage codes are retired and must not be checked as aliases or wildcards. Create/read/update/delete actions are distinct. Domain names stay meaningful: booking.cancel, invoice.void, dispatch/receive, approval decisions and escalation classify as U; stock.adjust, stock.transfer, ledger.reverse and approval requests classify as C because they append business records. report actions classify as R. A compound procedure must authorize each protected business action it performs. CRUD classification never grants direct base-table DML.
 
-Machine-readable, code-sorted Permission and RolePermission seed definitions are in docs/design/permission_seed_manifest.json. RolePermission still has only its existing key pair and granted_at. Scopes are runtime policy, not new RolePermission columns. All exact scopes and implementation predicates are described in docs/design/authorization_scopes.md.
+The exact Permission and RolePermission seed definitions are in [db/03_lookup_data.sql](../../db/03_lookup_data.sql). Scope is applied by SQL procedures and views.
 
 | Permission | CRUD | Administrator | Sales Consultant | Workshop Manager | Inventory Manager | Finance Officer |
 |---|---|---|---|---|---|---|

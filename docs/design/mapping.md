@@ -304,4 +304,4 @@ R97 REVERSES maps FinancialTransaction.reverses_txn_id to FinancialTransaction.t
 | ServiceJobPart | 5: USES | service_job_id, item_id | service_job_id to ServiceJob.service_job_id; item_id to Part.item_id; issued_by_user_id to AppUser.app_user_id | PK only |
 ## Atomic permission mapping and constraint layers
 
-Permission remains keyed by permission_id with unique code and one CHAR(1) crud_type. GRANTS still maps to RolePermission(role_id,permission_id,granted_at). Section 7 of the model and permission_seed_manifest.json give the exact atomic catalogue and grants. No new table, column, relationship or scope field was introduced. Runtime resource predicates and column restrictions are enforced by views/procedures using SESSION_CONTEXT; a grant alone is insufficient. See authorization_scopes.md and constraint_audit.md for the completed enforcement and NULL-semantics audit.
+Permission is keyed by permission_id. GRANTS maps to RolePermission(role_id, permission_id, granted_at). [Permission seeds](../../db/03_lookup_data.sql) · [Authorization scopes](authorization_scopes.md) · [Enforcement map](phase3_enforcement.json)

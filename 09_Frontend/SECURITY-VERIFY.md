@@ -165,7 +165,7 @@ Require distinct expected `ORIGINAL_LOGIN()` values, the corresponding database 
 
 ## Corrected bridge and acceptance
 
-After the two connections pass, follow the approved clone verification order in the [console guide](README.md). The bridge sends one self-guarded batch on a clone-pinned connection. The Node verifiers require real independent Windows logins. See the [verification evidence](VERIFICATION-EVIDENCE.md) for observed identity, capability and interruption results.
+After the two connections pass, follow the approved clone verification order in the [console guide](README.md). The bridge sends one self-guarded batch on a clone-pinned connection. The Node verifiers require real independent Windows logins. See the [verification evidence](../10_Design_Rationale/Browser_Acceptance.md) for observed identity, capability and interruption results.
 
 Run `verify-runner.sql` from the actual runner session and retain its tabular output. The verifier reports the login, clone, database user, five effective execution grants, expected and actual error numbers, and a summary. A zero error number on the grant or live-access assertions means the specified condition held. The evidence must come from the restricted connection.
 

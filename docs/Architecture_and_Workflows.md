@@ -1,6 +1,6 @@
 # Architecture and workflows
 
-The SQL-backed console uses the same guarded read path for MIS and DSS. It keeps write operations on the existing, separately authorized paths. The physical design and the accepted ERD are unchanged. [ERD](../01_ERD/ERD.pdf) · [Design rationale](../10_Design_Rationale/Design_Rationale.pdf) · [Application setup](../09_Frontend/README.md#clone-verification-order)
+The SQL-backed console uses the same guarded read path for MIS and DSS. Write operations use separately authorized paths. [ERD](../01_ERD/ERD.pdf) · [Design rationale](../10_Design_Rationale/Design_Rationale.pdf) · [Application setup](../09_Frontend/README.md#clone-verification-order)
 
 ## Runtime and request path
 
@@ -13,6 +13,8 @@ flowchart LR
     Q --> P["Role entry point and branch check"]
     P --> B["Existing read or transaction procedure"]
 ~~~
+
+[System architecture and integration (.drawio)](diagrams/System_Architecture.drawio)
 
 ~~~mermaid
 sequenceDiagram
@@ -34,6 +36,8 @@ sequenceDiagram
     I-->>Staff: JSON response
 ~~~
 
+[Authentication and authorization (.drawio)](diagrams/Authentication_and_Authorization.drawio)
+
 ## Roles and branch scope
 
 ~~~mermaid
@@ -44,6 +48,8 @@ flowchart LR
     Scope --> F["Finance: reconciliation for own branch"]
     Scope --> S["Sales and Workshop: permitted operational areas"]
 ~~~
+
+[Role-based access and branch scope (.drawio)](diagrams/Role_Based_Access.drawio)
 
 ## Sales, trade-in and service
 
@@ -59,6 +65,8 @@ flowchart LR
     D --> S["Open a service job"]
 ~~~
 
+[Inquiry to delivery (.drawio)](diagrams/Inquiry_to_Delivery.drawio)
+
 ~~~mermaid
 flowchart LR
     I["Trade-in inquiry"] --> V["Sales records offer and expiry"]
@@ -66,6 +74,8 @@ flowchart LR
     A --> S["Register saleable used vehicle"]
     A --> F["Record one trade-in expense"]
 ~~~
+
+[Trade-in (.drawio)](diagrams/Trade_In.drawio)
 
 ~~~mermaid
 flowchart LR
@@ -78,6 +88,8 @@ flowchart LR
     I --> R["Record consumed and returned quantities"]
     R --> S["Return unused stock; reconcile warranty cost where applicable"]
 ~~~
+
+[Workshop and parts (.drawio)](diagrams/Workshop_and_Parts.drawio)
 
 ## Procurement, financial posting and approvals
 
@@ -94,6 +106,8 @@ flowchart LR
     F -->|Yes| E["Reconcile one final expense"]
 ~~~
 
+[Procurement and receiving (.drawio)](diagrams/Procurement_and_Receiving.drawio)
+
 ~~~mermaid
 flowchart TD
     P["Record valid payment"] --> I["Update invoice and payment status"]
@@ -104,6 +118,8 @@ flowchart TD
     X --> T["Transfer dispatch applies transfer approval"]
     X --> C["Procurement orders move to Ordered"]
 ~~~
+
+[Financial transactions and approvals (.drawio)](diagrams/Financial_Transactions_and_Approvals.drawio)
 
 ## MIS and decision support
 
@@ -118,6 +134,8 @@ flowchart LR
     H --> W["Existing authorized workflows, when needed"]
 ~~~
 
+[MIS and DSS integration (.drawio)](diagrams/MIS_and_DSS_Integration.drawio)
+
 ~~~mermaid
 flowchart LR
     S["On hand less reserved, compared with threshold"] --> I["Subtract outstanding ordered units"]
@@ -125,6 +143,8 @@ flowchart LR
     P --> Q["Rank and cap possible transfers"]
     Q --> R["Wait, transfer, procure, or combine"]
 ~~~
+
+[Smart inventory replenishment (.drawio)](diagrams/Smart_Inventory_Replenishment.drawio)
 
 ~~~mermaid
 flowchart LR
@@ -134,5 +154,7 @@ flowchart LR
     C --> X["Missing, duplicate or mismatched"]
     X --> H["Open the scoped detail and review"]
 ~~~
+
+[Financial reconciliation (.drawio)](diagrams/Financial_Reconciliation.drawio)
 
 [DSS procedures, filters and test results](../11_MIS_Reports/Decision_Support.md) · [Demonstration sequence](../12_Demo/Demo_Script.md)

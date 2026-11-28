@@ -11,3 +11,9 @@ The workshop reassigns work using available capacity when staff run escalation. 
 ## Additional decision support
 
 The saved DSS browser run showed six shortage lines and 38 reconciled checks, with zero exceptions in settled demonstration data. The isolated SQL rollback fixture detected missing, duplicate and incorrect postings. Filter, read-only, role and branch checks passed. [DSS acceptance](../11_MIS_Reports/Decision_Support.md)
+
+## Earlier protected-clone evidence
+
+The protected full-volume clone and the final disposable classroom database were separate environments. On the protected clone, the real runner passed 23 checks without failures. The workflow test verified a settled booking and delivery, one posting per payment, a single workshop issue on retry and two opposing stock-transfer movements. The protected report responses and browser CSVs matched direct SQL; the role access matrix passed. The same-employee approval check rejected self-approval. We did not separately time a disconnect between capability consumption and dispatch.
+
+[Restricted runner transcript](../09_Frontend/RUNNER-EVIDENCE.txt) · [Approval action evidence](../09_Frontend/screenshots/console-approval.png) · [MIS results and screenshots](../11_MIS_Reports/README.md)

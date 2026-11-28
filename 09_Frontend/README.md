@@ -63,9 +63,8 @@ Deploy the numbered core procedures with the reviewed trigger bundle before depl
 
 ## Report deployment and verification
 
-The [MIS reports](../11_MIS_Reports/README.md) use the existing read capability for five new report areas. Apply the two approved SQL definitions to the verification clone with `tools/sql/Deploy-Mis.ps1`. A fresh bridge installation runs the web bridge deployment step first, followed by this MIS update. Include `mis.js` in the protected publication review. No new SQL grants are needed. The [final verification record](../12_Demo/Acceptance_Record.md) separates clone SQL, Edge export preview and protected workflow results.
+The [MIS reports](../11_MIS_Reports/README.md) use the existing read capability. Apply the guarded web bridge and then the MIS definitions with tools/sql/Deploy-Mis.ps1. Include mis.js in the protected runtime. [Release acceptance](../10_Design_Rationale/Browser_Acceptance.md)
 
-The [verification evidence](VERIFICATION-EVIDENCE.md) records the current bridge's protected-runtime, SQL, HTTP and Edge checks. It links the six captures from the approved clone run.
 
 To edit a branch display name or an employee's first and last names, select the row in the appropriate register. Choose the matching edit in **New operation**, confirm the record ID, and save. The register reloads the saved name. **Audit history** records the changed record ID and signed-in Administrator. Staff accounts remain an inspection screen. Account credentials, roles, employee assignments, branch identifiers and historical relationships remain protected.
 

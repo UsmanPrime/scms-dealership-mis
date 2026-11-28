@@ -61,7 +61,7 @@ The 224 audited conditions do not imply 224 CHECK objects. Some conditions share
 
 ## Execution evidence
 
-We ran `python tools/database/execute_phase3.py` with its default `localhost\SCMS2022` target. It invokes the ordinary runner and sqlcmd. The submitted SQL does not need Python at runtime. The process [execution ledger](../db/tests/phase3_execution.json) records every actual command, UTC time, output path and exit code.
+The deployment used the ordinary SQL runner and sqlcmd. The submitted SQL runs without Python. The table gives the saved outputs from both deployment passes and their checks.
 
 | Execution | Exit code | Evidence |
 |---|---:|---|
@@ -75,7 +75,7 @@ We ran `python tools/database/execute_phase3.py` with its default `localhost\SCM
 | Full dictionary and manifest comparison | 0 | [Dictionary](../db/tests/phase3_dictionary_output.txt) |
 | SSMS-compatible verification script through sqlcmd | 0 | [Lab script output](../db/tests/SSMS_Verification_output.txt) |
 
-Both deployments succeeded on SQL Server 2022. The second did not recreate the database or encryption keys and did not duplicate lookup, permission or grant rows. Tests use rollback transactions, leaving zero test inventory rows. Early diagnostic outputs named phase3_setup_output, phase3_database_output, phase3_tables_output and phase3_current_run1_output belong to preliminary work on the original 2025 Express instance. They are not the successful 2022 deployment evidence above.
+Both deployments succeeded on SQL Server 2022. The second preserved the database and keys and did not duplicate the lookup, permission or grant rows. Test fixtures were rolled back.
 
 The 24 invalid tests verify the actual error number and named constraint. Fixture creation fails the suite if any required parent is invalid. Tests include negative and over-reserved BranchStock, invalid domains, duplicate natural keys, negative prices, an invalid FK, duplicate chassis, a second active booking, duplicate non-NULL manager, negative or excessive part consumption, missing invoice source, invalid discount sign, duplicate composite bay key, missing composite bay reference and malformed hexadecimal hash. Each invalid statement is rolled back to its savepoint, and the complete fixture transaction is rolled back.
 

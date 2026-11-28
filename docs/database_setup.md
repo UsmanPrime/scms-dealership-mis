@@ -12,7 +12,7 @@ Before the first deployment, we provision `db/security.local.sql`. The generator
 
 In ordinary SSMS Query Editor, we connect with Windows authentication and open the local `security.local.sql`. We execute it on the same connection before `01_security_setup.sql`, or before the combined `04_SQL/ddl.sql`. We then execute scripts 00 to 05 in order. SQLCMD mode is not needed. Each new Query Editor window has a separate connection and context. On reruns, an existing master key needs no password provisioning. We never replace an existing master key or certificate.
 
-The combined `04_SQL/ddl.sql` is built from `db/` by `python tools/database/build_phase3.py`. Python is used to build sources, not to execute submitted SQL. `python tools/database/build_verification.py` builds the SSMS verification script. Neither command needs third party packages. We regenerate only after editing the generator or numbered sources as appropriate.
+The numbered scripts in [db](../db) are the editable installation source. [Combined DDL](../04_SQL/ddl.sql) and the [SSMS verification script](../04_SQL/SSMS_Verification.sql) are retained alongside them. SQL Server runs the submitted scripts directly.
 
 ## Encryption and lookup hashes
 
@@ -38,7 +38,7 @@ The masking helpers reveal only the last CNIC digit or the last four digits of a
 
 The five SQL database roles are separate from the five rows in Role. All five have catalogue reads and harmless masking/hash/scoring helper execution. All five deny direct business-table writes and reads, with catalogue read exceptions. This includes the application Administrator. No test user has a login or db_owner membership. A consultant also has an explicit column DENY on Vehicle.purchase_cost. Views and procedures receive individual grants. We do not grant blanket table access to stand in for those objects.
 
-`docs/design/phase3_enforcement.json` maps all 224 audited dictionary conditions to concrete CHECK names and records mixed-layer work. `constraint_audit.md` remains the approved interpretation. Procedures and triggers enforce status transitions, cross-row totals, actor provenance, approval authority and target meaning, invoice totals, specialization membership, required child counts, stock propagation, payment/refund limits, budgets, delivery readiness, audit logging and outbox propagation. The trigger and web checks deny both same-account and same-employee approval decisions.
+The [enforcement map](design/phase3_enforcement.json) ties the dictionary conditions to the installed checks and layered rules. Transactions, constraints and triggers enforce the remaining cross-row and security behavior.
 
 The backend must authenticate the caller, set SESSION_CONTEXT('app_user_id') on the same connection, and apply the exact manifest scope predicates. Procedures and views apply the own, branch and masked scopes. Guard triggers enforce the moves listed in StatusTransition.
 
@@ -46,7 +46,7 @@ The backend must authenticate the caller, set SESSION_CONTEXT('app_user_id') on 
 
 We do not drop ScmsDB on deployment. Tables, constraints, keys and lookup records are added only if absent. Existing incompatible definitions must be diagnosed rather than silently replaced. Before any future destructive migration, we take a SQL Server full database backup with CHECKSUM, run RESTORE VERIFYONLY, and test a restore under a separate database name. We also back up the certificate with its private key and the database master key, with separate passwords kept outside tracked source. A database backup alone does not replace secure custody of key backups. Deployment performs no destructive migrations.
 
-We run `db/tests/01_constraints_test.sql`, `02_catalog_security_test.sql`, `03_helpers_test.sql` and `04_roles_test.sql` with sqlcmd. Constraint fixtures are rolled back and are separate from the seed data. `tools/database/validate_phase3.py` compares actual column types, lengths, precision, scale, identities, nullability, ordered primary keys, all FK pairs and all permission definitions/grants to the approved sources.
+Run the retained catalog, constraints, helper and role scripts in db/tests with sqlcmd. The constraint fixtures roll back. [Schema deployment evidence](../04_SQL/Schema_Deployment_Report.md)
 
 For the lab demonstration we execute `04_SQL/SSMS_Verification.sql` in an ordinary SSMS window as the deployment owner. Its sections are described in the [schema deployment report](../04_SQL/Schema_Deployment_Report.md).
 
@@ -110,13 +110,9 @@ We edit `db/22_views.sql` first and copy it to `07_Views/views.sql` after each c
 
 We deploy the web bridge to the `ScmsDB_WebVerify` clone. The runner targets this database explicitly and submits `db/24_web.sql` as one guarded batch. Connect to `localhost\SCMS2022` using Windows authentication. For SSMS, choose `ScmsDB_WebVerify` in the database list and execute the entire file. The first statement raises 50012 if the selected database differs. The live database keeps its earlier objects.
 
-Use the [protected runtime procedure](../09_Frontend/PROTECTED-RUNTIME.md) for the two SQL login identities. Use the [console guide](../09_Frontend/README.md) for the sequence from identity checks through browser verification, and the [recorded evidence](../09_Frontend/VERIFICATION-EVIDENCE.md) for the results.
+Use the [protected runtime guide](../09_Frontend/PROTECTED-RUNTIME.md), [console setup](../09_Frontend/README.md) and [acceptance record](../10_Design_Rationale/Browser_Acceptance.md).
 
 For the demonstration, look up the clone booking by its recorded `booking_no`. Join `Invoice` to `Payment` by `invoice_id` and `Payment` to `FinancialTransaction` by `payment_id`. The approval decision is in `ApprovalAction` and `AuditLog`. We inspect `StockMovement` by `transfer_ref`, then check both `BranchStock` balances and related `EventOutbox` events. Use the clone maintenance account for these inspection queries. Show the sanitized fields and amounts.
-
-## Backups and storage
-
-Run `.\tools\env\Backup-SCMS.ps1` for a verified copy-only backup in `D:\SCMS_Local\sql\backups`. The SQL Server service identity needs Modify access to that folder. Connect to `localhost\SCMS2022` in SSMS 22 before checking file locations. See the [storage policy](SCMS_Storage_Policy.md) for process-scoped temporary paths.
 
 ## Final reporting deployment
 

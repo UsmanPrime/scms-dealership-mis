@@ -1,6 +1,6 @@
 # Authorization scope policy
 
-We use the atomic catalogue in conceptual_model.md section 7 and permission_seed_manifest.json. Permission.code is unique, Permission.crud_type remains CHAR(1), and RolePermission remains the pair (role_id,permission_id) plus granted_at. No scope column or table is added. Seed Permission rows in code order and look up identifiers by code and role_name when constructing RolePermission. Do not depend on hard-coded IDENTITY numbers. Use one documented UTC seed timestamp for granted_at. The manifest separates seed grants from runtime scope policy and retains the former matrix only as migration evidence.
+The atomic permission and role seeds are in [db/03_lookup_data.sql](../../db/03_lookup_data.sql). The authenticated actor drives the role and resource predicates in procedures and views.
 
 The catalogue contains 102 atomic permissions. Administrator receives 102; SalesConsultant 32; WorkshopManager 25; InventoryManager 37; FinanceOfficer 38. Blank cells are denied. We take only the exact CRUD letters present for each role, then merge duplicate read definitions without adding rights. Thus InventoryManager receives catalogue.create/read/update, item.create/read/update and supplier.create/read/update, never their delete actions. FinanceOfficer receives supplier.read only. budget.manage becomes budget.create and budget.update for Administrator; it does not imply delete. No .manage wildcard or backward alias remains valid.
 

@@ -4,11 +4,11 @@ We ran these reports in the SQL Server 2022 verification clone on 24 November 20
 
 | Report | Main finding | PDF | SQL summary CSV | Edge preview |
 | --- | --- | --- | --- | --- |
-| Sales performance | 39,015 non-cancelled bookings, 39,003 deliveries and PKR 298,161,770,000 in paid invoiced sales. Suzuki Cultus led with 6,007 deliveries. | [PDF](Sales_Report.pdf) | [CSV](mis-sales-summary.csv) | [Screenshot](screenshots/sales.png) |
-| Inventory and ageing | 985 Available, 12 Reserved, zero Sold and 39,003 historical Delivered vehicles. 768 available vehicles are over 90 days old. Eleven part balances are at or below reorder. | [PDF](Inventory_Report.pdf) | [CSV](mis-inventory-summary.csv) | [Screenshot](screenshots/inventory.png) |
-| Lead response and delivery | 300,010 inquiries, 19,196 open uncontacted hot leads, 719.99 minutes average response and 95.99 hours average booking to delivery. | [PDF](Leads_Delivery_Report.pdf) | [CSV](mis-leads-summary.csv) | [Screenshot](screenshots/leads.png) |
-| Financial management | PKR 298,298,945,668 net receipts and PKR 298,135,490,237 net cash movement after expense and procurement activity. No outstanding invoices in this extract. | [PDF](Financial_Report.pdf) | [CSV](mis-finance-summary.csv) | [Screenshot](screenshots/finance.png) |
-| Approval workflow | Two pending, 109 approved or executed, one rejected and a 99.09% approval rate among decided requests. | [PDF](Approvals_Report.pdf) | [CSV](mis-approvals-summary.csv) | [Screenshot](screenshots/approvals.png) |
+| Sales performance | 39,015 non-cancelled bookings, 39,003 deliveries and PKR 298,161,770,000 in paid invoiced sales. Suzuki Cultus led with 6,007 deliveries. | [PDF](Sales_Report.pdf) | [CSV](mis-sales-summary.csv) | [Screenshot](screenshots/sales-live.png) |
+| Inventory and ageing | 985 Available, 12 Reserved, zero Sold and 39,003 historical Delivered vehicles. 768 available vehicles are over 90 days old. Eleven part balances are at or below reorder. | [PDF](Inventory_Report.pdf) | [CSV](mis-inventory-summary.csv) | [Screenshot](screenshots/inventory-live.png) |
+| Lead response and delivery | 300,010 inquiries, 19,196 open uncontacted hot leads, 719.99 minutes average response and 95.99 hours average booking to delivery. | [PDF](Leads_Delivery_Report.pdf) | [CSV](mis-leads-summary.csv) | [Screenshot](screenshots/leads-live.png) |
+| Financial management | PKR 298,298,945,668 net receipts and PKR 298,135,490,237 net cash movement after expense and procurement activity. No outstanding invoices in this extract. | [PDF](Financial_Report.pdf) | [CSV](mis-finance-summary.csv) | [Screenshot](screenshots/finance-live.png) |
+| Approval workflow | Two pending, 109 approved or executed, one rejected and a 99.09% approval rate among decided requests. | [PDF](Approvals_Report.pdf) | [CSV](mis-approvals-summary.csv) | [Screenshot](screenshots/approvals-live.png) |
 
 ## Read the figures
 

@@ -1,5 +1,7 @@
 # Release contents
 
-The repository and Classroom ZIP share the runtime source, canonical SQL, academic reports, editable workflow diagrams and final screenshots. The Classroom ZIP includes the separately supplied synthetic login sheet for the private assessment. Use the [classroom account guide](Classroom_Accounts.md) when working from a clone.
+The GitHub tree and Classroom ZIP share the application source, locked dependencies, numbered SQL, editable diagrams, academic reports and saved evidence. Install the locked Node packages with the [console setup guide](../09_Frontend/README.md#clone-verification-order).
 
-The repository also retains engineering inputs and utilities such as schema and ERD generator sources, modelling notes, constraint audits and Git configuration. The archive includes the submitted diagram sources and exports along with the software and evidence needed for installation and marking. Earlier deployment acceptance is kept as dated evidence. The final DSS acceptance is summarized in the [DSS report](../11_MIS_Reports/Decision_Support.md).
+The private Classroom ZIP includes the synthetic account sheet for all five roles. GitHub contains the [public account and startup guide](Classroom_Accounts.md), Git configuration and the course requirements reference.
+
+The combined ERD and relational masters accompany 16 individual database diagrams. The 11 detailed architecture and workflow diagrams are available in Draw.io and Mermaid. Saved transaction, view, indexing and DSS evidence supports the classroom demonstration. [Architecture and workflows](Architecture_and_Workflows.md) · [Decision support](../11_MIS_Reports/Decision_Support.md)
