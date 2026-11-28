@@ -1,14 +1,14 @@
-# Push 9 verification evidence
+# Console verification evidence
 
-We verified the protected console on USMAN-PC against `localhost\SCMS2022 / ScmsDB_WebVerify`. We kept the live database and the shared drive ACLs unchanged. These results apply to the reviewed clone deployment.
+We verified the protected console on DEMO-HOST against `localhost\SCMS2022 / ScmsDB_WebVerify`. We kept the live database and the shared drive ACLs unchanged. These results apply to the reviewed clone deployment.
 
-## Finalization evidence
+## Runtime checks
 
-We targeted the changed application and verification files in `D:\SCMS-WebVerifyRuntime`. We verified the standalone Node 24.22.3 binary against the published SHA-256 and the valid OpenJS Foundation Authenticode signature. The existing Node installation and dependency tree stayed in place. We kept the rollback copies, saved descriptors, previous clone module definitions and deployed hashes under the administrator-only `SCMS-Push9-AclBackup\final-r3` folder. [Node.js 24.22.3 release](https://nodejs.org/en/blog/release/v24.22.3)
+We targeted the changed application and verification files in `D:\SCMS-WebVerifyRuntime`. We verified the standalone Node 24.22.3 binary against the published SHA-256 and the valid OpenJS Foundation Authenticode signature. The existing Node installation and dependency tree stayed in place. We kept the rollback copies, saved descriptors, previous clone module definitions and deployed hashes in an administrator-only backup folder. [Node.js 24.22.3 release](https://nodejs.org/en/blog/release/v24.22.3)
 
-We backed up the DACL of `D:\SCMS-Push9AclTrial-v2` before changing its runner read access, then restored its original permissions. Both actual restricted tokens checked the restored disposable fixture and the eight changed files in the working tree. The runner could read the dummy shared file and could not read the issuer-only dummy file. Neither token could modify or replace the tested runtime files or read the protected SQL backup. We compared the working runtime and drive-root descriptors with their saved baselines.
+We backed up the DACL of a disposable trial folder before changing its runner read access, then restored its original permissions. Both actual restricted tokens checked the restored disposable fixture and the eight changed files in the working tree. The runner could read the dummy shared file and could not read the issuer-only dummy file. Neither token could modify or replace the tested runtime files or read the protected SQL backup. We compared the working runtime and drive-root descriptors with their saved baselines.
 
-The real runner passed 23 checks and failed zero. We retained each expected and actual SQL code, the five grants and both real connection identities. Both SQL identities saw zero effective access to live `ScmsDB`. [Final restricted SQL transcript](PUSH9-RUNNER-EVIDENCE.txt)
+The real runner passed 23 checks and failed zero. We retained each expected and actual SQL code, the five grants and both real connection identities. Both SQL identities saw zero effective access to live `ScmsDB`. [Final restricted SQL transcript](RUNNER-EVIDENCE.txt)
 
 Windows reported both protected process owners and the executable path `D:\SCMS-WebVerifyRuntime\host\node.exe`. The patched runner and issuer repeated the capability suite, including the one accepted and one rejected concurrent redemption. A controlled client disconnect canceled a blocked runner request during business SQL and posted zero stock movements. A protected stock read succeeded immediately afterward.
 
@@ -18,7 +18,7 @@ The consolidated final smoke returned exit code 0 and 11 passing groups. The bro
 
 The final run signed in all nine demo users through HTTP and Edge and loaded all five role home screens. Final sale `BK-2026-171d269e` reached Delivered, and invoice `INV-ISB-01-2026-000019` reached Paid. The two payment rows and two ledger postings each reconciled to the invoice total. Stock refreshed automatically in Edge. The workshop had all bays occupied during the first smoke. We corrected the fixture check to retain the new queued service job and test part issuance on a separate active tagged job with an unused part. The final run verified the cross-branch denial and counted one issue movement on retry.
 
-| Database | State | Active demo accounts | Deliveries | Enabled triggers | Views | Phase 9 indexes | Public web interfaces |
+| Database | State | Active demo accounts | Deliveries | Enabled triggers | Views | Performance indexes | Public web interfaces |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `ScmsDB` | Online | 9 | 39,000 | 19 | 5 | 2 | 0 |
 | `ScmsDB_WebVerify` | Online | 9 | 39,003 | 19 | 5 | 2 | 7 |
@@ -27,10 +27,10 @@ The clone started final smoke at 39,001 deliveries. The first and final smoke ru
 
 ### Final Edge captures
 
-- [Branch name saved](screenshots/push9-final-edit-branch.png)
-- [Employee name saved](screenshots/push9-final-edit-employee.png)
-- [Separate Administrator approval](screenshots/push9-final-approval.png)
-- [Vehicle pagination and sort](screenshots/push9-final-pagination.png)
+- [Branch name saved](screenshots/console-edit-branch.png)
+- [Employee name saved](screenshots/console-edit-employee.png)
+- [Separate Administrator approval](screenshots/console-approval.png)
+- [Vehicle pagination and sort](screenshots/console-pagination.png)
 
 ## Runtime and database boundary
 
@@ -38,9 +38,9 @@ The clone started final smoke at 39,001 deliveries. The first and final smoke ru
 | --- | --- |
 | Reviewed copy | We published 8,052 files to `D:\SCMS-WebVerifyRuntime`, then added the protected verification harness. We compared 77 pinned npm archives, 8,033 extracted npm files and five Perl/MSYS2 files with upstream content. The local npm lock metadata also matched. Windows reported valid signatures on Node, SQLCMD and ODBC Driver 18. |
 | Effective access | Both restricted Windows tokens were denied modification and replacement rights on the 8,051 shared application-tree files tested and their relevant directories. We checked write, delete, delete-child, DACL and ownership access as applicable. Both were denied access to the live backup file. Only the issuer could read the staged classroom fixture. |
-| SQL identities | `USMAN-PC\scms_web_runner_test` and `USMAN-PC\scms_web_issuer_test` authenticated separately to the clone. The restricted identity guard checked elevated roles, CONTROL permissions and access to `ScmsDB`. The runner's direct SQL verifier completed with the restricted identity. The retained transcript has the exit result and omits individual SQLCMD result rows. |
+| SQL identities | `DEMO-HOST\scms_web_runner_test` and `DEMO-HOST\scms_web_issuer_test` authenticated separately to the clone. The restricted identity guard checked elevated roles, CONTROL permissions and access to `ScmsDB`. The runner's direct SQL verifier completed with the restricted identity. The retained transcript has the exit result and omits individual SQLCMD result rows. |
 | Deployment | The final clone bridge has 18 web modules and seven public grants. The issuer has identity and issuance. The runner has the five fixed role modules, with the expected database execution users. The standalone target guard rejected `master` with 50012. We submitted only the guard to that database. |
-| Catalog | Live and clone each retained 19 enabled triggers, five views, two Phase 9 indexes and nine active demo accounts. Live remained at 39,000 deliveries and zero public web modules. The clone reached 39,001 deliveries and seven public web modules. Both databases were online. |
+| Catalog | Live and clone each retained 19 enabled triggers, five views, two performance indexes and nine active demo accounts. Live remained at 39,000 deliveries and zero public web modules. The clone reached 39,001 deliveries and seven public web modules. Both databases were online. |
 
 The first HTTP run exposed a private audit-helper failure under the scoped Admin module. SQL error 515 came from the hidden procedure name. We passed fixed names to a private audit helper and kept all seven grants unchanged. The focused HTTP request returned 200, and the following full regression exited 0.
 
@@ -64,24 +64,14 @@ The full HTTP verifier reported seven passing groups and exit code 0. It authent
 
 We ran three additional protected HTTP checks on separate fixtures. A finance expense produced one outflow posting. A refund cleared the paid balance, voided the invoice, canceled the booking, released the vehicle and produced one refund posting. A new workshop job escalated to level 1 after its promised time and produced one open overdue alert.
 
-Edge passed nine logins, five role home screens, the inquiry form, sales filtering, automatic stock refresh, refresh error recovery and 1440 × 960 and 1280 × 720 viewports. These are the approved run's captures.
+Edge passed nine logins, five role home screens, the inquiry form, sales filtering, automatic stock refresh, refresh error recovery and 1440 × 960 and 1280 × 720 viewports. These captures come from the same run.
 
-- [Sign in](screenshots/push9-login.png) and [Administrator sales](screenshots/push9-sales-dashboard.png)
-- [Consultant leads](screenshots/push9-consultant-leads.png) and [Inventory stock](screenshots/push9-inventory-stock.png)
-- [Workshop](screenshots/push9-workshop.png) and [Finance ledger](screenshots/push9-finance-ledger.png)
+- [Sign in](screenshots/console-login.png) and [Administrator sales](screenshots/console-sales-dashboard.png)
+- [Consultant leads](screenshots/console-consultant-leads.png) and [Inventory stock](screenshots/console-inventory-stock.png)
+- [Workshop](screenshots/console-workshop.png) and [Finance ledger](screenshots/console-finance-ledger.png)
 
-## Remaining acceptance checks
+## Known limits
 
-The precise post-consumption and pre-dispatch disconnect window remains unmeasured. The SQL module commits consumption before dispatch and exposes no synchronization point between them. We kept the deployment free of a debug gate. We verified one-use consumption, replay rejection after a business failure, rollback during business SQL and idempotent retry after commit.
+We did not separately time a client disconnect between capability consumption and dispatch. The SQL module commits consumption before dispatch and exposes no synchronization point between them. We verified one-use consumption, replay rejection after a business failure, rollback during business SQL and safe retry after commit.
 
-The console is a loopback classroom deployment tied to the verification clone. Any live release needs separate approval. We performed no Git operations. The baseline remained `47399b91aad996e9fe624d6d74a8abd86b5221c2` and we preserved the separate Phase 6 replay.
-
-## Push 9 review set
-
-- `09_Frontend/app.js`, `catalog.js`, `database.js`, `index.html`, `runner.js`, `server.js`, `styles.css` and `worker-transport.js`.
-- `09_Frontend/verify-bridge.js`, `verify-browser.js`, `verify-cancellation.js`, `verify-runner.sql`, `verify.js` and `verify.ps1`.
-- `09_Frontend/README.md`, `PROTECTED-RUNTIME.md`, `SECURITY-VERIFY.md`, `PUSH9-EVIDENCE.md` and `PUSH9-RUNNER-EVIDENCE.txt`.
-- The ten linked `09_Frontend/screenshots/push9-*.png` captures.
-- `db/24_web.sql`, `db/errors.md`, `tools/sql/Sync-WebVerify.ps1`, `README.md`, `docs/HANDOFF.md`, `docs/database_setup.md` and `docs/design/conceptual_model.md`.
-
-Keep `05_Transactions/Phase6_T1_T2_T3.sql`, the runtime, backups, candidate inventories, raw logs, browser profiles, local packages, executable copies and any runtime secrets outside the staging set.
+The console is a loopback classroom deployment tied to the verification clone.

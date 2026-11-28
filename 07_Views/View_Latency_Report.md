@@ -1,4 +1,4 @@
-# Phase 8 Views and Performance Comparison
+# Views and Performance Comparison
 
 Usman Ibrahim (24i-2038) and Alishba Inam (24i-2036)
 

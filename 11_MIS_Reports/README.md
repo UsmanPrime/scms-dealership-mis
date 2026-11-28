@@ -45,3 +45,7 @@ The earlier screenshots linked in the first table are labeled SQL export preview
 One additional booking and completed delivery brought the clone to 39,016 non-cancelled bookings, 39,004 deliveries and PKR 298,166,642,000 in paid invoiced sales. Available vehicles fell to 984. Reserved stayed at 12, Sold stayed at zero, and 768 available vehicles remained over 90 days old. The clone has 300,013 inquiries, 19,196 open uncontacted hot leads and a 719.99-minute mean first response. Approval totals are two pending, 112 approved or executed and one rejected.
 
 After the smoke, the ledger shows PKR 298,448,948,668 in signed Sale receipts, PKR 145,131,000 in net refunds and PKR 163,455,431 in expenses and procurement. Subtracting refunds gives PKR 298,303,817,668 net receipts. Subtracting expenses and procurement gives PKR 298,140,362,237 net cash movement. The paid invoiced sales total follows delivered booking invoices. The ledger also includes other receipts and adjustments. The tagged invoice settled PKR 4,872,000 through two payments and two ledger postings. The outstanding balance across the clone remained zero.
+
+## Decision support
+
+The Decision Support Centre adds replenishment proposals and related-record reconciliation to the existing MIS screens. [Design and acceptance](Decision_Support.md)

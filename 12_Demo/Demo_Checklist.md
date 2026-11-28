@@ -2,7 +2,7 @@
 
 ## Before opening the console
 
-- [ ] Confirm `ScmsDB_WebVerify` is online. Confirm the runner and issuer started from the approved protected copy and that both startup messages identify the clone.
+- [ ] Confirm the approved disposable demo database is online. Confirm the runner and issuer started from the approved protected copy and that both startup messages identify the clone.
 - [ ] Open the console on loopback. Sign in privately. Confirm the expected role and branch.
 - [ ] Choose a seeded customer, available vehicle, eligible consultant and branch with workshop staff. Keep a second independently assigned inquiry for the duplicate attempt.
 - [ ] Reserve references and record returned IDs. Do not reuse a reference for a different action.
@@ -10,7 +10,7 @@
 
 ## Reconcile a completed trace
 
-Connect a reviewer-authorized SQL session directly to the clone. Set the booking reference to the trace chosen for review. The documented Push 9 trace is `BK-2026-80efb699` with invoice `INV-ISB-01-2026-000016` and job `JC-80efb699`.
+Connect a reviewer-authorized SQL session directly to the clone. Set the booking reference to the trace chosen for review. The documented trace is `BK-2026-80efb699` with invoice `INV-ISB-01-2026-000016` and job `JC-80efb699`.
 
 ```sql
 DECLARE @booking_no varchar(20) = 'BK-2026-80efb699';
@@ -35,3 +35,9 @@ SELECT job_no,status FROM dbo.ServiceJob WHERE job_no='JC-80efb699';
 - [ ] Confirm the inventory transfer has a matched send and receive. Confirm the workshop issue appears once.
 - [ ] Test a denied operation from an ineligible role and sign out.
 - [ ] Record the instance, branch, time and resulting IDs for a new run. Keep customer identity and classroom credentials out of recordings and exports.
+
+## Decision support
+
+- [ ] Verify the authorized DSS role and branch in the disposable classroom runtime.
+- [ ] Show a replenishment proposal and a suggested source. Explain independent proposals.
+- [ ] Show a financial category, an expanded reference and a CSV export. Keep the rollback-fixture results available. [DSS walkthrough](Demo_Script.md#decision-support-centre)

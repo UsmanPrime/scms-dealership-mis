@@ -93,7 +93,7 @@ The PDF is 879876 bytes and has exactly 11 valid pages. Validation opens it with
 
 `e7a9cf47812c2579c4efdd7f76608ca091397a7303854940629be65ba824823b`
 
-The approved consistency corrections are recorded in `phase2a_review.md`. R03 is AppUser (1,1) to Employee (0,N) under OQ2. The final DDL has a nonnullable, nonunique `AppUser.employee_id` FK. The logical connector has a crow's foot at AppUser and exactly one Employee.
+The consistency corrections are recorded in `modelling_review.md`. R03 is AppUser (1,1) to Employee (0,N) under OQ2. The final DDL has a nonnullable, nonunique `AppUser.employee_id` FK. The logical connector has a crow's foot at AppUser and exactly one Employee.
 
 ## Retained Chen crossings
 
@@ -144,4 +144,3 @@ The approved consistency corrections are recorded in `phase2a_review.md`. R03 is
 - ApprovalPolicy to GOVERNED_BY crosses AppUser to CREATED_BY (e_40 and e_64).
 - ApprovalAction to HAS_ACTION crosses AppUser to CREATED_BY (e_44 and e_64).
 - AppUser to REQUESTS crosses AppUser to CREATED_BY (e_59 and e_64).
-

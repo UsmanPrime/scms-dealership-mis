@@ -1,6 +1,20 @@
 'use strict';
 
 const misReports = {
+    'mis-replenish': {
+        dates: 'Current branch stock', noDates: true, homeBranch: true,
+        kpis: ['shortage_lines', 'covered_by_incoming', 'transfer_lines', 'procurement_lines'],
+        details: ['Recommendations', 'Suggested source branches'],
+        note: 'Compare each branch and item independently. Different destinations can rely on the same surplus. Confirm current stock at the source before submitting an existing transfer or procurement operation.'
+    },
+    'mis-reconcile': {
+        dates: 'Business event dates', homeBranch: true,
+        categories: ['Payment ledger', 'Procurement expense', 'Executed refund', 'Trade-in expense',
+            'Warranty postings', 'Procurement stock', 'Vehicle delivery', 'Paired stock transfer'],
+        kpis: ['eligible_checks', 'reconciled', 'exceptions'],
+        details: ['Exceptions', 'All eligible checks'],
+        note: 'Checks compare linked records with the posting rule. An event can participate in more than one check. Review exceptions before taking corrective action.'
+    },
     'mis-sales': {
         dates: 'Booking and inquiry dates', catalogue: true, consultant: true,
         kpis: ['bookings', 'completed_deliveries', 'invoiced_sales_pkr', 'booking_conversion_pct', 'delivery_conversion_pct'],
@@ -49,14 +63,17 @@ function setupMis(area) {
     const filters = state.mis[area.key] ||= { branch: '', from: '', to: '', make: '', model: '', consultant: '', detail: '0' };
     state.branch = filters.branch;
     $('branch-filter').value = filters.branch;
+    if (config.homeBranch && state.me.role !== 'Administrator') {
+        $('branch-filter').parentElement.hidden = true;
+    }
     $('mis-note').textContent = config.note + ' All figures use demonstration data.';
-    $('mis-dates').textContent = config.dates + ' (Pakistan time)';
+    $('mis-dates').textContent = config.dates + (config.noDates ? '' : ' (Pakistan time)');
     $('mis-detail').replaceChildren(option('0', 'Summary'), ...config.details.map((name, i) => option(i + 1, name)));
     $('mis-detail').value = filters.detail;
     $('mis-csv').disabled = true;
     $('mis-print').disabled = true;
     for (const name of ['from', 'to', 'make', 'model', 'consultant']) {
-        if (['make', 'model'].includes(name) && !config.catalogue || name === 'consultant' && !config.consultant) continue;
+        if (config.noDates || ['make', 'model'].includes(name) && !config.catalogue || name === 'consultant' && !config.consultant) continue;
         const caption = node('label', name === 'consultant' ? 'Consultant ID' : label(name));
         const input = node(['make', 'model'].includes(name) ? 'select' : 'input');
         input.name = name;
@@ -71,6 +88,15 @@ function setupMis(area) {
             input.max = '9999-12-30';
         }
         input.value = filters[name];
+        caption.append(input);
+        fields.append(caption);
+    }
+    if (config.categories) {
+        const caption = node('label', 'Check category');
+        const input = node('select');
+        input.name = 'category';
+        input.append(option('', 'All check categories'), ...config.categories.map((name, i) => option(i + 1, name)));
+        input.value = filters.category || '';
         caption.append(input);
         fields.append(caption);
     }
@@ -103,7 +129,7 @@ async function populateMisCatalogue(area, fields, filters) {
 function applyMisFilters() {
     const form = $('filters');
     const current = state.mis[state.area.key];
-    for (const field of ['branch', 'from', 'to', 'make', 'model', 'consultant']) current[field] = form.elements.namedItem(field)?.value || '';
+    for (const field of ['branch', 'from', 'to', 'make', 'model', 'consultant', 'category']) current[field] = form.elements.namedItem(field)?.value || '';
     state.branch = current.branch;
     state.offset = 0;
     state.sort = null;
@@ -122,6 +148,8 @@ function renderMisSummary() {
         card.append(node('dt', misCaption(key)), node('dd', total[key] == null ? 'Unavailable' : display(key, total[key])));
         kpis.append(card);
     }
+    section.replaceChildren(kpis);
+    if (!config.chart) return;
     const [dimension, metric] = config.chart;
     const rows = state.rows.filter(row => row.section === dimension);
     if (dimension.includes('month')) rows.sort((a, b) => a.label.localeCompare(b.label));
@@ -138,7 +166,6 @@ function renderMisSummary() {
         line.append(node('span', row.label), bar, node('span', display(metric, row[metric]), 'number'));
         chart.append(line);
     }
-    section.replaceChildren(kpis);
     if (chartRows.length) section.append(node('h2', misCaption(metric) + ' by ' + dimension.toLowerCase()), chart);
 }
 

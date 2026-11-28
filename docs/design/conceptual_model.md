@@ -17,9 +17,9 @@ Conventions used in every section:
 
 `WebCapability` is internal SQL state for the web bridge. We store `token_hash` and `payload_hash` as SHA2-256 binary digests, `app_user_id` as the authenticated actor, `role_name` and `credential_version` as the identity at issuance, and `expires_at` in UTC. The token digest is the primary key. SQL validates the actor against AppUser, Employee, Role and Branch when issuing and consuming the credential. SQL removes the capability before the business transaction starts. The issuer and runner receive procedure permissions only. This table does not change the dealership relationships or the definitions of the existing business entities.
 
-## 1. Changes from plan
+## 1. Changes from the first design
 
-We started from the original 47 candidate entities and supporting objects. These are the changes, each with its reason.
+We started from our first list of 47 candidate entities and supporting objects. These are the changes, each with its reason.
 
 | # | Change | Reason |
 |---|---|---|
@@ -34,11 +34,11 @@ We started from the original 47 candidate entities and supporting objects. These
 | C9 | Workshop kept as its own entity, linked to Branch by HOUSES (1:1) | The rubric names Workshop. Not every branch has a workshop, and bays belong to the workshop, not the branch. |
 | C10 | Branch type is only Showroom or Warehouse | A workshop is modelled by C9, so the type no longer needs a Workshop value. |
 | C11 | Removed `customer_id` from Booking | The customer is already determined by `inquiry_id`. Keeping both would be a transitive dependency. |
-| C12 | `trg_BranchStock_NoNegative` from PLAN B4 replaced | A CHECK on BranchStock runs before any AFTER trigger on BranchStock, so that trigger could never raise its error. The rule now sits in the triggers where the change starts (BR05). |
+| C12 | `trg_BranchStock_NoNegative` from our first design replaced | A CHECK on BranchStock runs before any AFTER trigger on BranchStock, so that trigger could never raise its error. The rule now sits in the triggers where the change starts (BR05). |
 | C13 | No separate `ApprovalAction` history trigger | ApprovalAction is itself the history. Procedures write one row per decision. |
 | C14 | Added `TradeInValuation.resulting_vehicle_id` | An accepted trade in becomes stock, and we need to trace the car back to its valuation. |
 
-We corrected 7 monetary declarations from DECIMAL(12,2) to DECIMAL(14,2) in Phase 2b to match the money convention and current task. This widens capacity without changing scale or business rules. GRANTS.granted_at maps to DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(), consistent with our UTC timestamp convention. No column or relationship was added.
+We corrected 7 monetary declarations from DECIMAL(12,2) to DECIMAL(14,2) in Phase 2b to match the money convention. This widens capacity without changing scale or business rules. GRANTS.granted_at maps to DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(), consistent with our UTC timestamp convention. No column or relationship was added.
 
 ### Core and supporting entities
 
@@ -58,7 +58,7 @@ Every entity the rubric names exists with a recognisable name: Customer, Inquiry
 
 ## 2. Requirement coverage
 
-Each row is one numbered requirement or one sub point in docs/requirements.md. "Phase" points to the deliverable that proves it when the answer is a report rather than a database object. Procedure, trigger and view names follow the CLAUDE.md naming rules and are created in phases 3 to 8.
+Each row is one numbered requirement or one sub point in docs/requirements.md. "Phase" points to the deliverable that proves it when the answer is a report rather than a database object. Procedure, trigger and view names follow the project naming rules.
 
 | Req | Requirement point | Entities | Procedures | Triggers, views, other |
 |---|---|---|---|---|
@@ -203,7 +203,7 @@ Each row is one numbered requirement or one sub point in docs/requirements.md. "
 
 For each entity we give its purpose, the requirements it serves, its type, its keys and an attribute table. Columns of the attribute table: Attribute, Kind, SQL Server type, Null (N = NOT NULL, Y = NULL allowed), Default, CHECK rule, Sensitivity.
 
-Why surrogate keys in general: natural keys in this domain are long strings (chassis numbers, CNIC hashes), some can change (a customer gives a CNIC later, a branch code is renamed), and some are sensitive. A narrow integer key keeps foreign keys and indexes small and stable. We still keep every natural key as a UNIQUE constraint so duplicates are impossible. Tables expected to pass about two billion rows over the life of the system, or that take the high volume load from PLAN B5, use `BIGINT IDENTITY`. The others use `INT IDENTITY`.
+Why surrogate keys in general: natural keys in this domain are long strings (chassis numbers, CNIC hashes), some can change (a customer gives a CNIC later, a branch code is renamed), and some are sensitive. A narrow integer key keeps foreign keys and indexes small and stable. We still keep every natural key as a UNIQUE constraint so duplicates are impossible. Tables expected to pass about two billion rows over the life of the system, or that take the high volume load from requirement 6, use `BIGINT IDENTITY`. The others use `INT IDENTITY`.
 
 ### 3.1 Organisation and Security
 
@@ -1880,4 +1880,3 @@ Points the requirements leave open, with the assumption we chose. If the instruc
 | OQ18 | What runs the scheduled procedures (BR17, BR23, BR34, release of Completed consultants)? | SQL Server Agent in Developer Edition. If Agent is not available on a machine, the backend scheduler calls the same procedures. |
 | OQ19 | Which time zone are timestamps in? | All stored in UTC. Pakistan time (UTC+5) is applied only for display and for month boundaries in budgets and reports. |
 | OQ20 | Can a customer have several active bookings? | Yes, for different vehicles (a fleet buyer). BR01 only limits bookings per vehicle. |
-

@@ -143,6 +143,8 @@ const actions = {
 };
 
 const areas = {
+    'mis-replenish': { title: 'Inventory replenishment', roles: [admin, inventory], group: 'Decision Support Centre' },
+    'mis-reconcile': { title: 'Financial reconciliation', roles: [admin, finance], group: 'Decision Support Centre' },
     tradeins: { title: 'Trade-in valuations', roles: [admin, sales, inventory], group: 'Sales' },
     'job-parts': { title: 'Job parts', roles: [admin, workshop], group: 'Service' },
     vehicles: { title: 'Available vehicles', roles: all, group: 'Inventory', live: true },

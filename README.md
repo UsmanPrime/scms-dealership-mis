@@ -24,6 +24,24 @@ We built SCMS for the FAST-NUCES Database Systems course. It follows a customer 
 
 The five MIS reports cover sales performance, inventory and ageing, lead response and delivery, financial management, and approvals. Users can filter reports, open detail views and export CSV. The coursework also covers consultant workload, warranty jobs, trade-in intake, branch budgets, financial audit trails, and discount, stock transfer, refund and procurement approvals. [Report guide](11_MIS_Reports/README.md) · [Requirements coverage](10_Design_Rationale/Final_Requirements.md) · [Mobile stock receipt](09_Frontend/screenshots/final-receipt-mobile.png)
 
+## Decision Support Centre
+
+The replenishment report accounts for reservations and outstanding orders before suggesting branch transfers and purchases. Financial reconciliation compares eligible payments, receipts, refunds, trade-ins, warranty postings, stock movements and deliveries with their related records. Both reports are read-only. [Design, evidence and viva examples](11_MIS_Reports/Decision_Support.md) · [Mobile DSS](09_Frontend/screenshots/dss-mobile.png)
+
+~~~mermaid
+flowchart LR
+    S["Thresholds, reservations and ordered stock"] --> R["Transfer, procure or wait recommendation"]
+    F["Business records and ledger links"] --> E["Match or flag exception"]
+    R --> H["Staff review and existing workflows"]
+    E --> H
+~~~
+
+| Replenishment | Financial reconciliation |
+| --- | --- |
+| [![Inventory replenishment recommendations](09_Frontend/screenshots/dss-replenishment.png)](09_Frontend/screenshots/dss-replenishment.png) | [![Financial reconciliation detail](09_Frontend/screenshots/dss-reconciliation.png)](09_Frontend/screenshots/dss-reconciliation.png) |
+
+
+
 ## Architecture and authorization
 
 ~~~mermaid
@@ -94,6 +112,8 @@ flowchart TD
     end
 ~~~
 
+The detailed diagram set covers role scope, trade-in, receiving, workshop routing, approvals and the shared MIS/DSS read path. [Architecture and workflows](docs/Architecture_and_Workflows.md)
+
 ## Database design and evidence
 
 The core schema has **50 tables, 472 columns and 117 foreign keys**. We mapped the ERD to relational keys and analyzed functional dependencies through BCNF. The query catalog contains **35 queries**. Booking, assignment and payment use transactions. A filtered unique index protects active vehicle bookings, and set-based triggers apply stock movements and audit financial postings. [ERD](01_ERD/ERD.pdf) · [Relational schema](02_Schema/Relational_Schema.pdf) · [Normalization](03_Normalization/Normalization.pdf) · [Query catalog](04_SQL/Query_Catalog.md) · [Trigger report](06_Triggers/Triggers_Report.pdf)
@@ -122,8 +142,10 @@ Use Windows, SQL Server 2022 Developer, ODBC Driver 18, SSMS or `sqlcmd`, and No
    sqlcmd -S 'localhost\SCMS2022' -E -C -I -b -i db/23_indexes.sql
    ~~~
 
-3. Prepare a separate verification database and two restricted Windows identities. Install the locked dependencies with `npm ci` in `tools/bench`. Follow the console guide for bridge deployment and startup. Start the runner first, then the issuer, and open the issuer's printed loopback URL. [Console setup](09_Frontend/README.md#approved-clone-verification-order) · [Protected runtime](09_Frontend/PROTECTED-RUNTIME.md)
+3. Prepare a separate verification database and two restricted Windows identities. Install the locked dependencies with `npm ci` in `tools/bench`. Follow the console guide for bridge deployment and startup. Start the runner first, then the issuer, and open the issuer's printed loopback URL. [Console setup](09_Frontend/README.md#clone-verification-order) · [Protected runtime](09_Frontend/PROTECTED-RUNTIME.md)
 4. For the classroom build, use the separately supplied classroom credentials and the disposable demonstration runtime. [Classroom walkthrough](09_Frontend/Classroom_Launch.md) · [Viva demo](12_Demo/Demo_Script.md)
+
+The private Classroom ZIP includes the synthetic sign-in sheet. [Classroom accounts](docs/Classroom_Accounts.md) · [Release contents](docs/Release_Contents.md)
 
 ## Repository map
 

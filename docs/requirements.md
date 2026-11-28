@@ -1,6 +1,6 @@
 # Project Requirements
 
-Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copied without changes).
+Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts). Submission instructions are omitted from this copy.
 
 ---
 
@@ -10,33 +10,15 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 > **Deadline:** 28<sup>th</sup> November,2026
 
-# Instructions 
-
-- All submissions must be made on Google Classroom.
-
-- Groups of up to 3 members are allowed; cross-section groups are not permitted.
-
-- Students are solely responsible for checking the final ZIP for corrupt files or viruses.
-
-- Be prepared for a viva or any follow-up evaluation after submission.
-
-- AI tools may be used .
-
-- Zero marks will be awarded to students involved in plagiarism.
-
-- Late submission is not allowed.
-
-- The deadline will not be extended further because in the next week you will be having demos for this project.
-
-# Smart Car Showroom Management System with Secure Transactions & Role-Based Control 
+# Smart Car Showroom Management System with Secure Transactions & Role-Based Control
 
 > A national automobile dealership chain operates showrooms and service workshops in multiple cities. Every day it receives thousands of customer inquiries, test-drive requests and vehicle bookings through its website, mobile app, call centre and walk-in customers. To manage sales, vehicle inventory, servicing and payments efficiently, the company plans to develop a Smart Car Showroom Management Information System (MIS).
 >
 > The system will be used by multiple stakeholders, including sales consultants, workshop managers, inventory managers, finance officers and administrators. It must support real-time coordination, highvolume transactions, secure data handling, analytical reporting, database-level automation and performance optimization, along with a complete frontend interface, making it a full-fledged enterpriselevel system.
 
-# System Requirements 
+# System Requirements
 
-## 1. Customer Inquiry & Booking 
+## 1. Customer Inquiry & Booking
 
 > Customers can submit inquiries and bookings by providing:
 
@@ -56,7 +38,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Support filtering and prioritization of leads (e.g., hot leads, ready-to-buy customers)
 
-## 2. Sales Team Management 
+## 2. Sales Team Management
 
 > The system maintains records of sales consultants, including:
 
@@ -94,7 +76,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Tracking of allocated vs sold/delivered vehicles and issued vs consumed parts
 
-## 4. Service Workshop Coordination 
+## 4. Service Workshop Coordination
 
 > Service workshops provide real-time updates about:
 
@@ -128,7 +110,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Financial audit trails
 
-## 6. High-Volume Transaction Processing 
+## 6. High-Volume Transaction Processing
 
 > The system must handle a large number of concurrent operations such as:
 
@@ -148,7 +130,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Handling of race conditions and conflicts (e.g., two customers booking the same car with the same chassis number at the same time)
 
-## 7. Secure Transaction Requirements 
+## 7. Secure Transaction Requirements
 
 > Certain operations involve multiple dependent steps and must be treated as a single logical unit (transaction). Examples:
 
@@ -186,7 +168,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Restricted data visibility per role
 
-## 9. Approval-Based Workflow 
+## 9. Approval-Based Workflow
 
 > Critical actions must follow an approval process. Examples:
 
@@ -234,7 +216,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Interactive filtering and drill-down analysis
 
-## 12. Audit & Monitoring 
+## 12. Audit & Monitoring
 
 > The system should maintain logs of:
 
@@ -252,11 +234,11 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Support for auditing and compliance checks
 
-## 13. Advanced Database Behaviour & Automation 
+## 13. Advanced Database Behaviour & Automation
 
 > The system must incorporate database-level intelligent mechanisms to automate operations and improve performance.
 
-### Triggers (Event-Driven Automation) 
+### Triggers (Event-Driven Automation)
 
 > The database should automatically respond to critical events such as:
 
@@ -276,7 +258,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Reduction of manual intervention in critical workflows
 
-### Views (Logical Data Abstraction & Access Control) 
+### Views (Logical Data Abstraction & Access Control)
 
 > The system must define multiple database views to:
 
@@ -294,7 +276,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Measurement of query latency differences when using views versus base tables
 
-## 14. Performance Optimization & Indexing 
+## 14. Performance Optimization & Indexing
 
 > Given the high-volume nature of the system, database performance must be critically analysed. **Custom Indexing** Students must:
 
@@ -314,7 +296,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
   - Cases where indexing may introduce overhead (e.g., inserts/updates)
 
-## 15. Frontend Requirements 
+## 15. Frontend Requirements
 
 > The system must include a complete user interface:
 
@@ -328,7 +310,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 > **16. Database Design Requirements** Students must design and submit:
 
-### ERD (Entity Relationship Diagram) 
+### ERD (Entity Relationship Diagram)
 
 - Identify all entities
 
@@ -336,13 +318,13 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Include primary and foreign keys
 
-### Relational Schema 
+### Relational Schema
 
 - Convert ERD into tables
 
 - Clearly define attributes, primary keys and foreign keys
 
-## 17. Design Rationale 
+## 17. Design Rationale
 
 > Students must provide justification for:
 
@@ -356,7 +338,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 - Indexing and performance considerations
 
-## 18. Full-Fledged System Expectations 
+## 18. Full-Fledged System Expectations
 
 > The project should be treated as a complete system, not just a database. Students must demonstrate:
 
@@ -390,7 +372,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 
 > **Deliverables & Marking Rubric**
 
-# Deliverables 
+# Deliverables
 
 <table>
 <colgroup>
@@ -516,7 +498,7 @@ Source: DB_Project.docx and Deliverables_and_Rubric.docx (course handouts, copie
 </tbody>
 </table>
 
-# Submission Structure 
+# Submission Structure
 
 Submit one ZIP file on Google Classroom named **24I-XXXX_24I-XXXX_24I-XXXX.zip**, organised as follows:
 
@@ -596,7 +578,7 @@ Submit one ZIP file on Google Classroom named **24I-XXXX_24I-XXXX_24I-XXXX.zip**
 >
 > role)
 
-# Marks Summary 
+# Marks Summary
 
 <table>
 <colgroup>
@@ -707,7 +689,7 @@ Submit one ZIP file on Google Classroom named **24I-XXXX_24I-XXXX_24I-XXXX.zip**
 </tbody>
 </table>
 
-# Penalties 
+# Penalties
 
 | **Issue**                                                                                                                                                    | **Penalty**                                |
 |--------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|

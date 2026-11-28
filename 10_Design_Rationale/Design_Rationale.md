@@ -91,7 +91,7 @@ The login checks a salted bcrypt hash with cost 12. SQL Server encrypts selected
 
 We bound the capability to an actor, role, credential version, expiry and exact operation payload. SQL consumes it before it starts the protected operation. The issuer and runner have separate grants. Their protected copy holds reviewed executable and dependency bytes. The launcher uses the pinned Node executable and a locked-down module and executable search path.
 
-Push 9 verified the separate Windows accounts and checked seven public grants. A valid request succeeded. Modified, expired, wrong-role and replayed requests were denied in that run. Two concurrent redemptions produced one success and one rejection. A committed transfer could be retried with the existing transfer reference without creating extra movements.
+Our web verification run checked the separate Windows accounts and the seven public grants. A valid request succeeded. Modified, expired, wrong-role and replayed requests were denied in that run. Two concurrent redemptions produced one success and one rejection. A committed transfer could be retried with the existing transfer reference without creating extra movements.
 
 We observed a real runner cancellation while business SQL waited on a stock lock. No stock movement posted and a subsequent protected read succeeded. We also observed a client disconnect after a committed operation. That case kept the two transfer postings. We did not isolate or time a disconnect after consumption and before dispatch. The consumed token cannot be reused. When the client does not know the outcome, we look up the receipt, transfer reference or booking state first.
 
@@ -147,4 +147,20 @@ The application benefits from keeping the current workflow small. Procurement re
 
 Reviewers can use the exported clone evidence and the existing browser captures independently of the local runtime. The live walkthrough requires the protected Windows and SQL identities and an approved publication of the final assets.
 
-![Administrator console, captured in Push 9](../09_Frontend/screenshots/push9-sales-dashboard.png)
+![Administrator console](../09_Frontend/screenshots/final-dashboard-desktop.png)
+
+## Team and work division
+
+We split the deliverables evenly and reviewed each other's parts so that both of us can explain the whole system.
+
+| Usman Ibrahim (24i-2038) | Alishba Inam (24i-2036) |
+| --- | --- |
+| Conceptual model and project structure | Relational mapping, schema diagram and normalization |
+| ERD in Chen and crow's foot notation | DDL, database roles, sample and bulk data |
+| Stored triggers, auditing and event outbox | Report queries, transactions and concurrency tests |
+| Role-based web application and its verification | Role views and the view latency study |
+| MIS dashboards, design rationale and final integration | Indexing and query performance analysis |
+
+## Decision support and release architecture
+
+The original requirements cover low-stock alerts, audit trails and management reporting. MIS describes recorded activity. The two additional DSS procedures interpret that data through fixed SQL rules. Replenishment proposes actions after considering reservations and incoming orders. Reconciliation flags differences between related business records. Both reuse guarded report reads and leave the persistent schema and transaction procedures unchanged. [Architecture and workflows](../docs/Architecture_and_Workflows.md) · [DSS design and results](../11_MIS_Reports/Decision_Support.md)

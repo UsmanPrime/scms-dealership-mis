@@ -66,6 +66,262 @@ BEGIN
         OR (@username IS NULL AND u.app_user_id=@user_id));
 END;';
 
+    EXEC sys.sp_executesql N'CREATE OR ALTER PROCEDURE dbo.usp_DssReplenishment
+    @branch int=NULL,@offset int=0,@filters nvarchar(60)=NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @home int,@role varchar(30),
+        @detail int=COALESCE(TRY_CONVERT(int,JSON_VALUE(@filters,''$[5]'')),0);
+    EXEC dbo.usp_AuthorizeOrThrow ''stock.read'',@actor_branch=@home OUTPUT,@role=@role OUTPUT;
+    IF @role NOT IN (''Administrator'',''InventoryManager'') OR
+       (@role<>''Administrator'' AND @branch IS NOT NULL AND @branch<>@home)
+        THROW 50012,''This inventory branch is outside your scope.'',1;
+    IF @detail NOT IN (0,1,2) OR @offset<0 THROW 50013,''Invalid replenishment filter.'',1;
+    IF @role<>''Administrator'' SET @branch=@home;
+
+    ;WITH incoming AS (
+        SELECT o.branch_id,l.item_id,SUM(CONVERT(bigint,l.quantity)-l.qty_received) AS pending
+        FROM dbo.ProcurementOrder o JOIN dbo.ProcurementOrderLine l ON l.procurement_order_id=o.procurement_order_id
+        WHERE o.status=''Ordered'' AND o.order_type=''Parts'' AND l.qty_received<l.quantity
+        GROUP BY o.branch_id,l.item_id
+    ), shortages AS (
+        SELECT s.branch_id,s.branch_code,s.item_id,s.sku,s.qty_on_hand,s.qty_reserved,s.available_qty,
+            s.reorder_level,CONVERT(bigint,s.reorder_level)-s.available_qty AS shortage,
+            COALESCE(i.pending,0) AS pending
+        FROM dbo.vw_Inventory_BranchStock s JOIN dbo.Branch b ON b.branch_id=s.branch_id AND b.is_active=1
+        LEFT JOIN incoming i ON i.branch_id=s.branch_id AND i.item_id=s.item_id
+        WHERE (@branch IS NULL OR s.branch_id=@branch) AND s.available_qty<s.reorder_level
+    )
+    SELECT *,CASE WHEN shortage>pending THEN shortage-pending ELSE 0 END AS shortage_after_incoming
+    INTO #shortages FROM shortages;
+
+    ;WITH donors AS (
+        SELECT s.branch_id,s.item_id,d.branch_code AS source_branch,
+            CONVERT(bigint,d.available_qty)-d.reorder_level AS surplus,
+            s.shortage_after_incoming
+        FROM #shortages s JOIN dbo.vw_Inventory_BranchStock d ON d.item_id=s.item_id AND d.branch_id<>s.branch_id
+        JOIN dbo.Branch b ON b.branch_id=d.branch_id AND b.is_active=1
+        WHERE d.available_qty>d.reorder_level AND s.shortage_after_incoming>0
+    ), ranked AS (
+        SELECT *,COALESCE(SUM(surplus) OVER (
+            PARTITION BY branch_id,item_id ORDER BY surplus DESC,source_branch ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+        ),0) AS earlier_surplus FROM donors
+    )
+    SELECT branch_id,item_id,source_branch,
+        CASE WHEN surplus<shortage_after_incoming-earlier_surplus THEN surplus
+             ELSE shortage_after_incoming-earlier_surplus END AS transfer_qty
+    INTO #suggested FROM ranked WHERE earlier_surplus<shortage_after_incoming;
+
+    SELECT s.*,COALESCE(x.transfer_qty,0) AS transfer_qty,
+        s.shortage_after_incoming-COALESCE(x.transfer_qty,0) AS procure_qty
+    INTO #recommendations
+    FROM #shortages s LEFT JOIN (
+        SELECT branch_id,item_id,SUM(transfer_qty) AS transfer_qty FROM #suggested GROUP BY branch_id,item_id
+    ) x ON x.branch_id=s.branch_id AND x.item_id=s.item_id;
+
+    IF @detail=0
+        SELECT ''Total'' AS section,COUNT(*) AS shortage_lines,
+            COUNT(CASE WHEN shortage_after_incoming=0 THEN 1 END) AS covered_by_incoming,
+            COUNT(CASE WHEN transfer_qty>0 THEN 1 END) AS transfer_lines,
+            COUNT(CASE WHEN procure_qty>0 THEN 1 END) AS procurement_lines
+        FROM #recommendations;
+    ELSE IF @detail=1
+        SELECT branch_code,sku,shortage,transfer_qty,procure_qty,
+            CASE WHEN shortage_after_incoming=0 THEN ''Wait for ordered stock''
+                 WHEN procure_qty=0 THEN ''Transfer stock''
+                 WHEN transfer_qty>0 THEN ''Transfer and procure''
+                 ELSE ''Procure stock'' END AS recommendation,
+            qty_on_hand,qty_reserved,available_qty,reorder_level,pending AS incoming_ordered,shortage_after_incoming,item_id,
+            CASE WHEN shortage_after_incoming=0 THEN ''Outstanding ordered units cover the current shortage.''
+                 WHEN procure_qty=0 THEN ''Other branches have enough stock above their own thresholds.''
+                 WHEN transfer_qty>0 THEN ''Surplus covers part of the shortage after incoming orders.''
+                 ELSE ''No active branch has transferable surplus after the threshold check.'' END AS explanation
+        FROM #recommendations ORDER BY branch_code,sku
+        OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY;
+    ELSE
+        SELECT s.branch_code AS receiving_branch,s.sku,p.source_branch,p.transfer_qty,
+            ''Independent proposal; confirm the source balance before requesting.'' AS explanation
+        FROM #suggested p JOIN #shortages s ON s.branch_id=p.branch_id AND s.item_id=p.item_id
+        ORDER BY receiving_branch,s.sku,p.source_branch OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY;
+END;';
+
+    EXEC sys.sp_executesql N'CREATE OR ALTER PROCEDURE dbo.usp_DssReconciliation
+    @branch int=NULL,@offset int=0,@filters nvarchar(60)=NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @home int,@role varchar(30),
+        @detail int=COALESCE(TRY_CONVERT(int,JSON_VALUE(@filters,''$[5]'')),0),
+        @category int=TRY_CONVERT(int,JSON_VALUE(@filters,''$[6]'')),
+        @from_date date=TRY_CONVERT(date,JSON_VALUE(@filters,''$[0]''),112),
+        @to_date date=TRY_CONVERT(date,JSON_VALUE(@filters,''$[1]''),112);
+    EXEC dbo.usp_AuthorizeOrThrow ''ledger.read'',@actor_branch=@home OUTPUT,@role=@role OUTPUT;
+    IF @role NOT IN (''Administrator'',''FinanceOfficer'') OR
+       (@role<>''Administrator'' AND @branch IS NOT NULL AND @branch<>@home)
+        THROW 50012,''This financial branch is outside your scope.'',1;
+    IF @detail NOT IN (0,1,2) OR @offset<0 OR @category NOT BETWEEN 1 AND 8 OR @from_date>@to_date
+        THROW 50013,''Invalid reconciliation filter.'',1;
+    IF @role<>''Administrator'' SET @branch=@home;
+
+    DECLARE @start datetime2=DATEADD(hour,-5,CONVERT(datetime2,COALESCE(@from_date,CONVERT(date,''19000101'')))),
+        @finish datetime2=DATEADD(hour,19,CONVERT(datetime2,COALESCE(@to_date,CONVERT(date,''99991230''))));
+    CREATE TABLE #checks (
+        category_id int, branch_id int, event_at datetime2(3), reference nvarchar(80), related nvarchar(100),
+        expected_count int, actual_count int, matching_count int, expected decimal(19,2), actual decimal(19,2), unit varchar(8)
+    );
+
+    -- Refund ledger postings are checked here as payments. The approval check below verifies the separate approval-to-receipt link.
+    INSERT #checks
+    SELECT 1,i.branch_id,p.paid_at,p.receipt_no,CONCAT(''Invoice '',i.invoice_no),1,x.n,x.matches,p.amount,x.amount,''PKR''
+    FROM dbo.Payment p JOIN dbo.Invoice i ON i.invoice_id=p.invoice_id
+    CROSS APPLY (SELECT COUNT(*) AS n,SUM(f.amount) AS amount,COALESCE(SUM(flags.is_match),0) AS matches
+        FROM dbo.FinancialTransaction f
+        CROSS APPLY (VALUES (CASE WHEN f.branch_id=i.branch_id
+        AND f.amount=p.amount AND f.category=CASE WHEN p.payment_type=''Refund'' THEN ''Refund'' ELSE ''Sale'' END
+        AND f.direction=CASE WHEN p.payment_type=''Refund'' THEN ''Out'' ELSE ''In'' END
+        AND f.sub_category=CASE p.payment_type WHEN ''Refund'' THEN ''BookingRefund'' WHEN ''Advance'' THEN ''BookingAdvance''
+            WHEN ''ServiceBill'' THEN ''ServiceBilling'' ELSE ''VehicleSale'' END THEN 1 ELSE 0 END)) flags(is_match)
+        WHERE f.payment_id=p.payment_id AND f.reverses_txn_id IS NULL) x
+    WHERE p.paid_at>=@start AND p.paid_at<@finish AND (@branch IS NULL OR i.branch_id=@branch)
+      AND (@category IS NULL OR @category=1);
+
+    INSERT #checks
+    SELECT 2,o.branch_id,COALESCE(o.received_at,o.ordered_at,o.created_at),o.po_no,
+        CONCAT(''Procurement order '',o.procurement_order_id),1,x.n,x.matches,l.cost,x.amount,''PKR''
+    FROM dbo.ProcurementOrder o
+    CROSS APPLY (SELECT SUM(quantity*unit_cost) AS cost FROM dbo.ProcurementOrderLine
+                 WHERE procurement_order_id=o.procurement_order_id) l
+    CROSS APPLY (SELECT COUNT(*) AS n,SUM(f.amount) AS amount,COALESCE(SUM(flags.is_match),0) AS matches
+        FROM dbo.FinancialTransaction f
+        CROSS APPLY (VALUES (CASE WHEN f.branch_id=o.branch_id
+        AND f.amount=l.cost AND f.category=''Procurement'' AND f.direction=''Out''
+        AND f.sub_category=CASE o.order_type WHEN ''Parts'' THEN ''PartsProcurement'' ELSE ''ManufacturerProcurement'' END
+        THEN 1 ELSE 0 END)) flags(is_match)
+        WHERE f.procurement_order_id=o.procurement_order_id AND f.reverses_txn_id IS NULL) x
+    WHERE o.status=''Received'' AND COALESCE(o.received_at,o.ordered_at,o.created_at)>=@start
+      AND COALESCE(o.received_at,o.ordered_at,o.created_at)<@finish AND (@branch IS NULL OR o.branch_id=@branch)
+      AND (@category IS NULL OR @category=2);
+
+    INSERT #checks
+    SELECT 3,a.branch_id,a.executed_at,CONCAT(''Approval '',a.approval_request_id),CONCAT(''Booking '',a.booking_id),
+        1,x.n,x.matches,a.requested_amount,x.amount,''PKR''
+    FROM dbo.ApprovalRequest a
+    CROSS APPLY (SELECT COUNT(*) AS n,SUM(p.amount) AS amount,COALESCE(SUM(flags.is_match),0) AS matches
+        FROM dbo.Payment p JOIN dbo.Invoice i ON i.invoice_id=p.invoice_id
+        CROSS APPLY (VALUES (CASE WHEN p.payment_type=''Refund''
+        AND p.amount=a.requested_amount AND i.booking_id=a.booking_id AND i.branch_id=a.branch_id THEN 1 ELSE 0 END)) flags(is_match)
+        WHERE p.approval_request_id=a.approval_request_id) x
+    WHERE a.request_type=''Refund'' AND a.status=''Executed'' AND a.executed_at>=@start AND a.executed_at<@finish
+      AND (@branch IS NULL OR a.branch_id=@branch) AND (@category IS NULL OR @category=3);
+
+    -- Trade-in ledger entries use the stable reference written by usp_AcceptTradeIn.
+    INSERT #checks
+    SELECT 4,i.preferred_branch_id,v.received_at,CONCAT(''Trade-in valuation '',t.valuation_id),
+        CONCAT(''Vehicle '',t.resulting_vehicle_id),1,x.n,x.matches,t.offered_price,x.amount,''PKR''
+    FROM dbo.TradeInValuation t JOIN dbo.Inquiry i ON i.inquiry_id=t.inquiry_id
+    JOIN dbo.Vehicle v ON v.vehicle_id=t.resulting_vehicle_id
+    CROSS APPLY (SELECT COUNT(*) AS n,SUM(f.amount) AS amount,COALESCE(SUM(flags.is_match),0) AS matches
+        FROM dbo.FinancialTransaction f
+        CROSS APPLY (VALUES (CASE WHEN f.branch_id=i.preferred_branch_id
+        AND f.amount=t.offered_price AND f.category=''Procurement'' AND f.direction=''Out'' THEN 1 ELSE 0 END)) flags(is_match)
+        WHERE f.sub_category=''TradeInPurchase'' AND f.reverses_txn_id IS NULL
+        AND f.description=CONCAT(N''Trade-in valuation '',t.valuation_id)) x
+    WHERE t.status=''Accepted'' AND v.received_at>=@start AND v.received_at<@finish
+      AND (@branch IS NULL OR i.preferred_branch_id=@branch) AND (@category IS NULL OR @category=4);
+
+    -- Warranty postings match the issue or return timestamp and the original outflow.
+    INSERT #checks
+    SELECT 5,m.branch_id,m.moved_at,CONCAT(m.movement_type,'' '',m.movement_id),j.job_no,
+        1,x.n,x.matches,m.quantity*m.unit_cost,x.amount,''PKR''
+    FROM dbo.StockMovement m JOIN dbo.ServiceJob j ON j.service_job_id=m.service_job_id
+    JOIN dbo.ServiceJobPart p ON p.service_job_id=m.service_job_id AND p.item_id=m.item_id AND p.is_warranty_claim=1
+    CROSS APPLY (SELECT COUNT(*) AS n,SUM(f.amount) AS amount,COALESCE(SUM(flags.is_match),0) AS matches
+        FROM dbo.FinancialTransaction f LEFT JOIN dbo.FinancialTransaction original ON original.txn_id=f.reverses_txn_id
+        CROSS APPLY (VALUES (CASE WHEN f.branch_id=m.branch_id
+        AND f.amount=m.quantity*m.unit_cost AND f.category=''Expense'' AND
+        ((m.movement_type=''Issue'' AND f.direction=''Out'' AND f.reverses_txn_id IS NULL) OR
+         (m.movement_type=''Return'' AND f.direction=''In'' AND original.direction=''Out'' AND original.txn_at=p.issued_at
+          AND original.service_job_id=m.service_job_id AND original.sub_category=''WorkshopCost'')) THEN 1 ELSE 0 END)) flags(is_match)
+        WHERE f.service_job_id=m.service_job_id AND f.txn_at=m.moved_at AND f.sub_category=''WorkshopCost'') x
+    WHERE m.movement_type IN (''Issue'',''Return'') AND m.unit_cost>0 AND m.moved_at>=@start AND m.moved_at<@finish
+      AND (@branch IS NULL OR m.branch_id=@branch) AND (@category IS NULL OR @category=5);
+
+    -- Partial receipts are checked against quantity received to date, irrespective of ledger timing.
+    INSERT #checks
+    SELECT 6,o.branch_id,COALESCE(x.last_receipt,o.received_at,o.ordered_at),o.po_no,CONCAT(''Item '',l.item_id),
+        1,1,CASE WHEN l.qty_received=COALESCE(x.quantity,0) THEN 1 ELSE 0 END,
+        l.qty_received,COALESCE(x.quantity,0),''units''
+    FROM dbo.ProcurementOrder o JOIN dbo.ProcurementOrderLine l ON l.procurement_order_id=o.procurement_order_id
+    CROSS APPLY (SELECT SUM(CONVERT(bigint,m.quantity)) AS quantity,MAX(m.moved_at) AS last_receipt FROM dbo.StockMovement m
+        WHERE m.procurement_order_id=o.procurement_order_id AND m.item_id=l.item_id AND m.branch_id=o.branch_id AND m.movement_type=''Purchase'') x
+    WHERE o.status IN (''Ordered'',''Received'') AND o.order_type=''Parts''
+      AND (l.qty_received>0 OR x.quantity>0)
+      AND (SELECT COUNT(*) FROM dbo.ProcurementOrderLine WHERE procurement_order_id=o.procurement_order_id AND item_id=l.item_id)=1
+      AND COALESCE(x.last_receipt,o.received_at,o.ordered_at)>=@start AND COALESCE(x.last_receipt,o.received_at,o.ordered_at)<@finish
+      AND (@branch IS NULL OR o.branch_id=@branch) AND (@category IS NULL OR @category=6);
+
+    INSERT #checks
+    SELECT 7,b.branch_id,COALESCE(d.delivered_at,v.status_changed_at,b.booked_at),b.booking_no,
+        CONCAT(''Vehicle '',b.vehicle_id,'' / Delivery '',COALESCE(CONVERT(varchar(12),d.delivery_id),''missing'')),
+        1,CASE WHEN d.delivery_id IS NOT NULL THEN 1 ELSE 0 END,
+        CASE WHEN d.delivery_id IS NOT NULL AND b.status=''Delivered'' AND v.status=''Delivered''
+            AND b.fully_paid_at IS NOT NULL AND d.documents_handed=1 THEN 1 ELSE 0 END,NULL,NULL,''records''
+    FROM dbo.Booking b JOIN dbo.Vehicle v ON v.vehicle_id=b.vehicle_id
+    LEFT JOIN dbo.Delivery d ON d.booking_id=b.booking_id
+    WHERE (b.status=''Delivered'' OR d.delivery_id IS NOT NULL)
+      AND COALESCE(d.delivered_at,v.status_changed_at,b.booked_at)>=@start
+      AND COALESCE(d.delivered_at,v.status_changed_at,b.booked_at)<@finish
+      AND (@branch IS NULL OR b.branch_id=@branch) AND (@category IS NULL OR @category=7);
+
+    INSERT #checks
+    SELECT 7,v.current_branch_id,v.status_changed_at,CONCAT(''Vehicle '',v.vehicle_id),
+        ''No delivered booking or delivery'',1,0,0,NULL,NULL,''records''
+    FROM dbo.Vehicle v
+    WHERE v.status=''Delivered'' AND v.status_changed_at>=@start AND v.status_changed_at<@finish
+      AND (@branch IS NULL OR v.current_branch_id=@branch) AND (@category IS NULL OR @category=7)
+      AND NOT EXISTS (SELECT 1 FROM dbo.Booking b LEFT JOIN dbo.Delivery d ON d.booking_id=b.booking_id
+          WHERE b.vehicle_id=v.vehicle_id AND (b.status=''Delivered'' OR d.delivery_id IS NOT NULL));
+
+    INSERT #checks
+    SELECT 8,m.branch_id,m.moved_at,CONCAT(''Transfer movement '',m.movement_id),CONVERT(varchar(36),m.transfer_ref),
+        1,x.n,x.matches,m.quantity,x.quantity,''units''
+    FROM dbo.StockMovement m
+    CROSS APPLY (SELECT COUNT(*) AS n,SUM(CONVERT(bigint,z.quantity)) AS quantity,
+        COALESCE(SUM(flags.is_match),0) AS matches
+        FROM dbo.StockMovement z
+        CROSS APPLY (VALUES (CASE WHEN z.quantity=m.quantity AND z.item_id=m.item_id THEN 1 ELSE 0 END)) flags(is_match)
+        WHERE z.transfer_ref=m.transfer_ref AND z.branch_id=m.counterpart_branch_id
+          AND z.counterpart_branch_id=m.branch_id
+          AND z.movement_type=CASE WHEN m.movement_type=''TransferOut'' THEN ''TransferIn'' ELSE ''TransferOut'' END) x
+    WHERE m.movement_type IN (''TransferOut'',''TransferIn'') AND m.moved_at>=@start AND m.moved_at<@finish
+      AND (@branch IS NULL OR m.branch_id=@branch) AND (@category IS NULL OR @category=8);
+
+    IF @detail=0
+        SELECT ''Total'' AS section, COUNT(*) AS eligible_checks,
+            COUNT(CASE WHEN actual_count=expected_count AND matching_count=expected_count THEN 1 END) AS reconciled,
+            COUNT(CASE WHEN actual_count<>expected_count OR matching_count<>expected_count THEN 1 END) AS exceptions
+        FROM #checks;
+    ELSE
+        SELECT CASE c.category_id WHEN 1 THEN ''Payment ledger'' WHEN 2 THEN ''Procurement expense''
+            WHEN 3 THEN ''Executed refund'' WHEN 4 THEN ''Trade-in expense'' WHEN 5 THEN ''Warranty postings''
+            WHEN 6 THEN ''Procurement stock'' WHEN 7 THEN ''Vehicle delivery'' ELSE ''Paired stock transfer'' END AS category,
+            c.reference,
+            CASE WHEN c.actual_count=0 THEN ''Missing''
+                 WHEN c.actual_count>c.expected_count THEN ''Duplicate''
+                 WHEN c.matching_count<>c.expected_count THEN ''Mismatch'' ELSE ''Reconciled'' END AS status,
+            b.branch_code,CONVERT(date,DATEADD(hour,5,c.event_at)) AS transaction_date,
+            c.expected,c.actual,c.unit,c.expected_count,c.actual_count,c.related,
+            CASE WHEN c.actual_count=0 THEN ''Expected linked record was not found.''
+                 WHEN c.actual_count>c.expected_count THEN ''More linked records were found than the posting rule allows.''
+                 WHEN c.matching_count<>c.expected_count THEN ''Linked records differ in amount, quantity, branch or required business state.''
+                 ELSE ''Linked records agree with the posting rule.'' END AS explanation
+        FROM #checks c JOIN dbo.Branch b ON b.branch_id=c.branch_id
+        WHERE @detail=2 OR c.actual_count<>c.expected_count OR c.matching_count<>c.expected_count
+        ORDER BY c.event_at DESC,c.category_id,b.branch_code,c.reference,c.related
+        OFFSET @offset ROWS FETCH NEXT 50 ROWS ONLY;
+END;';
+
     EXEC sys.sp_executesql N'CREATE OR ALTER PROCEDURE dbo.usp_WebRead
     @area varchar(20), @branch int=NULL, @offset int=0, @search nvarchar(60)=NULL
 AS
@@ -88,6 +344,16 @@ BEGIN
             WHEN ''tradeins'' THEN ''tradein.read'' WHEN ''job-parts'' THEN ''servicejob.read''
             WHEN ''procurement'' THEN ''procurement.read'' WHEN ''suppliers'' THEN ''supplier.read''
         END;
+    IF @area=''mis-replenish''
+    BEGIN
+        EXEC dbo.usp_DssReplenishment @branch,@offset,@search;
+        RETURN;
+    END;
+    IF @area=''mis-reconcile''
+    BEGIN
+        EXEC dbo.usp_DssReconciliation @branch,@offset,@search;
+        RETURN;
+    END;
     IF @area IN (''mis-sales'',''mis-inventory'',''mis-leads'',''mis-finance'',''mis-approvals'')
     BEGIN
         EXEC dbo.usp_MisReport @area,@branch,@offset,@search;

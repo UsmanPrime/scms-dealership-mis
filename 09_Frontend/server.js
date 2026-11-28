@@ -257,7 +257,12 @@ function createApp(db, { origin, perl, secure, sessionMs = sessionLifetime }) {
                     if ((from && to && from > to) || !/^[0-3]$/.test(detail) || offset > 1000000) {
                         throw new HttpError(422, 'Check the date range and report detail selection.');
                     }
-                    const filters = JSON.stringify([from, to, id('make'), id('model'), id('consultant'), Number(detail)]);
+                    const selected = [from, to, id('make'), id('model'), id('consultant'), Number(detail)];
+                    if (key === 'mis-reconcile') {
+                        selected.splice(2, 3, null, null, null);
+                        selected.push(id('category'));
+                    }
+                    const filters = JSON.stringify(selected);
                     return send(res, 200, { rows: await db.webRead(user, key, branch, offset, filters, cancelled.signal) });
                 }
                 const search = validate({ label: 'search', type: 'text', max: 60, optional: true }, query.get('search')?.trim());

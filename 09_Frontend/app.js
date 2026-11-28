@@ -135,6 +135,7 @@ function fillActions() {
 function display(key, value) {
     if (value == null) return '—';
     if (/_at$/.test(key)) return timestamp.format(new Date(value));
+    if (key === 'transaction_date') return String(value).slice(0, 10);
     if (key === 'month_start') return String(value).slice(0, 7);
     if (typeof value === 'number' && !/_id$/.test(key)) return number.format(value);
     return String(value);
@@ -195,6 +196,8 @@ function renderTable() {
     const misDetail = isMis && state.mis[area.key].detail !== '0';
     if (!rows.length) {
         const prompts = {
+            'mis-reconcile': 'No exceptions or eligible records match these filters.',
+            'mis-replenish': 'No shortages or source proposals match this view.',
             'approval-history': 'Enter an approval ID to see its history.',
             'invoice-lines': 'Choose an invoice from the invoice list or enter its ID.'
         };
@@ -249,9 +252,37 @@ function renderTable() {
                     const history = node('button', value, 'item-link number');
                     history.addEventListener('click', () => openArea('approval-history', String(row[key])));
                     cell.append(history);
-                } else if (key === 'status' || key === 'priority') {
+                } else if (area.key === 'mis-reconcile' && key === 'reference') {
+                    const detail = node('details');
+                    detail.append(node('summary', value));
+                    const context = node('p', row.related + ' · ' + row.branch_code);
+                    detail.append(context);
+                    const linked = {
+                        'Procurement expense': ['procurement', row.reference],
+                        'Procurement stock': ['procurement', row.reference],
+                        'Executed refund': ['approval-history', row.reference.replace('Approval ', '')],
+                        'Vehicle delivery': ['bookings', row.reference]
+                    }[row.category];
+                    if (linked && !row.reference.startsWith('Vehicle ') && state.me.areas.some(a => a.key === linked[0])) {
+                        const link = node('button', 'Open related record', 'item-link');
+                        link.type = 'button';
+                        link.addEventListener('click', () => openArea(linked[0], linked[1]));
+                        detail.append(link);
+                    }
+                    cell.append(detail);
+                } else if (area.key === 'mis-replenish' && key === 'sku') {
+                    const link = node('button', value, 'item-link number');
+                    link.type = 'button';
+                    link.addEventListener('click', () => openArea('stock', value));
+                    cell.append(link);
+                } else if (key === 'status' || key === 'priority' || key === 'recommendation') {
                     const badge = node('span', value, 'status');
-                    badge.dataset.state = statusTone[value] || '';
+                    const decisionTone = {
+                        'Reconciled': 'positive', 'Missing': 'negative', 'Duplicate': 'negative', 'Mismatch': 'negative',
+                        'Wait for ordered stock': 'waiting', 'Transfer stock': 'positive',
+                        'Transfer and procure': 'waiting', 'Procure stock': 'waiting'
+                    };
+                    badge.dataset.state = statusTone[value] || decisionTone[value] || '';
                     if (value === 'Urgent' || value === 'Overdue') badge.classList.add('attention');
                     cell.append(badge);
                 } else if (key === columns[0] && key.endsWith('_id') && (key !== 'branch_id' || area.key === 'branch-register')) {

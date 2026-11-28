@@ -1,4 +1,4 @@
-# Push 9 restricted verification setup
+# Restricted verification setup
 
 We need two independently authenticated Windows accounts to verify the revised SQL Server boundary. We reuse the provisioned accounts and `ScmsDB_WebVerify`. The account creation, restore and cleanup procedures below record earlier setup and separately approved recovery options. Step 1 ends at review. Use the [console guide](README.md) for the ordered checks after approval.
 
@@ -8,18 +8,18 @@ The Windows administrator approves two standard local accounts. A SQL administra
 
 | Windows account and SQL login | User in `ScmsDB_WebVerify` | Initial access | Intended later access |
 | --- | --- | --- | --- |
-| `USMAN-PC\scms_web_runner_test` | `scms_web_runner_test` | Connect to the clone. Default public permissions only. | Execute fixed read and workflow procedures. No capability issuance, role impersonation or direct protected-table access. |
-| `USMAN-PC\scms_web_issuer_test` | `scms_web_issuer_test` | Connect to the clone. Default public permissions only. | Execute identity lookup and capability issuance. No ordinary dealership workflow, role impersonation or direct protected-table access. |
+| `DEMO-HOST\scms_web_runner_test` | `scms_web_runner_test` | Connect to the clone. Default public permissions only. | Execute fixed read and workflow procedures. No capability issuance, role impersonation or direct protected-table access. |
+| `DEMO-HOST\scms_web_issuer_test` | `scms_web_issuer_test` | Connect to the clone. Default public permissions only. | Execute identity lookup and capability issuance. No ordinary dealership workflow, role impersonation or direct protected-table access. |
 
 Neither account joins Windows Administrators or any elevated SQL role. We check inherited permissions using each account's actual Windows token and SQL connection. We stop if either account can open live `ScmsDB`. We leave that database untouched even if this check fails.
 
 ## Create the local accounts after approval
 
-In a 64-bit PowerShell window opened by the Windows administrator on USMAN-PC, run the following. The operator enters a different password for each account at the masked prompt. Account passwords stay with the operator.
+In a 64-bit PowerShell window opened by the Windows administrator on DEMO-HOST, run the following. The operator enters a different password for each account at the masked prompt. Account passwords stay with the operator.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-if ($env:COMPUTERNAME -ne 'USMAN-PC') { throw 'Expected USMAN-PC.' }
+if ($env:COMPUTERNAME -ne 'DEMO-HOST') { throw 'Expected DEMO-HOST.' }
 $names = @('scms_web_runner_test', 'scms_web_issuer_test')
 if (Get-LocalUser | Where-Object { $_.Name -in $names }) {
     throw 'A proposed account already exists. Review before proceeding.'
@@ -42,11 +42,11 @@ Record both Windows SIDs with the approval record for cleanup.
 
 ## Restore and map accounts after SQL administrator approval
 
-Immediately before the restore, run this read-only check on USMAN-PC. The verified backup reports about 0.83 GiB in restored files. The 2 GiB check leaves space for the restore and bounded test writes.
+Immediately before the restore, run this read-only check on DEMO-HOST. The verified backup reports about 0.83 GiB in restored files. The 2 GiB check leaves space for the restore and bounded test writes.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-if ($env:COMPUTERNAME -ne 'USMAN-PC') { throw 'Expected USMAN-PC.' }
+if ($env:COMPUTERNAME -ne 'DEMO-HOST') { throw 'Expected DEMO-HOST.' }
 $backup = 'D:\SCMS_Local\sql\backups\ScmsDB-copy-only-20261118T155118423Z.bak'
 Get-Item -LiteralPath $backup | Select-Object FullName, Length
 $targets = @(
@@ -73,14 +73,14 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
 IF ISNULL(CONVERT(sysname, SERVERPROPERTY('InstanceName')), N'') <> N'SCMS2022'
-   OR ISNULL(CONVERT(sysname, SERVERPROPERTY('MachineName')), N'') <> N'USMAN-PC'
+   OR ISNULL(CONVERT(sysname, SERVERPROPERTY('MachineName')), N'') <> N'DEMO-HOST'
    OR ISNULL(CONVERT(int, SERVERPROPERTY('IsIntegratedSecurityOnly')), 0) <> 1
    OR NOT EXISTS (SELECT 1 FROM sys.configurations WHERE name = N'cross db ownership chaining'
        AND CONVERT(int, value_in_use) = 0)
    OR NOT EXISTS (SELECT 1 FROM sys.databases WHERE name = N'ScmsDB' AND state_desc = N'ONLINE')
    OR DB_ID(N'ScmsDB_WebVerify') IS NOT NULL
    OR EXISTS (SELECT 1 FROM sys.server_principals WHERE name IN
-       (N'USMAN-PC\scms_web_runner_test', N'USMAN-PC\scms_web_issuer_test'))
+       (N'DEMO-HOST\scms_web_runner_test', N'DEMO-HOST\scms_web_issuer_test'))
    OR EXISTS (SELECT 1 FROM sys.master_files WHERE physical_name IN
        (N'D:\SCMS_Local\sql\data\ScmsDB_WebVerify.mdf', N'D:\SCMS_Local\sql\logs\ScmsDB_WebVerify.ldf'))
 BEGIN
@@ -106,11 +106,11 @@ BEGIN TRY
     ) RAISERROR('Stop. The restored database state or security options differ from the approved setup.', 16, 1);
 
     BEGIN TRANSACTION;
-    CREATE LOGIN [USMAN-PC\scms_web_runner_test] FROM WINDOWS WITH DEFAULT_DATABASE = [ScmsDB_WebVerify];
-    CREATE LOGIN [USMAN-PC\scms_web_issuer_test] FROM WINDOWS WITH DEFAULT_DATABASE = [ScmsDB_WebVerify];
+    CREATE LOGIN [DEMO-HOST\scms_web_runner_test] FROM WINDOWS WITH DEFAULT_DATABASE = [ScmsDB_WebVerify];
+    CREATE LOGIN [DEMO-HOST\scms_web_issuer_test] FROM WINDOWS WITH DEFAULT_DATABASE = [ScmsDB_WebVerify];
     EXEC [ScmsDB_WebVerify].sys.sp_executesql N'
-        CREATE USER [scms_web_runner_test] FOR LOGIN [USMAN-PC\scms_web_runner_test];
-        CREATE USER [scms_web_issuer_test] FOR LOGIN [USMAN-PC\scms_web_issuer_test];
+        CREATE USER [scms_web_runner_test] FOR LOGIN [DEMO-HOST\scms_web_runner_test];
+        CREATE USER [scms_web_issuer_test] FOR LOGIN [DEMO-HOST\scms_web_issuer_test];
         GRANT CONNECT TO [scms_web_runner_test], [scms_web_issuer_test];';
     COMMIT TRANSACTION;
 
@@ -120,7 +120,7 @@ BEGIN TRY
     WHERE d.name = N'ScmsDB_WebVerify';
     SELECT name, sid, default_database_name
     FROM sys.server_principals
-    WHERE name IN (N'USMAN-PC\scms_web_runner_test', N'USMAN-PC\scms_web_issuer_test');
+    WHERE name IN (N'DEMO-HOST\scms_web_runner_test', N'DEMO-HOST\scms_web_issuer_test');
 END TRY
 BEGIN CATCH
     IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
@@ -135,8 +135,8 @@ Expect an online `ScmsDB_WebVerify` and exactly two Windows logins with that def
 Launch two separate Windows sessions. Each `runas` command prompts its operator for that account's password.
 
 ```powershell
-runas.exe /user:USMAN-PC\scms_web_runner_test "powershell.exe -NoProfile -NoExit"
-runas.exe /user:USMAN-PC\scms_web_issuer_test "powershell.exe -NoProfile -NoExit"
+runas.exe /user:DEMO-HOST\scms_web_runner_test "powershell.exe -NoProfile -NoExit"
+runas.exe /user:DEMO-HOST\scms_web_issuer_test "powershell.exe -NoProfile -NoExit"
 ```
 
 In each new window, run these read-only checks. The `-C` exception is for the established local development instance.
@@ -165,7 +165,7 @@ Require distinct expected `ORIGINAL_LOGIN()` values, the corresponding database 
 
 ## Corrected bridge and acceptance
 
-After the two connections pass, follow the approved clone verification order in the [console guide](README.md). The bridge sends one self-guarded batch on a clone-pinned connection. The Node verifiers require real independent Windows logins. See the [Push 9 evidence](PUSH9-EVIDENCE.md) for observed identity, capability and interruption results.
+After the two connections pass, follow the approved clone verification order in the [console guide](README.md). The bridge sends one self-guarded batch on a clone-pinned connection. The Node verifiers require real independent Windows logins. See the [verification evidence](VERIFICATION-EVIDENCE.md) for observed identity, capability and interruption results.
 
 Run `verify-runner.sql` from the actual runner session and retain its tabular output. The verifier reports the login, clone, database user, five effective execution grants, expected and actual error numbers, and a summary. A zero error number on the grant or live-access assertions means the specified condition held. The evidence must come from the restricted connection.
 
@@ -186,7 +186,7 @@ DECLARE @ExpectedGuid uniqueidentifier = NULL;
 DECLARE @RunnerSid varbinary(85) = NULL, @IssuerSid varbinary(85) = NULL;
 DECLARE @CloneId int = DB_ID(N'ScmsDB_WebVerify');
 
-IF ISNULL(CONVERT(sysname, SERVERPROPERTY('MachineName')), N'') <> N'USMAN-PC'
+IF ISNULL(CONVERT(sysname, SERVERPROPERTY('MachineName')), N'') <> N'DEMO-HOST'
    OR ISNULL(CONVERT(sysname, SERVERPROPERTY('InstanceName')), N'') <> N'SCMS2022'
    OR @ExpectedGuid IS NULL OR @RunnerSid IS NULL OR @IssuerSid IS NULL OR @RunnerSid = @IssuerSid
    OR @CloneId IS NULL
@@ -199,9 +199,9 @@ IF ISNULL(CONVERT(sysname, SERVERPROPERTY('MachineName')), N'') <> N'USMAN-PC'
    OR NOT EXISTS (SELECT 1 FROM sys.master_files WHERE database_id = @CloneId AND type = 1
        AND physical_name = N'D:\SCMS_Local\sql\logs\ScmsDB_WebVerify.ldf')
    OR NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE type = 'U'
-       AND name = N'USMAN-PC\scms_web_runner_test' AND sid = @RunnerSid AND default_database_name = N'ScmsDB_WebVerify')
+       AND name = N'DEMO-HOST\scms_web_runner_test' AND sid = @RunnerSid AND default_database_name = N'ScmsDB_WebVerify')
    OR NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE type = 'U'
-       AND name = N'USMAN-PC\scms_web_issuer_test' AND sid = @IssuerSid AND default_database_name = N'ScmsDB_WebVerify')
+       AND name = N'DEMO-HOST\scms_web_issuer_test' AND sid = @IssuerSid AND default_database_name = N'ScmsDB_WebVerify')
    OR EXISTS (SELECT 1 FROM sys.dm_exec_sessions WHERE is_user_process = 1
        AND (database_id = @CloneId OR original_security_id IN (@RunnerSid, @IssuerSid)))
 BEGIN
@@ -211,8 +211,8 @@ END;
 
 BEGIN TRY
     DROP DATABASE [ScmsDB_WebVerify];
-    DROP LOGIN [USMAN-PC\scms_web_runner_test];
-    DROP LOGIN [USMAN-PC\scms_web_issuer_test];
+    DROP LOGIN [DEMO-HOST\scms_web_runner_test];
+    DROP LOGIN [DEMO-HOST\scms_web_issuer_test];
 END TRY
 BEGIN CATCH
     THROW;
@@ -226,7 +226,7 @@ Expect `NULL` for the clone ID and zero remaining logins. Then a Windows adminis
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-if ($env:COMPUTERNAME -ne 'USMAN-PC') { throw 'Expected USMAN-PC.' }
+if ($env:COMPUTERNAME -ne 'DEMO-HOST') { throw 'Expected DEMO-HOST.' }
 $expected = @{
     scms_web_runner_test = ''
     scms_web_issuer_test = ''

@@ -2,7 +2,7 @@
 
 We keep the SCMS repository at `E:\OneDrive - FAST National University\FAST\BS (CY)\5th Semester\Data Base\Project\scms-dealership-mis`. Source code, final deliverables and required submission evidence stay there. We keep secrets and database backups outside Git.
 
-We use `D:\SCMS_Local` for SCMS downloads, caches, scratch data, temporary output, database backups, build output and migration logs. We reuse the tools and Python environments under `D:\tools`. Before installing dependencies or generating large output in any future phase, we check this policy and start the project environment. We keep large project output off C: when the tool supports a D: destination. Small operating system and application files may remain on C:.
+We use `D:\SCMS_Local` for SCMS downloads, caches, scratch data, temporary output, database backups, build output and migration logs. We reuse the tools and Python environments under `D:\tools`. Before installing dependencies or generating large output, we check this policy and start the project environment. We keep large project output off C: when the tool supports a D: destination. Small operating system and application files may remain on C:.
 
 From the repository root, run this in the PowerShell session that will launch the tools.
 

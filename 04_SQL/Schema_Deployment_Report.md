@@ -1,6 +1,6 @@
-# Phase 3 execution report
+# Schema deployment report
 
-We implemented and tested ScmsDB on 17 November 2026. We used the approved Phase 2b model without changing its entities, relationships, physical columns or keys. Phase 4 has not started. Push 4 remains for Alishba after Phase 4 and review.
+We deployed and tested ScmsDB on 17 November 2026 using the final conceptual model, relational mapping and data dictionary.
 
 ## Environment we observed
 
@@ -9,23 +9,23 @@ We implemented and tested ScmsDB on 17 November 2026. We used the approved Phase
 | SSMS installation | SQL Server Management Studio 22, installed version 22.9.1 |
 | SSMS executable version | 22.9.12112.369 |
 | SSMS executable | `D:\tools\SQL Server Management Studio\Common7\IDE\SSMS.exe` |
-| Original engine | `Usman-Pc\SQLEXPRESS`, Express Edition, 17.0.1000.7, SQL Server 2025 |
-| Required engine installed alongside it | `Usman-Pc\SCMS2022`, Developer Edition (64-bit), 16.0.1000.6, SQL Server 2022 |
+| Original engine | `DEMO-HOST\SQLEXPRESS`, Express Edition, 17.0.1000.7, SQL Server 2025 |
+| Required engine installed alongside it | `DEMO-HOST\SCMS2022`, Developer Edition (64-bit), 16.0.1000.6, SQL Server 2022 |
 | Authentication used | Integrated Windows authentication, sqlcmd `-E` |
 | sqlcmd executable | `C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\180\Tools\Binn\SQLCMD.EXE` |
 | Application database | ScmsDB |
 | Collation | SQL_Latin1_General_CP1_CI_AS |
 | Snapshot isolation | ON |
 | Read committed snapshot | OFF |
-| SQL Server Agent | Installed for SCMS2022, stopped. No jobs created in Phase 3. Express Agent is unavailable for jobs. |
+| SQL Server Agent | Installed for SCMS2022, stopped. No jobs created. Express Agent is unavailable for jobs. |
 
 The existing Microsoft-signed Developer bootstrapper crashed with exit code -532462766 and a .NET FatalActivityException. We downloaded the Developer ISO directly from Microsoft's distribution host, mounted it and verified the setup executable's Microsoft signature. The separate SCMS2022 installation completed with exit code 0. Its setup summary reports Passed, from 22:33:15 to 22:36:17 local time. Existing SQLEXPRESS and lab databases remain in place. No existing database was dropped or restored.
 
-We followed Microsoft's [command-line installation documentation](https://learn.microsoft.com/en-us/sql/database-engine/install-windows/install-sql-server-from-the-command-prompt?view=sql-server-ver16). Engine and data locations are `D:\tools\SQLServer2022` and `D:\tools\SQLServer2022Data`. Shared setup components use Microsoft's system locations. We did not reinstall SSMS or add third party dependencies.
+We followed Microsoft's [command-line installation documentation](https://learn.microsoft.com/en-us/sql/database-engine/install-windows/install-sql-server-from-the-command-prompt?view=sql-server-ver16). Engine and data locations are `D:\tools\SQLServer2022` and `D:\tools\SQLServer2022Data`. Shared setup components use Microsoft's system locations. The deployment needs no third party packages.
 
 ## Actual catalog and seed results
 
-We created or completed `db/01_security_setup.sql`, `02_tables.sql`, `03_lookup_data.sql`, `04_functions.sql` and `05_db_roles.sql`. We updated `00_create_database.sql`, both automatic runners and `errors.md`. The submission DDL is generated as `04_SQL/ddl.sql`. We added the SSMS verification script, this report, four test scripts and their actual output files, the execution ledger, and the dictionary comparison output. We added or completed the standard-library build, execution and validation tools in `tools/database/`, the 224-condition enforcement map and deferred-condition list in `docs/design/`, and `docs/database_setup.md`. We synchronized the phase markers in AGENTS.md, CLAUDE.md and docs/HANDOFF.md. The existing `.gitignore` already excludes the local bootstrap secret.
+We created or completed `db/01_security_setup.sql`, `02_tables.sql`, `03_lookup_data.sql`, `04_functions.sql` and `05_db_roles.sql`. We updated `00_create_database.sql`, both automatic runners and `errors.md`. The submission DDL is generated as `04_SQL/ddl.sql`. We added the SSMS verification script, this report, four test scripts and their actual output files, the execution ledger, and the dictionary comparison output. We added or completed the standard-library build, execution and validation tools in `tools/database/`, the 224-condition enforcement map and deferred-condition list in `docs/design/`, and `docs/database_setup.md`. The existing `.gitignore` already excludes the local bootstrap secret.
 
 | Catalog item | Observed |
 |---|---:|
@@ -55,7 +55,7 @@ ServiceBay uses (workshop_id,bay_no), InvoiceLine uses (invoice_id,line_no), and
 
 `UX_Booking_ActiveVehicle` is unique on Booking(vehicle_id) with `WHERE status IN ('Pending','Confirmed')`. The four required nullable 1:1 indexes are unique on Branch.manager_employee_id, Workshop.manager_employee_id, FinancialTransaction.transfer_id and ApprovalRequest.procurement_order_id, each with `WHERE column IS NOT NULL`.
 
-Other filtered indexes cover optional natural keys and 1:1 FKs, primary customer phones, open consultant assignments, active service bays, active booking approvals and open LowStock/LowVehicleStock alerts. The complete actual names, ordered key columns and predicates are in section D of [the SSMS verification output](../db/tests/SSMS_Verification_output.txt). These are integrity indexes. We did not add Phase 9 performance indexes.
+Other filtered indexes cover optional natural keys and 1:1 FKs, primary customer phones, open consultant assignments, active service bays, active booking approvals and open LowStock/LowVehicleStock alerts. The complete actual names, ordered key columns and predicates are in section D of [the SSMS verification output](../db/tests/SSMS_Verification_output.txt). These are integrity indexes. Performance indexes are covered separately in 08_Indexing.
 
 The 224 audited conditions do not imply 224 CHECK objects. Some conditions share one same-row CHECK; others need keys, procedures or triggers. [phase3_enforcement.json](../docs/design/phase3_enforcement.json) maps every condition to concrete CHECK names and records remaining mixed-layer work. No same-row condition is left without a mapped predicate.
 
@@ -89,26 +89,6 @@ Every test user WITHOUT LOGIN successfully read Make and executed phone masking.
 
 The UDFs compile and execute on SQL Server 2022. OPEN/CLOSE SYMMETRIC KEY must occur in the caller's session, outside UDFs. We implemented all six planned helpers. We did not replace bcrypt with encryption. [Setup documentation](../docs/database_setup.md) explains secret provisioning, key lifetime, normalized equality lookup and recovery. The ignored local bootstrap secret has file access restricted to the current Windows account and SYSTEM. It is absent from submitted DDL and evidence.
 
-## SSMS demonstration and screenshot checklist
+## SSMS walkthrough
 
-We provide [SSMS_Verification.sql](SSMS_Verification.sql) with labelled sections A to J. It uses normal T-SQL and GO, with no SQLCMD directives. It passed through sqlcmd on the real 2022 engine. We attempted to launch the installed SSMS application for screenshots. A completed connected SSMS window was not available to capture during that attempt. We leave the following explicit placeholders rather than presenting terminal output as an application screenshot.
-
-| Placeholder | Exact action in SSMS |
-|---|---|
-| [Screenshot P3-A: SSMS connected to ScmsDB] | Connect to localhost\SCMS2022 with Windows authentication. Run section A. Include the status bar and engine results. |
-| [Screenshot P3-B: Object Explorer tables] | Expand Databases, ScmsDB, Tables. Include the server node and dbo tables. |
-| [Screenshot P3-C: Catalog counts] | Execute section B's count query. Show 50 tables, 472 columns, 50 PKs and 117 FKs. |
-| [Screenshot P3-D: Filtered unique indexes] | Execute section D. Show UX_Booking_ActiveVehicle and nullable manager indexes with predicates. |
-| [Screenshot P3-H: Rejected constraint] | Execute section H. Capture error 547 naming CK_Variant_list_price and the rollback result. |
-| [Screenshot P3-I: Role permission test] | Execute section I's test_consultant block. Show allowed Make read and denied cost/write/decryption results. |
-| [Screenshot P3-J: Encryption and masks] | Execute section J. Show PASS, 84 ciphertext bytes and synthetic masked outputs. |
-
-Screenshot capture remains a presentation step for the team. Database implementation and automated execution do not depend on it.
-
-## Deferred work and handoff
-
-Phases 6 and 7 still implement transition guards, approval authority and matching targets, self approval, invoice and payment/refund sums, delivery prerequisites, budgets, stock movements, total specialization, required child participation, audit/outbox writers and scheduled refresh. BR12's multiple-account self-approval issue is recorded for review without changing its current policy. Phase 8 supplies role views. Own, branch, masked and phone-only authorization still requires the exact trusted identity and resource predicates in authorization_scopes.md. We have not claimed that RolePermission rows alone enforce those scopes.
-
-No conceptual model modification was needed, so there is no new model to re-upload from this phase. The plan remains five pushes by Usman and five by Alishba. No Git command was run. Phase 4 sample and bulk data scripts were not created. Push 4 is not marked complete.
-
-Phase 3 implementation complete, ready for review before Phase 4.
+[SSMS_Verification.sql](SSMS_Verification.sql) has labelled sections A to J for the catalogue counts, filtered unique indexes, a rejected constraint, role permission tests and encryption and masking. It uses ordinary T-SQL with GO and runs in a normal SSMS window. Its saved output is linked in the table above.

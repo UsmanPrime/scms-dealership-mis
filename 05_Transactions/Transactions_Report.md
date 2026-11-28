@@ -1,7 +1,7 @@
 # SCMS Transaction Report
 
-Usman Ibrahim (24i-2038) and Alishba Inam (24i-2036)  
-FAST NUCES Islamabad, Database Systems, Phase 6
+Usman Ibrahim (24i-2038) and Alishba Inam (24i-2036)
+FAST NUCES Islamabad, Database Systems, Deliverable 5
 
 ## 1. Database and deployment
 
@@ -98,18 +98,18 @@ We opened 50 independent Windows-authenticated SQL Server sessions and checked t
 
 Each run checked the Booking, Vehicle, Invoice, Payment and ledger state from a control connection and removed its fixture afterward. The benchmark evidence is [concurrency_output.txt](concurrency_output.txt). The lock evidence comes from T5's controlled wait. Across the two benchmark runs, client attempts took 62 to 86 ms. We observed no timeouts, deadlocks or login errors.
 
-## 9. Scope, regression and Phase 7
+## 9. Scope, regression and trigger integration
 
 Tests accepted a matching SQL principal and application role. They rejected a missing grant, a SQL role mismatch and cross-branch inquiry creation and transfer dispatch with **50012**. A second account for the requester's employee returned **50019**. Unapproved or already executed requests returned **50018**. The suite also observed **50013** for an invalid expense category, **50020** for insufficient stock and **50021** for a budget overrun. An issue retry left one movement, a full workshop queued the next job and repeated escalation left one open critical alert. See [05_procedures_output.txt](../db/tests/05_procedures_output.txt).
 
-We compared counts for all 50 tables before and after testing. The 49 tables outside TransactionLog matched. The final schema retained 472 columns, 117 trusted foreign keys and 202 trusted CHECK constraints. We ran all 29 Phase 4 integrity checks with zero violations. All 35 Phase 5 query batches ran successfully, and both Phase 5 SQL copies retained the same hash. See [phase4_regression_output.txt](phase4_regression_output.txt) and [regression_output.txt](regression_output.txt).
+We compared counts for all 50 tables before and after testing. The 49 tables outside TransactionLog matched. The final schema retained 472 columns, 117 trusted foreign keys and 202 trusted CHECK constraints. We ran all 29 data integrity checks with zero violations. All 35 report query batches ran successfully, and both copies of the query script retained the same hash. See [phase4_regression_output.txt](phase4_regression_output.txt) and [regression_output.txt](regression_output.txt).
 
-Phase 7 owns the future AuditLog and EventOutbox triggers, status and approval history triggers, stock automation and the payment ledger trigger. When a trigger takes over, its matching procedure write must be removed in the same migration. The [integration contract](Phase7_Integration_Contract.md) assigns each write and lists the handoffs. The Phase 6 policy clarification for BR12 prohibits both account and employee self-decisions.
+The AuditLog and EventOutbox triggers, status history, stock automation and the payment ledger posting are handled by the triggers in Deliverable 6. Where a trigger took over a write, we removed the matching procedure write in the same migration. The [responsibility notes](Trigger_Integration_Notes.md) list each one. BR12 blocks both account and employee self-decisions.
 
 ## 10. Limits and SSMS evidence
 
-We used a trusted backend identity boundary. SQL role credentials belong to the backend or scheduler, which sets the authenticated actor for each connection. Same-role direct SQL clients can set their own context. Read projections and field masking remain Phase 8 work. Agent scheduling remains off, and our test called the scheduled routines explicitly.
+We used a trusted backend identity boundary. SQL role credentials belong to the backend or scheduler, which sets the authenticated actor for each connection. Same-role direct SQL clients can set their own context. Read projections and field masking are provided by the views in Deliverable 7. Agent scheduling remains off, and our test called the scheduled routines explicitly.
 
 The approved schema has no separate expense table and no general expense-approval type. Expense records are ledger rows using the budget controls. Parts transfers use the model's separate stock-transfer workflow. Repeatable payment requests use the receipt number. Inquiry creation has no stable request key in the schema. Part issue uses the existing job and part pair, so another issue for the same pair with different quantities needs a separate approved workflow. Vehicle invoice sequence numbers may have gaps when transactions roll back. Fixture TransactionLog rows remain, with actor references detached for temporary accounts before deletion.
 
-We captured the T1 to T3 results and the 50-client summary in SSMS 22. The T4 isolation and controlled T5 blocking and final state screenshots remain manual. Their live independent-session output and replay instructions are available. [SSMS evidence](SSMS_Evidence/README.md)
+We captured the T1 to T3 results and the 50-client summary in SSMS 22. The T4 isolation and T5 blocking results are saved as live two-session output with replay instructions. [SSMS evidence](SSMS_Evidence/README.md)

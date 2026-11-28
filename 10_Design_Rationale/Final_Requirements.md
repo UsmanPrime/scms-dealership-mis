@@ -29,3 +29,7 @@ The handouts require budget tracking, stock ageing, lead priority and approval h
 We used the established course conventions in the new procedures. Our Lab 9 procedure exercises use parameters and explicit error handling. The Lab 10 trigger exercises use inserted and deleted as rowsets. Lab 11 uses BEGIN TRAN, COMMIT and ROLLBACK. Lab 12 uses joins and grouped views. We kept the SQL Server row and range locks because a second receipt, return or concurrent edit must observe a consistent state. We kept the existing capability-bound, parameterized web bridge. No unrelated SQL was rewritten.
 
 See [final browser acceptance](Browser_Acceptance.md).
+
+## Additional decision support
+
+The low-stock alerts and audit trails remain part of the original requirements. The optional Decision Support Centre analyses those records without changing the transactions or their permissions. [Design and evidence](../11_MIS_Reports/Decision_Support.md)

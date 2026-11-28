@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { join } = require('node:path');
 
 function launchEdge() {
-    const { chromium } = require(process.env.SCMS_PLAYWRIGHT || 'D:/tools/codex-mcp/node_modules/playwright-core');
+    const { chromium } = require(process.env.SCMS_PLAYWRIGHT || 'playwright-core');
     return chromium.launch({
         executablePath: process.env.SCMS_EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
         chromiumSandbox: true,
@@ -150,7 +150,7 @@ module.exports.admin = async function verifyAdminBrowser(origin, admin, approval
         await page.getByRole('button', { name: 'Vehicle ID', exact: true }).click();
         await page.locator('th[aria-sort=ascending]').waitFor();
         assert.deepEqual(await ids(), [...second].sort((a, b) => Number(a) - Number(b)));
-        await saveEvidence(page, 'push9-final-pagination');
+        await saveEvidence(page, 'console-pagination');
         await search(second[0]);
         await page.getByRole('button', { name: 'Select record ' + second[0], exact: true }).waitFor();
         assert.deepEqual(await ids(), [second[0]]);
@@ -168,7 +168,7 @@ module.exports.admin = async function verifyAdminBrowser(origin, admin, approval
             await form.getByRole('button', { name: 'Save operation' }).click();
             await page.getByRole('status').filter({ hasText: /saved/i }).first().waitFor();
             await page.getByRole('cell', { name: profile.changed, exact: true }).waitFor();
-            await saveEvidence(page, 'push9-final-' + profile.operation);
+            await saveEvidence(page, 'console-' + profile.operation);
         }
 
         await navigate('Approval queue');
@@ -181,7 +181,7 @@ module.exports.admin = async function verifyAdminBrowser(origin, admin, approval
         await dialog.getByRole('button', { name: 'Save operation' }).click();
         await page.getByRole('status').filter({ hasText: /Approve request saved/ }).waitFor();
         await page.getByRole('cell', { name: 'Approved', exact: true }).waitFor();
-        await saveEvidence(page, 'push9-final-approval');
+        await saveEvidence(page, 'console-approval');
         console.log('PASS browser edits and separate Administrator approval confirmation.');
     } finally {
         await browser.close();

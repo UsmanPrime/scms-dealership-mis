@@ -7,3 +7,7 @@ We tested trade-in valuation 5 and intake into vehicle 30. We verified Negotiati
 The workshop reassigns work using available capacity when staff run escalation. The application logs authenticated writes, sign-in events and recorded approval decisions. We retain existing financial and operational audit records. We did not install a scheduler or retest second-machine protected installation.
 
 [Login](../09_Frontend/screenshots/final-login-desktop.png) · [Dashboard](../09_Frontend/screenshots/final-dashboard-desktop.png) · [Workshop](../09_Frontend/screenshots/final-workshop-desktop.png) · [Mobile receipt](../09_Frontend/screenshots/final-receipt-mobile.png).
+
+## Additional decision support
+
+The saved DSS browser run showed six shortage lines and 38 reconciled checks, with zero exceptions in settled demonstration data. The isolated SQL rollback fixture detected missing, duplicate and incorrect postings. Filter, read-only, role and branch checks passed. [DSS acceptance](../11_MIS_Reports/Decision_Support.md)

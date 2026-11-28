@@ -51,12 +51,12 @@ tools/diagrams/preview/
 # Local development encryption initialization
 db/security.local.sql
 
-# Local review, browser and submission artifacts
+# Browser test output and submission staging
 .playwright-mcp/
+/academic-refinement/
 playwright-report/
 test-results/
 /submission-candidate/
-/academic-refinement/
 *.pfx
 *.p12
 *.key

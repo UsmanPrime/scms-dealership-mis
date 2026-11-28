@@ -19,7 +19,7 @@ Phase 4 preflight
 2026-11-18T02:47:24.8580850+05:00
 server_name|database_name|version|auth
 -----------|-------------|-------|----
-Usman-Pc\SCMS2022|ScmsDB|16.0.1000.6|NTLM
+DEMO-HOST\SCMS2022|ScmsDB|16.0.1000.6|NTLM
 tables_count|columns_count|pk|fk|checks|defaults|filtered_unique
 ------------|-------------|--|--|------|--------|---------------
 50|472|50|117|202|101|24
@@ -298,12 +298,12 @@ Workshop|Branch
 Workshop|Employee
 2026-11-18T02:51:33.3411576+05:00
 Changed database context to 'ScmsDB'.
-Msg 547, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 108
+Msg 547, Level 16, State 1, Server DEMO-HOST\SCMS2022, Line 108
 The INSERT statement conflicted with the CHECK constraint "CK_SalesConsultant_specialization". The conflict occurred in database "ScmsDB", table "dbo.SalesConsultant", column 'specialization'.
 Exit 1, elapsed 0.750 s
 2026-11-18T02:51:52.5619104+05:00
 Changed database context to 'ScmsDB'.
-Msg 547, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 297
+Msg 547, Level 16, State 1, Server DEMO-HOST\SCMS2022, Line 297
 The INSERT statement conflicted with the CHECK constraint "CK_CustomerVehicle_conditional". The conflict occurred in database "ScmsDB", table "dbo.CustomerVehicle".
 Exit 1, elapsed 0.594 s
 2026-11-18T02:52:08.5651194+05:00
@@ -315,19 +315,19 @@ Exit 0, elapsed 0.683 s
 2026-11-18T02:55:35.1989216+05:00
 Changed database context to 'ScmsDB'.
 Changed database context to 'ScmsDB'.
-Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Msg 209, Level 16, State 1, Server DEMO-HOST\SCMS2022, Line 110
 Ambiguous column name 'n'.
-Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Msg 209, Level 16, State 1, Server DEMO-HOST\SCMS2022, Line 110
 Ambiguous column name 'n'.
-Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Msg 209, Level 16, State 1, Server DEMO-HOST\SCMS2022, Line 110
 Ambiguous column name 'n'.
-Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Msg 209, Level 16, State 1, Server DEMO-HOST\SCMS2022, Line 110
 Ambiguous column name 'n'.
-Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Msg 209, Level 16, State 1, Server DEMO-HOST\SCMS2022, Line 110
 Ambiguous column name 'n'.
-Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Msg 209, Level 16, State 1, Server DEMO-HOST\SCMS2022, Line 110
 Ambiguous column name 'n'.
-Msg 209, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 110
+Msg 209, Level 16, State 1, Server DEMO-HOST\SCMS2022, Line 110
 Ambiguous column name 'n'.
 Exit 1, elapsed 0.368 s
 2026-11-18T02:55:52.5817610+05:00
@@ -343,7 +343,7 @@ Changed database context to 'ScmsDB'.
 Changed database context to 'ScmsDB'.
 server_name|database_name|product_version|auth_scheme|verified_at|expected_bulk_percent
 -----------|-------------|---------------|-----------|-----------|---------------------
-Usman-Pc\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 21:58:01.6253319|1
+DEMO-HOST\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 21:58:01.6253319|1
 Table|Constraint|Where
 -----|----------|-----
 customer|inquiry_branch|sale_branch|inquiry_id|consultant|assigned_at|chassis_no|model_name|variant_name|booking_no|booking_status|invoice_no|total_amount|advance|balance|lease_amount|bank|discount_amount|discount_status
@@ -399,7 +399,7 @@ Stock and reservations nonnegative and reconcile to movements|PASS|0
 passed|failed
 ------|------
 21|1
-Msg 50008, Level 16, State 1, Server Usman-Pc\SCMS2022, Line 252
+Msg 50008, Level 16, State 1, Server DEMO-HOST\SCMS2022, Line 252
 Phase 4 validation failed.
 Exit 1, elapsed 2.016 s
 2026-11-18T02:58:10.7208401+05:00
@@ -433,7 +433,7 @@ requested_percent|previously_committed_bands
 Changed database context to 'ScmsDB'.
 server_name|database_name|product_version|auth_scheme|verified_at|expected_bulk_percent
 -----------|-------------|---------------|-----------|-----------|---------------------
-Usman-Pc\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 21:58:48.4991350|1
+DEMO-HOST\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 21:58:48.4991350|1
 Table|Constraint|Where
 -----|----------|-----
 customer|inquiry_branch|sale_branch|inquiry_id|consultant|assigned_at|chassis_no|model_name|variant_name|booking_no|booking_status|invoice_no|total_amount|advance|balance|lease_amount|bank|discount_amount|discount_status
@@ -629,7 +629,7 @@ Original full-load SQL summary before the workshop audit
 Changed database context to 'ScmsDB'.
 server_name|database_name|product_version|auth_scheme|captured_utc
 -----------|-------------|---------------|-----------|------------
-Usman-Pc\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 22:10:13.2255484
+DEMO-HOST\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 22:10:13.2255484
 name|row_count
 ----|---------
 Accessory|1
@@ -777,7 +777,7 @@ Exit 0, elapsed 1.284 s
 Final Windows runner verification after the schema rerun
 db/load_data.cmd full exited 0 in 13.992 seconds. The demo was already loaded. All 100 bulk bands were already committed. The pass added 0 test drives and 0 warranty invoices and adjusted 0 stock vehicles. The validator reported 24 passed and 0 failed.
 
-Final audit before Push 4
+Final audit
 We measured 300,000 inquiries, 60,000 booking rows and 60,000 distinct booked inquiries. Booking conversion is 20.00 percent. Delivery conversion is 13.00 percent with 39,000 delivered inquiries. No inquiry has repeated bookings. Booking statuses are 39,000 Delivered, 20,988 Cancelled, 12 Pending and zero Confirmed. We kept the links and status histories. Achieving 18 percent at the same row count would require 6,000 bookings beyond each inquiry's first. We considered two percentage points close enough to retain the consistent workload.
 
 We added parts to 3,144 existing closed jobs, including 1,319 repairs and 1,825 warranty jobs. The extension committed five part definitions, 60 opening stock movements, 3,144 issues, 443 returns and 3,144 zero-price service invoice lines. The 1,825 new Out entries recorded PKR 262,740 in WorkshopCost. Existing invoice totals and payments stayed as loaded. The ledger now has 501,825 transactions. All 80,000 service jobs and their statuses stayed as loaded.
@@ -831,7 +831,7 @@ Final live SQL results after the extension
 Changed database context to 'ScmsDB'.
 server_name|database_name|product_version|auth_scheme|captured_utc
 -----------|-------------|---------------|-----------|------------
-Usman-Pc\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 22:46:49.7722263
+DEMO-HOST\SCMS2022|ScmsDB|16.0.1000.6|NTLM|2026-11-17 22:46:49.7722263
 name|row_count
 ----|---------
 Accessory|1

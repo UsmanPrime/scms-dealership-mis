@@ -1,9 +1,9 @@
-SCMS Push 9 final restricted Windows SQL session
+SCMS final restricted Windows SQL session
 SQL instance: localhost\SCMS2022
 
 Identity | Original login | Database | Database user | Effective access to live ScmsDB
-SQL identity | USMAN-PC\scms_web_runner_test | ScmsDB_WebVerify | scms_web_runner_test | live access 0
-SQL identity | USMAN-PC\scms_web_issuer_test | ScmsDB_WebVerify | scms_web_issuer_test | live access 0
+SQL identity | DEMO-HOST\scms_web_runner_test | ScmsDB_WebVerify | scms_web_runner_test | live access 0
+SQL identity | DEMO-HOST\scms_web_issuer_test | ScmsDB_WebVerify | scms_web_issuer_test | live access 0
 
 Runner check | Expected SQL error | Actual SQL error | Result
 effective live access | 0 | 0 | PASS
