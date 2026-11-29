@@ -1,10 +1,28 @@
 USE ScmsDB;
 GO
--- T4 Isolation levels and T5 Concurrent double booking run in separate SSMS editor connections.
--- See sessions/README.md for the setup, Window A and B pairs, expected output and cleanup.
--- The fixture suite below records and cleans up T1 Booking and reservation,
--- T2 Consultant assignment and SAVEPOINT, and T3 Payment and invoice atomicity.
--- Actual results are in db/tests/05_procedures_output.txt and sessions/session_output.txt.
+-- Run T1-T3 in a fresh SSMS connection on the disposable exercise database.
+-- Canonical definitions: db/20_procedures.sql. Exact excerpts for inspection:
+-- Core_Transaction_Procedures.sql. Deploy the procedure/trigger bundle first.
+-- T1: usp_BookVehicle locks the vehicle and inquiry (UPDLOCK, HOLDLOCK),
+--     inserts the booking, and moves the inquiry to Booked. The booking trigger
+--     reserves the vehicle within the same transaction. A second contender
+--     sees the committed reservation; UX_Booking_ActiveVehicle independently
+--     enforces one Pending or Confirmed booking per vehicle. The procedure
+--     reports an unavailable vehicle or a duplicate from that index as 50010.
+-- T2: usp_AssignConsultant uses UPDLOCK, READPAST and ROWLOCK on candidate
+--     inquiries and consultants to skip row-locked work and claim eligible rows.
+--     The assignment insert triggers the availability update in the same transaction.
+-- T3: usp_RecordPayment applies UPDLOCK and HOLDLOCK to the applicable vehicle,
+--     booking or service job, invoice and receipt lookups. It creates the booking
+--     invoice and lines when needed, inserts payment and updates invoice status.
+--     The payment trigger posts the ledger in the same transaction.
+-- Each procedure uses BEGIN TRAN / COMMIT in TRY, SET XACT_ABORT ON, and
+-- CATCH with XACT_STATE(), ROLLBACK where active, outcome logging and THROW.
+-- The session is READ COMMITTED. HOLDLOCK applies serializable semantics only
+-- to the hinted table access; it does not set the whole transaction to SERIALIZABLE.
+-- T4's five isolation pairs and T5's two-window race run separately. See
+-- sessions/README.md and the saved procedure, session and 50-client evidence.
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET ARITHABORT ON;
@@ -40,7 +58,7 @@ SET @log_begin=ISNULL((SELECT MAX(log_id) FROM dbo.TransactionLog),0);
 SET @source_branch_code='PFX-96';
 SET @destination_branch_code='PFX-97';
 IF EXISTS(SELECT 1 FROM dbo.Branch WHERE branch_code IN (@source_branch_code,@destination_branch_code))
-    THROW 50024,'Phase 6 test branch codes are already in use.',1;
+    THROW 50024,'Transaction demo branch codes are already in use.',1;
 EXEC sys.sp_set_session_context N'app_user_id',@admin;
 BEGIN TRY
     BEGIN TRAN;

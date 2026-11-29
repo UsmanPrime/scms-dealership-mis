@@ -10,7 +10,7 @@ SET NUMERIC_ROUNDABORT OFF;
 GO
 
 IF (SELECT value_in_use FROM sys.configurations WHERE name='nested triggers') <> 1
-    THROW 50025,'Phase 7 requires nested AFTER triggers.',1;
+    THROW 50025,'Trigger deployment requires nested AFTER triggers.',1;
 GO
 
 -- Automatic stock recovery can occur in a maintenance session with no application user.

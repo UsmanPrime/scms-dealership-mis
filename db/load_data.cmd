@@ -11,7 +11,7 @@ popd
 exit /b 1
 
 :preflight
-sqlcmd %OPTIONS% -Q "IF OBJECT_ID(N'dbo.trg_Payment_PostLedger',N'TR') IS NOT NULL THROW 50025,'Load historical seed data before deploying Phase 7.',1;"
+sqlcmd %OPTIONS% -Q "IF OBJECT_ID(N'dbo.trg_Payment_PostLedger',N'TR') IS NOT NULL THROW 50025,'Load historical seed data before deploying the transaction triggers.',1;"
 if errorlevel 1 (
     popd
     exit /b 1

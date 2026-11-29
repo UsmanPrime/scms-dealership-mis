@@ -1,6 +1,6 @@
-# Phase 5 query catalog
+# Operational query catalog
 
-We ran the 35 read-only reports on SQL Server 2022 Developer, instance `localhost\SCMS2022`, using Windows authentication. We used the Phase 4 full dataset, which has 50,000 customers, 40,000 vehicles, 300,000 inquiries, 1,099,220 inquiry history rows, 60,000 bookings, 80,000 workshop jobs and 501,825 ledger postings. Amounts are in PKR. We use Pakistan time for report days and months, and show exact event timestamps in UTC.
+We ran the 35 read-only reports on SQL Server 2022 Developer, instance `localhost\SCMS2022`, using Windows authentication. We used the full generated dataset, which has 50,000 customers, 40,000 vehicles, 300,000 inquiries, 1,099,220 inquiry history rows, 60,000 bookings, 80,000 workshop jobs and 501,825 ledger postings. Amounts are in PKR. We use Pakistan time for report days and months, and show exact event timestamps in UTC.
 
 We used the local Elmasri and Navathe Chapter 6 and 7 slides for joins, subqueries, set operations, division and grouping. The reports also use SQL Server window functions, common table expressions and `PIVOT`.
 
@@ -8,7 +8,7 @@ We used the local Elmasri and Navathe Chapter 6 and 7 slides for joins, subqueri
 
 | Query | Business question | SQL concept | Tables | How to read the result |
 |---|---|---|---|---|
-| Q01 | Which hot sales leads still need first contact after two hours? | INNER JOIN, date arithmetic | Inquiry, Branch | One row per New lead with stored Hot priority and no first contact. We use the two-hour target from the Phase 5 brief. The deadline is measured from `inquiry_at`. The model records first contact on New to Contacted. |
+| Q01 | Which hot sales leads still need first contact after two hours? | INNER JOIN, date arithmetic | Inquiry, Branch | One row per New lead with stored Hot priority and no first contact. We use the two-hour target from the query evaluation brief. The deadline is measured from `inquiry_at`. The model records first contact on New to Contacted. |
 | Q02 | How many inquiries did each branch receive, and which exceeded the branch average? | LEFT JOIN, GROUP BY, CASE, window AVG | Branch, Inquiry | We count inquiries by preferred branch, including branches with zero. Each branch has equal weight in the chain average. |
 | Q03 | Which active consultants have more open assignments than their branch average? | Ordinary CTE, LEFT JOIN, partitioned AVG | SalesConsultant, Employee, Branch, ConsultantAssignment | An assignment is open while `ended_at` is NULL. Active consultants with zero open assignments count in the branch average. |
 | Q04 | Which customers made several inquiries, and when was their latest one? | GROUP BY, HAVING, ROW_NUMBER | Inquiry | Each customer ID appears once with its inquiry count and latest inquiry. The larger inquiry ID breaks a timestamp tie. |

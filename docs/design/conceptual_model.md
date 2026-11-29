@@ -2,7 +2,7 @@
 
 Smart Car Showroom MIS. Group: Usman Ibrahim (24i-2038), Alishba Inam (24i-2036).
 
-This file is the single source of truth for the ERD (phase 2a), the mapping and normalization (phase 2b) and the DDL (phase 3). If a later phase changes the schema, we change this file in the same session.
+This conceptual model accompanies the ERD, relational mapping, normalization and canonical DDL.
 
 Conventions used in every section:
 
@@ -10,8 +10,8 @@ Conventions used in every section:
 - Status columns are `VARCHAR` with a CHECK IN list. The allowed moves between statuses are in Section 5 and in the `StatusTransition` lookup.
 - "FK" in the Kind column marks a column that comes from a relationship in Section 4. In the Chen ERD it is drawn as the relationship, not as an attribute. We list it here so the DDL has one place to read from.
 - Sensitivity values: none, encrypted (AES_256 ciphertext in `VARBINARY(256)` through symmetric key SymKeyScms), hashed (SHA2_256 as `CHAR(64)` hex, or bcrypt for passwords), masked (stored in clear, shown masked or hidden in views and blocked by column DENY for some roles).
-- Error numbers for THROW are assigned in phase 3 and listed in db/errors.md. Here we write 50xxx.
-- `UNIQUE where not NULL` means Phase 3 must create a SQL Server filtered unique index with `WHERE column IS NOT NULL`. An ordinary UNIQUE constraint on a nullable column permits only one NULL, so it does not implement our rule. This applies to every nullable unique attribute in this dictionary, including the 1:1 foreign keys.
+- See db/errors.md for the assigned THROW error numbers. This model uses 50xxx where the specific code is unspecified.
+- `UNIQUE where not NULL` means the schema uses a SQL Server filtered unique index with `WHERE column IS NOT NULL`. An ordinary UNIQUE constraint on a nullable column permits only one NULL, so it does not implement our rule. This applies to every nullable unique attribute in this dictionary, including the 1:1 foreign keys.
 
 ## Web operation credentials
 
@@ -27,7 +27,7 @@ We started from our first list of 47 candidate entities and supporting objects. 
 | C2 | Added `ConsultantStatusHistory` | Requirement 2 asks for historical tracking, and the Completed state of a consultant is only visible in history. |
 | C3 | Merged `StockAlert` into `SystemAlert` | Low stock, budget, overdue job and unassigned lead alerts share the same shape, so one alert inbox serves every dashboard. |
 | C4 | Generalised `VehicleStatusTransition` into `StatusTransition` | One lookup of allowed moves drives the status guard for every status machine, not only Vehicle. |
-| C5 | Customer phone is a multivalued attribute | Customers give more than one number. It maps to a `CustomerPhone` table in phase 2b and gives us a textbook multivalued example. |
+| C5 | Customer phone is a multivalued attribute | Customers give more than one number. It maps to a `CustomerPhone` table. |
 | C6 | `RolePermission` drawn as the M:N relationship GRANTS | It has no attributes of its own apart from the grant date, so it is a relationship, not an entity. It still becomes a table in mapping. |
 | C7 | `BranchStock` drawn as the M:N relationship STOCKS with attributes | Quantity on hand belongs to the pair (branch, item), which is the textbook case of a relationship attribute. |
 | C8 | `ServiceJobPart` drawn as the M:N relationship USES with attributes | Quantity issued, consumed and returned belong to the pair (job, part). |
@@ -38,7 +38,7 @@ We started from our first list of 47 candidate entities and supporting objects. 
 | C13 | No separate `ApprovalAction` history trigger | ApprovalAction is itself the history. Procedures write one row per decision. |
 | C14 | Added `TradeInValuation.resulting_vehicle_id` | An accepted trade in becomes stock, and we need to trace the car back to its valuation. |
 
-We corrected 7 monetary declarations from DECIMAL(12,2) to DECIMAL(14,2) in Phase 2b to match the money convention. This widens capacity without changing scale or business rules. GRANTS.granted_at maps to DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(), consistent with our UTC timestamp convention. No column or relationship was added.
+We corrected 7 monetary declarations from DECIMAL(12,2) to DECIMAL(14,2) during relational mapping to match the money convention. This widens capacity without changing scale or business rules. GRANTS.granted_at maps to DATETIME2(3) NOT NULL DEFAULT SYSUTCDATETIME(), consistent with our UTC timestamp convention. No column or relationship was added.
 
 ### Core and supporting entities
 
@@ -67,7 +67,7 @@ Each row is one numbered requirement or one sub point in docs/requirements.md. "
 | 1.b | Inquiry type (test drive, purchase, trade in, service) | Inquiry.inquiry_type | usp_CreateInquiry | CHECK on inquiry_type |
 | 1.c | Car model and variant of interest | Inquiry (INTERESTED_IN Variant), Variant, VehicleModel, Make | usp_CreateInquiry | |
 | 1.d | Time of inquiry | Inquiry.inquiry_at | usp_CreateInquiry | DEFAULT SYSUTCDATETIME() |
-| 1.e | Continuous inflow, high frequency inserts | Inquiry (BIGINT identity key, narrow row) | usp_CreateInquiry | Few indexes on the insert path (phase 9), READ COMMITTED |
+| 1.e | Continuous inflow, high frequency inserts | Inquiry (BIGINT identity key, narrow row) | usp_CreateInquiry | Few indexes on the insert path (indexing report), READ COMMITTED |
 | 1.f | Real time status tracking New to Delivered or Lost | Inquiry.status, InquiryStatusHistory, StatusTransition | usp_UpdateInquiryStatus | trg_Inquiry_StatusGuard, trg_Inquiry_StatusHistory, EventOutbox |
 | 1.g | Filtering and prioritisation of leads | Inquiry.lead_score, Inquiry.priority | usp_CreateInquiry, usp_RefreshLeadPriority, fn_LeadScore | vw_Sales_LeadQueue, BR16, BR17 |
 | 2 | Sales team management | Employee, SalesConsultant | usp_AssignConsultant | |
@@ -105,18 +105,18 @@ Each row is one numbered requirement or one sub point in docs/requirements.md. "
 | 6.b | Vehicle and parts allocations | Vehicle (row_ver), STOCKS, StockMovement | usp_BookVehicle, usp_IssuePart, usp_TransferStock | UPDLOCK on the stock row |
 | 6.c | Consultant assignments | ConsultantAssignment, SalesConsultant | usp_AssignConsultant | UPDLOCK, READPAST queue pattern |
 | 6.d | Financial transactions | Payment, Invoice, FinancialTransaction | usp_RecordPayment | SEQUENCE for invoice numbers |
-| 6.e | Concurrency control mechanisms | Vehicle.row_ver | all procedures | Isolation level per flow (phase 6), snapshot isolation enabled on the database |
+| 6.e | Concurrency control mechanisms | Vehicle.row_ver | all procedures | READ COMMITTED with statement-specific locking, snapshot isolation enabled on the database |
 | 6.f | Prevention of data inconsistency | all | | CHECK, UNIQUE, FK and triggers (Section 6) |
 | 6.g | Race conditions, double booking of one chassis | Booking, Vehicle | usp_BookVehicle (UPDLOCK, HOLDLOCK) | UX_Booking_ActiveVehicle, trg_Booking_BlockDoubleSale, BR01, BR02 |
 | 7 | Secure transaction requirements | TransactionLog | all usp_ procedures | |
 | 7.a | Book a vehicle and mark it reserved | Booking, Vehicle | usp_BookVehicle | trg_Booking_ReserveVehicle |
 | 7.b | Assign a consultant and update availability | ConsultantAssignment, SalesConsultant | usp_AssignConsultant | trg_Assignment_ConsultantStatus |
 | 7.c | Record a payment and generate the invoice | Payment, Invoice, InvoiceLine | usp_RecordPayment | trg_Payment_PostLedger, trg_InvoiceLine_Total |
-| 7.d | ACID properties | all | TRY, CATCH and XACT_ABORT in the transaction procedures | Phase 6 report |
+| 7.d | ACID properties | all | TRY, CATCH and XACT_ABORT in the transaction procedures | Transaction report |
 | 7.e | Rollback on failure | TransactionLog | every procedure | ROLLBACK when XACT_STATE() <> 0 |
 | 7.f | Proper transaction logging | TransactionLog | every procedure writes its outcome after the rollback | BR39 |
 | 8 | RBAC | AppUser, Role, Permission | | Section 7 |
-| 8.a | Five user roles | Role | | Seed data in phase 3 |
+| 8.a | Five user roles | Role | | Role and permission seed data |
 | 8.b | Fine grained access control | Permission (module.action), GRANTS | Procedures check permission codes | SQL Server database role per Role |
 | 8.c | Role based CRUD permissions | GRANTS | | Section 7 matrix, GRANT and DENY in db/05_db_roles.sql |
 | 8.d | Restricted data visibility per role | | | Role views (vw_Consultant_*, vw_Finance_*), column DENY on cost columns |
@@ -133,14 +133,14 @@ Each row is one numbered requirement or one sub point in docs/requirements.md. "
 | 10.b | Encrypted password storage | AppUser.password_hash (bcrypt) | | BR37 |
 | 10.c | Protection of CNIC, phone, bank lease details | Customer.cnic_enc, CustomerPhone, Employee.cnic_enc, Payment.lease_reference_enc | fn_EncryptText, fn_DecryptText, fn_MaskCnic | Masked views, BR41, BR42 |
 | 10.d | Authorisation before every critical operation | Permission, GRANTS | Each procedure checks the permission of the SESSION_CONTEXT user | EXECUTE grants per database role |
-| 11 | MIS reporting and analytics | | | Phase 13 |
+| 11 | MIS reporting and analytics | | | MIS reports |
 | 11.a | Sales by branch and model | Booking, Delivery, Variant, Branch | | vw_Mis_SalesByBranchModel |
 | 11.b | Inventory utilisation and stock ageing | Vehicle.received_at, STOCKS, StockMovement | | vw_Mis_StockAgeing, vw_Mis_InventoryUtilisation |
 | 11.c | Lead response time and delivery time | Inquiry.first_contact_at, InquiryStatusHistory, Booking.confirmed_at, Delivery.delivered_at | | vw_Mis_LeadResponse, vw_Mis_DeliveryTime |
 | 11.d | Financial summaries | FinancialTransaction, BranchBudget | | vw_Mis_FinancialSummary |
 | 11.e | Approval workflow reports | ApprovalRequest, ApprovalAction | | vw_Mis_ApprovalWorkflow |
-| 11.f | Dashboard based visualisation | | | Phase 13 frontend |
-| 11.g | Interactive filtering and drill down | | | Views keep branch, model and date keys for filters (phase 13) |
+| 11.f | Dashboard based visualisation | | | MIS dashboards |
+| 11.g | Interactive filtering and drill down | | | Views keep branch, model and date keys for filters |
 | 12 | Audit and monitoring | AuditLog, TransactionLog | | |
 | 12.a | User actions | AuditLog (operation LOGIN, LOGOUT, LOGIN_FAILED) | usp_RecordLogin | |
 | 12.b | Data modifications | AuditLog (old_values, new_values) | | trg_<Table>_Audit on business tables, BR38 |
@@ -148,7 +148,7 @@ Each row is one numbered requirement or one sub point in docs/requirements.md. "
 | 12.d | Full traceability | AuditLog.app_user_id from SESSION_CONTEXT, every history table | | BR38 |
 | 12.e | Timestamped logs | logged_at, changed_at, acted_at columns | | DEFAULT SYSUTCDATETIME() |
 | 12.f | Auditing and compliance checks | AuditLog, TransactionLog, FinancialTransaction | | vw_Admin_AuditTrail |
-| 13 | Advanced database behaviour | | | Phases 7 and 8 |
+| 13 | Advanced database behaviour | | | Triggers and views |
 | 13.a | Trigger: stock update after sale, transfer or issue | STOCKS, StockMovement, Vehicle | | trg_StockMovement_Apply, trg_ServiceJobPart_IssueStock, trg_Booking_ReserveVehicle |
 | 13.b | Trigger: vehicle and consultant status change | Vehicle, SalesConsultant | | trg_Booking_ReserveVehicle, trg_Booking_ReleaseVehicle, trg_Delivery_Propagate, trg_Assignment_ConsultantStatus |
 | 13.c | Trigger: log financial transactions into audit tables | FinancialTransaction, AuditLog | | trg_FinTxn_Audit |
@@ -159,45 +159,45 @@ Each row is one numbered requirement or one sub point in docs/requirements.md. "
 | 13.h | Views for role specific visibility | | | vw_Consultant_Inventory, vw_Finance_Ledger, vw_Workshop_BayBoard |
 | 13.i | Views that simplify joins | | | vw_Mis_* reporting views |
 | 13.j | Views hiding sensitive attributes (cost, margin) | Vehicle.purchase_cost, InventoryItem.unit_cost, TradeInValuation.internal_market_value | | vw_Consultant_Inventory, column DENY, BR42 |
-| 13.k | Views vs base tables performance evaluation | | | Phase 8 report |
-| 13.l | Latency measurement views vs tables | | | Phase 8 report, tools/bench |
-| 14 | Performance optimisation and indexing | | | Phase 9 |
-| 14.a | Indexes on branch, make and model, status and item type, timestamps | Inquiry, Vehicle, InventoryItem, FinancialTransaction | | Phase 9 index list |
-| 14.b | Single column and composite indexes | | | Phase 9, for example Vehicle(variant_id, current_branch_id, status) |
-| 14.c | With vs without indexing | | | Phase 9 report |
-| 14.d | Execution time and latency | | | Phase 9 report |
-| 14.e | Where indexing helps | | | Phase 9 report |
-| 14.f | Index overhead on inserts and updates | Inquiry (hot insert path) | | Phase 9 report |
-| 15 | Frontend requirements | | | Phases 11 and 12 |
-| 15.a | Role dashboards | Role, Permission | | Phase 12 |
-| 15.b | Forms: inquiry and booking | Inquiry, Booking | usp_CreateInquiry, usp_BookVehicle | Phase 12 |
-| 15.c | Forms: vehicle and parts requests and transfers | VehicleTransfer, ProcurementOrder, StockMovement | usp_RequestTransfer, usp_TransferStock, usp_RequestProcurement | Phase 12 |
-| 15.d | Forms: financial entries | Payment, FinancialTransaction | usp_RecordPayment, usp_RecordExpense | Phase 12 |
-| 15.e | Interactive charts and tables | | | Phase 13 |
-| 15.f | Real time updates, live stock per branch | EventOutbox | | Outbox triggers, Socket.IO in phase 10 |
+| 13.k | Views vs base tables performance evaluation | | | View latency report |
+| 13.l | Latency measurement views vs tables | | | View latency report, tools/bench |
+| 14 | Performance optimisation and indexing | | | Indexing report |
+| 14.a | Indexes on branch, make and model, status and item type, timestamps | Inquiry, Vehicle, InventoryItem, FinancialTransaction | | Index coverage table |
+| 14.b | Single column and composite indexes | | | Index coverage, for example Vehicle(current_branch_id, status, variant_id) |
+| 14.c | With vs without indexing | | | Indexing report |
+| 14.d | Execution time and latency | | | Indexing report |
+| 14.e | Where indexing helps | | | Indexing report |
+| 14.f | Index overhead on inserts and updates | Inquiry (hot insert path) | | Indexing report |
+| 15 | Frontend requirements | | | Role-based console |
+| 15.a | Role dashboards | Role, Permission | | Role-based console |
+| 15.b | Forms: inquiry and booking | Inquiry, Booking | usp_CreateInquiry, usp_BookVehicle | Role-based console |
+| 15.c | Forms: vehicle and parts requests and transfers | VehicleTransfer, ProcurementOrder, StockMovement | usp_RequestTransfer, usp_TransferStock, usp_RequestProcurement | Role-based console |
+| 15.d | Forms: financial entries | Payment, FinancialTransaction | usp_RecordPayment, usp_RecordExpense | Role-based console |
+| 15.e | Interactive charts and tables | | | MIS reports |
+| 15.f | Real time updates, live stock per branch | EventOutbox | | The console refreshes live operational lists on an eight-second interval. |
 | 16 | Database design requirements | all | | |
-| 16.a | ERD: all entities | Section 3 | | 01_ERD (phase 2a) |
+| 16.a | ERD: all entities | Section 3 | | Conceptual and logical ERD |
 | 16.b | ERD: relationships | Section 4 | | 01_ERD |
 | 16.c | ERD: primary and foreign keys | Section 3 keys, Section 4 | | ERD page 7, crow's foot |
-| 16.d | Relational schema with attributes, PK, FK | Sections 3 and 4 | | 02_Schema (phase 2b) |
-| 17 | Design rationale | | | Phase 15 |
+| 16.d | Relational schema with attributes, PK, FK | Sections 3 and 4 | | Relational schema and table dictionary |
+| 17 | Design rationale | | | Design rationale report |
 | 17.a | Database design decisions | this file | | Sections 1, 3, 6 |
 | 17.b | Choice of entities and relationships | this file | | Sections 1, 2, 4 |
-| 17.c | Transaction handling approach | TransactionLog | Procedure shape | Phase 6 |
+| 17.c | Transaction handling approach | TransactionLog | Procedure shape | Transaction report |
 | 17.d | RBAC strategy | Role, Permission, AppUser | | Section 7 |
-| 17.e | Indexing and performance | | | Phase 9 |
-| 18 | Full system expectations | | | Phase 14 |
-| 18.a | Frontend, backend and database integration | | | Phases 10 to 14 |
+| 17.e | Indexing and performance | | | Indexing report |
+| 18 | Full system expectations | | | Integrated workflow demo |
+| 18.a | Frontend, backend and database integration | | | Protected issuer, runner and SQL Server |
 | 18.b | End to end: inquiry, test drive, booking, payment, delivery, service | Inquiry, TestDrive, Booking, Payment, Delivery, ServiceJob, CustomerVehicle | Full chain of procedures | Section 5 status machines |
-| 18.c | Concurrent operations | | Locking hints in procedures | Phase 6 double booking test |
+| 18.c | Concurrent operations | | Locking hints in procedures | Concurrent booking test |
 | 18.d | Error handling and validation | | THROW 50xxx | CHECK constraints, db/errors.md |
 | 18.e | Modular and scalable design | | | Subject areas in Section 1 |
-| 19 | Advanced design rationale | | | Phase 15 |
-| 19.a | Triggers and their effect on automation | | | Section 6 enforcement reasons, phase 7 report |
-| 19.b | Views for abstraction and security | | | Phase 8 |
-| 19.c | Views vs tables performance | | | Phase 8 |
-| 19.d | Indexing strategy and latency gains | | | Phase 9 |
-| 19.e | Read vs write trade offs | Stored derived values (lead_score, total_amount, bay_status) | | Section 3 derived attribute notes, phase 9 |
+| 19 | Advanced design rationale | | | Design rationale report |
+| 19.a | Triggers and their effect on automation | | | Section 6 enforcement reasons, trigger report |
+| 19.b | Views for abstraction and security | | | View latency report |
+| 19.c | Views vs tables performance | | | View latency report |
+| 19.d | Indexing strategy and latency gains | | | Indexing report |
+| 19.e | Read vs write trade offs | Stored derived values (lead_score, total_amount, bay_status) | | Section 3 derived attribute notes, indexing report |
 
 ## 3. Entities
 
@@ -730,7 +730,7 @@ Type: subclass of InventoryItem (item_type = 'Accessory'). Key: item_id, shared.
 | is_genuine | simple | BIT | N | 1 | | none |
 | fitting_minutes | simple | SMALLINT | N | 0 | BETWEEN 0 AND 600 | none |
 
-STOCKS (Branch to InventoryItem, M:N) is not an entity, but its attributes belong in this data dictionary because phase 3 builds the BranchStock table from them:
+STOCKS (Branch to InventoryItem, M:N) is not an entity, but its attributes belong in this data dictionary because the DDL builds the BranchStock table from them:
 
 | Attribute | Kind | Type | Null | Default | CHECK | Sensitivity |
 |---|---|---|---|---|---|---|
@@ -935,7 +935,7 @@ Natural key: job_no. Surrogate: service_job_id INT IDENTITY (80,000 rows in test
 | is_overdue | derived | | | | now > promised_at AND status IN ('Queued','InProgress','WaitingParts') | none |
 | turnaround_hours | derived | | | | completed_at minus opened_at | none |
 
-USES (ServiceJob to Part, M:N) attributes, built as the ServiceJobPart table in phase 3:
+USES (ServiceJob to Part, M:N) attributes, implemented as the ServiceJobPart table:
 
 | Attribute | Kind | Type | Null | Default | CHECK | Sensitivity |
 |---|---|---|---|---|---|---|

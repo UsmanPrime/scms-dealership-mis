@@ -130,17 +130,64 @@ The core schema has **50 tables, 472 columns and 117 foreign keys**. We mapped t
 | Check | Observed result |
 | --- | --- |
 | Browser and SQL workflow acceptance | Nine classroom accounts across five roles. SQL readback matched trade-in, inquiry, workshop and receiving changes. [Acceptance](10_Design_Rationale/Browser_Acceptance.md) |
-| Booking concurrency | Two runs with 50 clients targeting the same vehicle each left one active booking. [Transaction report](05_Transactions/Transactions_Report.pdf) |
-| Ledger indexing | A warm-cache one-day query dropped from 53 ms to 3 ms and from 10,107 to 13 logical reads. A 120-row insert logged 14% more bytes with the index. [Indexing report](08_Indexing/Indexing_Report.pdf) |
+| Booking concurrency | Two runs with 50 clients targeting the same vehicle each left one active booking. [Transaction report](05_Transactions/Transactions_Report.pdf) · [Core procedure reference](05_Transactions/Core_Transaction_Procedures.sql) |
+| Ledger indexing | A warm-cache one-day query dropped from 53 ms to 3 ms and from 10,107 to 13 logical reads. A 120-row insert logged 14% more bytes with the index. [Indexing report](08_Indexing/Indexing_Report.pdf) · [Index coverage](08_Indexing/Index_Coverage.md) |
 | View comparison | Five ordinary views returned the same rows and plan hashes as the corresponding table queries in the recorded runs. [View report](07_Views/View_Latency_Report.pdf) |
 
-The benchmark figures describe one local SQL Server instance with generated data. The protected runtime was verified on one workstation. Workshop escalation is staff-triggered.
+The benchmark figures describe one local SQL Server instance with generated data. The saved acceptance runs used the original verification environments. A full fresh installation on a second workstation remains unverified. Workshop escalation is staff-triggered.
 
 ## Local setup
 
-Use Windows x64, SQL Server 2022 Developer, ODBC Driver 18 and Node.js with the locked dependencies. [Install and launch the classroom console](09_Frontend/Classroom_Launch.md) to seed `ScmsDB_Classroom`, prepare the protected issuer and runner, and open the console at port 3380. For standalone SQL exercises, see the [database guide](docs/database_setup.md). [Live demo](12_Demo/Demo_Script.md)
+**DBMS** SQL Server 2022 Developer. Use Windows x64, Windows PowerShell 5.1 x64, SQL Server Shared Memory, ODBC Driver 18, Node.js 24 x64 with npm, and MSYS2 x64 Perl with bcrypt support.
 
-The private Classroom ZIP includes the synthetic sign-in sheet. [Classroom accounts](docs/Classroom_Accounts.md) · [Release contents](docs/Release_Contents.md)
+1. From the extracted project root in an elevated Windows PowerShell session, create two local standard accounts and run the installer as a Windows-authenticated SQL administrator. Use a new `ScmsDB_Classroom` database. Substitute `lpc:localhost` for a default instance or `lpc:localhost\YOUR_INSTANCE` for a differently named instance.
+
+   ~~~powershell
+   New-LocalUser -Name scms_class_issuer -Password (Read-Host 'Issuer Windows password' -AsSecureString)
+   New-LocalUser -Name scms_class_runner -Password (Read-Host 'Runner Windows password' -AsSecureString)
+   .\tools\sql\Install-Classroom.ps1 -Server 'lpc:localhost\SCMS2022' -Apply
+   ~~~
+
+   Enter a fresh master-key password at the installer prompt. The installer creates the schema and encryption objects, loads `db/10_sample_data.sql`, installs the procedures and triggers, applies `db/22_views.sql` and `db/23_indexes.sql`, then installs the guarded web bridge, MIS and DSS. It provisions the issuer and runner mappings with eight explicit grants. [Classroom installation](09_Frontend/Classroom_Launch.md) · [Standalone SQL exercises](docs/database_setup.md)
+
+2. Install the locked backend dependencies in an administrator-controlled build location.
+
+   ~~~powershell
+   Push-Location .\tools\bench
+   npm ci
+   Pop-Location
+   ~~~
+
+   In the MSYS2 MSYS shell, update with `pacman -Syu` and install with `pacman -S --needed perl libxcrypt gcc-libs`. Prepare a protected runtime such as `C:\Program Files\SCMS Classroom`. Copy `09_Frontend`, `tools\bench\node_modules` and the matching MSYS2 Perl executable and DLLs under `perl\usr\bin`. Give the two standard accounts read and execute access only. Verify their effective access before starting. [Protected paths, dependency files and ACL setup](09_Frontend/PROTECTED-RUNTIME.md)
+
+3. Open separate `powershell.exe -NoProfile` sessions as the runner and issuer. In both shells, set the same Shared Memory endpoint used by the installer and enter the same fresh random 32-byte worker key as 64 hexadecimal characters. Keep it out of files and command-line arguments.
+
+   ~~~powershell
+   Set-Location -LiteralPath 'C:\Program Files\SCMS Classroom'
+   $node = 'C:\Program Files\nodejs\node.exe'
+   Remove-Item Env:\NODE_OPTIONS,Env:\NODE_PATH,Env:\MSNODESQLV8_PREBUILD,Env:\SCMS_VERIFY_SESSION_SECONDS -ErrorAction SilentlyContinue
+   Get-ChildItem Env: | Where-Object Name -like 'npm_config_*' | Remove-Item
+   $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+   $env:SCMS_SQL_SERVER = 'lpc:localhost\SCMS2022'
+   $env:SCMS_DATABASE = 'ScmsDB_Classroom'
+   $env:SCMS_WORKER_PORT = '3182'
+   $env:SCMS_PORT = '3380'
+   $secret = Read-Host 'Shared worker key in hex' -AsSecureString
+   $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
+   try { $env:SCMS_WORKER_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+   finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr); $secret.Dispose() }
+   ~~~
+
+   Start the runner first, then start the issuer in its separate session.
+
+   | Session | Startup command |
+   | --- | --- |
+   | Runner | `& $node --no-global-search-paths .\09_Frontend\runner.js` |
+   | Issuer | `& $node --no-global-search-paths .\09_Frontend\server.js` |
+
+   Confirm both startup messages name `ScmsDB_Classroom`. Open [http://127.0.0.1:3380/](http://127.0.0.1:3380/). Stop the issuer first and clear `Env:\SCMS_WORKER_KEY` in both shells after stopping. [Live demo](12_Demo/Demo_Script.md)
+
+Authorized evaluators can obtain the synthetic sign-ins from the private Classroom ZIP or either group member. [Classroom accounts](docs/Classroom_Accounts.md) · [Release contents](docs/Release_Contents.md)
 
 ## Repository map
 
@@ -156,6 +203,11 @@ The private Classroom ZIP includes the synthetic sign-in sheet. [Classroom accou
 
 **FAST-NUCES Islamabad · Database Systems semester project**
 
-**Usman Ibrahim (24i-2038)** and **Alishba Inam (24i-2036)**. [Contribution record and proposed allocation](docs/Contributions.md)
+| Member | Final team responsibilities | Contribution |
+| --- | --- | --- |
+| **Usman Ibrahim (24i-2038)** | Project lead and database developer. Requirements, conceptual modeling, DDL, transactions, triggers, indexing, security, backend integration and financial reconciliation. | 50% |
+| **Alishba Inam (24i-2036)** | Database and frontend developer. ERD and relational mapping, normalization, data generation, queries, views, frontend, MIS visualizations, replenishment and academic documentation. | 50% |
+
+Both members collaborated on integration, workflows and validation. [Full contribution record](docs/Contributions.md)
 
 We used AI assistance under the course allowance. The two original showroom photographs were generated for SCMS with OpenAI ImageGen. [Design rationale](10_Design_Rationale/Design_Rationale.pdf)

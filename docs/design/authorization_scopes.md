@@ -35,7 +35,7 @@ For a scope whose matrix cell has no branch qualifier, we do not silently add a 
 
 ## Enforcement points in the existing plan
 
-These are requirements for the later views and transaction phases, not implemented SQL objects in Phase 2b. Every read path must apply its predicate, including direct authorized view access. A backend WHERE clause alone is insufficient.
+These predicates define the authorization requirements for views and transaction reads, including direct authorized view access. A backend WHERE clause alone is insufficient.
 
 | Planned entry point | Required enforcement |
 |---|---|
@@ -53,7 +53,7 @@ These are requirements for the later views and transaction phases, not implement
 
 Every hidden or masked column in conceptual_model.md section 7 remains restricted, including fields not repeated in the examples below. In particular, stock.read does not expose StockMovement.unit_cost to consultants, procurement projections do not expose ProcurementOrderLine.unit_cost to consultants, and driving-licence ciphertext/plaintext is excluded from Inventory and Finance projections. Reports and JSON payloads must follow those same restrictions.
 
-Masked role views exclude Vehicle.purchase_cost, InventoryItem.unit_cost, margins and TradeInValuation.internal_market_value for consultants. Workshop also lacks vehicle/item costs and margins. Separate vehicle.cost.read, item.cost.read and tradein.internal_value.read grants remain required for full cost fields. Column-level DENY and controlled projections enforce this in SQL Server, with ownership-chained approved views/procedures reviewed in Phase 3. Do not grant blanket base-table SELECT to make a view work.
+Masked role views exclude Vehicle.purchase_cost, InventoryItem.unit_cost, margins and TradeInValuation.internal_market_value for consultants. Workshop also lacks vehicle/item costs and margins. Separate vehicle.cost.read, item.cost.read and tradein.internal_value.read grants remain required for full cost fields. Column-level DENY and controlled projections enforce this in SQL Server, with approved ownership-chained views and procedures. Do not grant blanket base-table SELECT to make a view work.
 
 customer.read shows masked CNIC and phones where the original role matrix says masked. customer.pii.read does not override its role-specific phone-only qualifier. Administrator and Finance may access full customer PII through audited decrypting procedures/views when their exact PII grant is present. Inventory has no customer grant, including no hidden phone exception. Payment lease reference requires payment.lease_ref.read; normal masked payment views do not expose it. No role reads password_hash through the ordinary application views. Only the authentication execution path reads the stored hash for bcrypt comparison.
 

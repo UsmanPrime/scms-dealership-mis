@@ -21,7 +21,7 @@ fi
 cd "$(dirname "$0")"
 export LC_ALL=C
 shopt -s nullglob
-# Phase 4 is opt-in through load_data.cmd or an explicit SQL session.
+# Sample and bulk data are opt-in through load_data.cmd or an explicit SQL session.
 files=(0[0-5]_*.sql)
 
 if [ ${#files[@]} -eq 0 ]; then

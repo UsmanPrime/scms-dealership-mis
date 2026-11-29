@@ -10,11 +10,11 @@ SET CONCAT_NULL_YIELDS_NULL ON;
 SET ARITHABORT ON;
 SET NUMERIC_ROUNDABORT OFF;
 IF CONVERT(int,SERVERPROPERTY('ProductMajorVersion'))<>16
-    THROW 50004,'Phase 4 requires SQL Server 2022.',1;
+    THROW 50004,'Data generation requires SQL Server 2022.',1;
 
 DECLARE @lock int;
 EXEC @lock=sys.sp_getapplock @Resource='SCMS Phase 4',@LockMode='Exclusive',@LockOwner='Session',@LockTimeout=10000;
-IF @lock<0 THROW 50005,'Could not acquire the Phase 4 load lock.',1;
+IF @lock<0 THROW 50005,'Could not acquire the data-generation lock.',1;
 
 BEGIN TRY
 BEGIN TRAN;

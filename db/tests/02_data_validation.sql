@@ -333,5 +333,5 @@ CLOSE SYMMETRIC KEY SymKeyScms;
 
 SELECT label,CASE WHEN violations=0 THEN 'PASS' ELSE 'FAIL' END result,violations FROM #Checks ORDER BY label;
 SELECT SUM(CASE WHEN violations=0 THEN 1 ELSE 0 END) passed,SUM(CASE WHEN violations<>0 THEN 1 ELSE 0 END) failed FROM #Checks;
-IF EXISTS (SELECT 1 FROM #Checks WHERE violations<>0) THROW 50008,'Phase 4 validation failed.',1;
+IF EXISTS (SELECT 1 FROM #Checks WHERE violations<>0) THROW 50008,'Generated-data validation failed.',1;
 GO

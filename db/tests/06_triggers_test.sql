@@ -21,9 +21,9 @@ SELECT TOP (1) @customer=customer_id FROM dbo.Customer ORDER BY customer_id;
 SELECT TOP (1) @variant=variant_id FROM dbo.Variant WHERE is_popular=1 AND min_branch_stock=2 ORDER BY variant_id;
 INSERT @items SELECT TOP (2) item_id FROM dbo.InventoryItem ORDER BY item_id;
 IF @actor IS NULL OR @customer IS NULL OR @variant IS NULL OR (SELECT COUNT(*) FROM @items)<>2
-    THROW 50034,'Load the Phase 4 fixture prerequisites before the Phase 7 tests.',1;
+    THROW 50034,'Load the sample-data prerequisites before running the trigger tests.',1;
 IF EXISTS (SELECT 1 FROM dbo.Branch WHERE branch_code='PFT-97')
-    THROW 50034,'The Phase 7 fixture branch code is already in use.',1;
+    THROW 50034,'The trigger test branch code is already in use.',1;
 
 EXEC sys.sp_set_session_context N'app_user_id',@actor;
 BEGIN TRY

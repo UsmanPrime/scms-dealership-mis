@@ -61,7 +61,7 @@ SELECT CONVERT(varchar(40), SERVERPROPERTY('Edition')),
     $reader = $command.ExecuteReader()
     try {
         if (-not $reader.Read() -or $reader.GetInt32(2) -ne 16 -or $reader.GetString(4) -ne 'ScmsDB') {
-            throw 'Phase 5 requires SQL Server 2022 and ScmsDB.'
+            throw 'Operational query evaluation requires SQL Server 2022 and ScmsDB.'
         }
         $engine = "$($reader.GetString(0)) $($reader.GetString(1)) | $($reader.GetString(3))"
     } finally {
@@ -69,7 +69,7 @@ SELECT CONVERT(varchar(40), SERVERPROPERTY('Edition')),
     }
 
     $writer = New-Object IO.StreamWriter((Join-Path $root '04_SQL/query_results.txt'), $false)
-    $writer.WriteLine("SCMS Phase 5 | $Server | ScmsDB | $engine")
+    $writer.WriteLine("SCMS operational query evaluation | $Server | ScmsDB | $engine")
     $writer.WriteLine("Started UTC $([datetime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss', $culture))")
     $writer.WriteLine('Each batch was executed individually. Times include reading all result rows from SQL Server.')
     $writer.WriteLine('The first ten rows are shown in query order. NULL marks a database null.')
@@ -158,7 +158,7 @@ SELECT CONVERT(varchar(40), SERVERPROPERTY('Edition')),
         $writer.WriteLine("$($run.Query.Number) | $($timings -join ' / ') | spill warnings $spills")
         $writer.WriteLine($operatorCounts -join ', ')
     }
-    if ($successful.Count -ne $queries.Count) { throw 'One or more Phase 5 queries failed.' }
+    if ($successful.Count -ne $queries.Count) { throw 'One or more operational queries failed.' }
 } finally {
     if ($writer) { $writer.Dispose() }
     $command.Dispose()

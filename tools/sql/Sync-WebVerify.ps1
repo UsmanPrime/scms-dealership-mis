@@ -62,7 +62,7 @@ try {
     Invoke-Clone @'
 SELECT CONCAT('Enabled triggers=',(SELECT COUNT(*) FROM sys.triggers WHERE is_disabled=0),
     '; views=',(SELECT COUNT(*) FROM sys.views WHERE schema_id=SCHEMA_ID(N'dbo')),
-    '; Phase 9 indexes=',(SELECT COUNT(*) FROM sys.indexes WHERE
+    '; Performance indexes=',(SELECT COUNT(*) FROM sys.indexes WHERE
         (object_id=OBJECT_ID(N'dbo.Vehicle') AND name=N'IX_Vehicle_current_branch_id_status_variant_id')
         OR (object_id=OBJECT_ID(N'dbo.FinancialTransaction') AND name=N'IX_FinancialTransaction_txn_at')),
     '; procedures=',(SELECT COUNT(*) FROM sys.procedures WHERE schema_id=SCHEMA_ID(N'dbo')),

@@ -35,7 +35,7 @@ SET @log_begin=ISNULL((SELECT MAX(log_id) FROM dbo.TransactionLog),0);
 SET @source_branch_code='PFX-96';
 SET @destination_branch_code='PFX-97';
 IF EXISTS(SELECT 1 FROM dbo.Branch WHERE branch_code IN (@source_branch_code,@destination_branch_code))
-    THROW 50024,'Phase 6 test branch codes are already in use.',1;
+    THROW 50024,'Transaction test branch codes are already in use.',1;
 EXEC sys.sp_set_session_context N'app_user_id',@admin;
 BEGIN TRY
     BEGIN TRAN;

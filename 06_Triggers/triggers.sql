@@ -1,8 +1,8 @@
 USE ScmsDB;
 GO
 -- Built by tools/database/build_trigger_bundle.py. Edit the numbered sources.
-IF DB_NAME() <> N'ScmsDB' THROW 50025,'Phase 7 must deploy in ScmsDB.',1;
-IF @@TRANCOUNT <> 0 THROW 50025,'Use a clean connection to deploy Phase 7.',1;
+IF DB_NAME() <> N'ScmsDB' THROW 50025,'The trigger and procedure bundle must deploy in ScmsDB.',1;
+IF @@TRANCOUNT <> 0 THROW 50025,'Use a clean connection to deploy the trigger and procedure bundle.',1;
 SET IMPLICIT_TRANSACTIONS OFF;
 SET XACT_ABORT ON;
 SET ANSI_NULLS ON;
@@ -22,7 +22,7 @@ SET CONCAT_NULL_YIELDS_NULL ON;
 SET ARITHABORT ON;
 SET NUMERIC_ROUNDABORT OFF;';
     EXEC sys.sp_executesql N'IF (SELECT value_in_use FROM sys.configurations WHERE name=''nested triggers'') <> 1
-    THROW 50025,''Phase 7 requires nested AFTER triggers.'',1;';
+    THROW 50025,''Trigger deployment requires nested AFTER triggers.'',1;';
     EXEC sys.sp_executesql N'-- Automatic stock recovery can occur in a maintenance session with no application user.
 IF NOT EXISTS (
     SELECT 1 FROM sys.check_constraints

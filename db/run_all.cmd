@@ -26,7 +26,7 @@ if errorlevel 1 (
 pushd "%~dp0"
 set "OPTIONS=-S %SERVER% %AUTH_ARGS% -b -I -C -f 65001"
 set /a COUNT=0
-rem Phase 4 is opt-in through load_data.cmd.
+rem Sample and bulk data are opt-in through load_data.cmd.
 for /f "delims=" %%F in ('dir /b /a-d /on *.sql ^| findstr /r "^[0][0-5]_.*\.sql$"') do (
     call :deploy "%%F"
     if errorlevel 1 (

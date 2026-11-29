@@ -43,7 +43,7 @@ SELECT r.role_name,COUNT(rp.permission_id) permission_count FROM dbo.Role r LEFT
 SELECT COUNT(*) atomic_permissions FROM dbo.Permission;
 SELECT COUNT(*) total_role_grants FROM dbo.RolePermission;
 GO
--- G. These are reference records only. Phase 4 business data is not seeded.
+-- G. These are reference records only. Sample business data is not seeded.
 SELECT * FROM dbo.Make;
 SELECT * FROM dbo.VehicleModel;
 SELECT * FROM dbo.Variant;
